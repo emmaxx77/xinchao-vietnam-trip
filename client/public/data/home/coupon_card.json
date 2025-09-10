@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "img": "/home_img/coupon-card01.png",
+    "href": "/coupons",
+    "alt": "心測優惠券"
+  },
+  {
+    "id": 2,
+    "img": "/home_img/coupon-card02.png",
+    "href": "/coupons",
+    "alt": "註冊禮"
+  },
+  {
+    "id": 3,
+    "img": "/home_img/coupon-card03.png",
+    "href": "/coupons",
+    "alt": "暑假八折"
+  }
+]

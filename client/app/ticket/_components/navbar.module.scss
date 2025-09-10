@@ -1,0 +1,62 @@
+@import '../../../styles/variables';
+
+.col {
+  padding: 0 20px;
+}
+
+.filterWrapper {
+  position: relative;
+  align-items: center;
+
+  .filterIcon {
+    position: absolute;
+    left: 1.25rem;
+    top: 0.6rem;
+    z-index: 3;
+    pointer-events: none;
+  }
+}
+
+.filter {
+  display: flex;
+  background-color: var(--primary-800);
+  color: #fff;
+  padding-left: 45px;
+  width: 100%;
+  border-radius: 50px;
+  justify-content: space-between;
+  align-items: center;
+
+  &:hover {
+    background-color: var(--primary-800);
+  }
+
+  &.show,
+  &:active,
+  &:focus {
+    background-color: var(--primary-800);
+    border-color: var(--primary-800);
+    box-shadow: none;
+  }
+}
+
+.option {
+  color: #fff;
+}
+
+.breadcrumb {
+  display: flex;
+  color: var(--primary-800);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.breadcrumbItem {
+  border-bottom: 1px solid var(--primary-800);
+}
+
+.total {
+  color: var(--primary-800);
+  font-size: 18px;
+  font-weight: 500;
+}

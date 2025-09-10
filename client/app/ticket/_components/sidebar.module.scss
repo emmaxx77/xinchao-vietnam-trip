@@ -1,0 +1,198 @@
+@import '../../../styles/variables';
+
+.bannerContainer {
+  margin-top: -100px;
+}
+// sidebar
+.sidebar {
+  color: var(--primary-800);
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.secstyle1 {
+  padding: 0 30px 25px 30px;
+  border-bottom: 2px solid var(--primary-800);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.secstyle2 {
+  padding: 25px 30px 25px 30px;
+  border-bottom: 2px solid var(--primary-800);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 800;
+  justify-content: space-between;
+}
+
+.titlename {
+  color: var(--primary-800);
+  display: inline-block;
+  position: relative;
+  font-size: 16px;
+  font-weight: 700;
+  // font-family: 'Noto Sans';
+}
+
+.btnPlus {
+  border: none;
+  background-color: transparent;
+  color: var(--primary-800);
+  padding: 0;
+  font-weight: 800;
+}
+
+.line {
+  flex-grow: 1;
+  border-bottom: 1px solid var(--primary-800);
+  transform: translateY(5px);
+}
+
+.checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 0 10px 43px;
+
+  label {
+    color: var(--primary-800);
+    position: relative;
+    cursor: pointer;
+  }
+
+  // 1. 隱藏原始的 checkbox
+  input[type='checkbox'] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+
+  // 打勾前樣式
+  label::before {
+    content: '';
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    background-color: transparent;
+    border: 1px solid var(--primary-800);
+    transition: all 0.2s;
+  }
+
+  // 打勾後樣式
+  input[type='checkbox']:checked + label::before {
+    background-color: var(--primary-800);
+    border-color: var(--primary-800);
+    // 使用 SVG 繪製打勾圖案
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  }
+}
+
+.btnClear{
+  background-color: var(--primary-800);
+  color: #fff;
+  border: none;
+  font-size: 14px;
+}
+
+.dateContainer {
+  margin-top: 1rem;
+}
+
+.dateInput {
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--primary-800);
+  background-color: var(--background-main, #fff);
+  background-clip: padding-box;
+  border: 1px solid var(--primary-800);
+  border-radius: 0rem;
+
+  &:focus {
+    color: var(--primary-800);
+    background-color: var(--background-main, #fff);
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem #ae431e40;
+  }
+
+  // 日期選擇器的圖示顏色
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(13%) sepia(30%) saturate(2552%) hue-rotate(350deg)
+      brightness(93%) contrast(90%);
+  }
+}
+
+.priceContainer {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.priceInput {
+  width: 100%;
+  padding: 0.375rem 0.5rem 0.375rem 1.5rem;
+  color: var(--primary-800);
+  background-color: transparent;
+  background-clip: padding-box;
+  border: 1px solid var(--primary-800);
+  font-weight: 600;
+
+  &:focus {
+    color: var(--primary-900);
+    background-color: var(--background-main, #fff);
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem #ae431e40;
+  }
+}
+
+.inputWrapper {
+  position: relative;
+  display: inline-block;
+
+  &::before {
+    content: '$';
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    color: var(--primary-800);
+    pointer-events: none;
+    font-weight: 600;
+  }
+}
+
+.sliderWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .slider {
+    flex: 1;
+    margin: 0 -3px; // 預留菱形空間
+  }
+
+  .diamond {
+    width: 8px;
+    height: 8px;
+    background: var(--primary-800);
+    transform: rotate(45deg); // 正方形轉45°變菱形
+  }
+}

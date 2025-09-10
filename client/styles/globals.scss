@@ -1,0 +1,86 @@
+/* Google Fonts 字體 */
+@import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Noto+Serif+JP:wght@200..900&family=Oi&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap');
+
+// 客製化網站需要的顏色
+$primary: #ae431e;
+$warning: #d06223;
+$success: #8a8835;
+$info: #eac891;
+// 圓角邊
+// $border-radius: 0.1em;
+
+//覆蓋 Bootstrap 字體變數
+$font-family-sans-serif:
+  'Noto Sans TC', system-ui, 'PingFang TC', 'Microsoft JhengHei', Arial,
+  sans-serif !default;
+$font-family-base: $font-family-sans-serif !default;
+
+@import '~bootstrap/scss/bootstrap';
+// 一般的css覆蓋要在這行的下面
+
+/* Noto Serif Japanese 字體 */
+// @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap');
+// @import 'https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Noto+Serif+JP:wght@200..900&family=Oi&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap';
+// sass導入時不需要加前面的下底線(_)和副檔名
+@import 'variables';
+@import 'home';
+
+*,
+body {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  // height: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--background-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.form-check-input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0px;
+}
+
+/* 修正 Bootstrap Modal 開啟時的 padding-right 問題 */
+body.modal-open {
+  padding-right: 0 !important;
+}
+
+/* 如果還有其他元素被影響，也可以一併修正 */
+.navbar-fixed-top,
+.navbar-fixed-bottom,
+.navbar-collapse {
+  padding-right: 0 !important;
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "name": "下龍灣一日遊",
+    "price": 1500,
+    "region": "北越",
+    "city": "河內",
+    "sub_cate": "跳島",
+    "file_name": "trip_101_111ee636.jpg"
+  },
+  {
+    "id": 2,
+    "name": "沙壩健行兩日遊",
+    "price": 2500,
+    "region": "北越",
+    "city": "沙壩",
+    "sub_cate": "健行",
+    "file_name": "trip_091_b1b9fb4d.jpg"
+  },
+  {
+    "id": 3,
+    "name": "芽莊浮潛體驗",
+    "price": 1800,
+    "region": "中越",
+    "city": "芽莊",
+    "sub_cate": "海上活動",
+    "file_name": "trip_106_d250ed4c.png"
+  }
+]

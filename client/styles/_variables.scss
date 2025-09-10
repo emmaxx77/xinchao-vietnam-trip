@@ -1,0 +1,50 @@
+/* 定義整個網站使用的顏色css變數 */
+:root {
+  // Layout Colors
+  --background-main: #FFFCF6;
+
+  //  color-primary
+  --primary-50: #E8CAC0;
+  --primary-100: #E2BBAE;
+  --primary-200: #D59D8A;
+  --primary-300: #C87F66;
+  --primary-400: #BB6142;
+  --primary-500: #AE431E; //primar主色
+  --primary-600: #923819;
+  --primary-700: #762E14;
+  --primary-800: #5A2310;
+  --primary-900: #3F180B;
+  // color-warning
+  --warning-50: #F2D3C1;
+  --warning-100: #EEC6B0;
+  --warning-200: #E7AD8D;
+  --warning-300: #DF9469;
+  --warning-400: #D87B46;
+  --warning-500: #D06223; //warning主色
+  --warning-600: #AF521D;
+  --warning-700: #8D4318;
+  --warning-800: #6C3312;
+  --warning-900: #4B230D;
+  // color-success
+  --success-50: #DEDEC6;
+  --success-100: #D5D4B6;
+  --success-200: #C2C196;
+  --success-300: #AFAE76;
+  --success-400: #9D9B55;
+  --success-500: #8A8835; //success主色
+  --success-600: #74722D;
+  --success-700: #5E5C24;
+  --success-800: #48471C;
+  --success-900: #323113;
+  // color-info
+  --info-50: #F9F0E0;
+  --info-100: #F7EBD7;
+  --info-200: #F4E2C6;
+  --info-300: #F1DAB4;
+  --info-400: #EDD1A3;
+  --info-500: #EAC891; //info主色
+  --info-600: #C5A87A;
+  --info-700: #9F8863;
+  --info-800: #7A684B;
+  --info-900: #544834;
+}

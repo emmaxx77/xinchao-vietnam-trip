@@ -1,0 +1,47 @@
+@import '../../styles/variables';
+
+.container {
+  display: flex;
+  flex-direction: column;
+  padding: 70px 80px;
+  margin: 0;
+}
+
+.secstyle1 {
+  padding: 0 30px 25px 30px;
+  border-bottom: 2px solid var(--primary-800);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.secstyle2 {
+  padding: 25px 30px 25px 30px;
+  border-bottom: 2px solid var(--primary-800);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.titlename {
+  display: inline-block;
+  position: relative;
+  font-weight: 800;
+}
+
+.btnPlus {
+  border: none;
+  background-color: transparent;
+  color: var(--primary-800);
+  padding: 0;
+  font-weight: 700;
+}
+
+.line {
+  flex-grow: 1;
+  border-bottom: 1px solid var(--primary-800);
+  transform: translateY(5px);
+}

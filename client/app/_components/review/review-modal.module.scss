@@ -1,0 +1,10 @@
+.star {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 20px;
+  .starIcon {
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+}

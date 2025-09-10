@@ -1,0 +1,62 @@
+.headsec {
+  background-color: var(--info-50);
+  min-height: 230px;
+}
+
+.headname {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.name {
+  color: var(--primary-900);
+  margin-bottom: 10px;
+}
+
+.mail {
+  color: var(--success-600);
+  font-size: 14px;
+}
+
+.itemGroup {
+  border-radius: 5px;
+  padding: 20px;
+  background-color: var(--info-50);
+  min-height: 370px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  position: relative;
+  :global(.nav-link) {
+    color: var(--primary-900);
+    &:hover {
+      color: var(--primary-700);
+    }
+  }
+
+  :global(.nav-link.active) {
+    color: var(--primary-500);
+    background-color: transparent;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 5px;
+      height: 40%;
+      background-color: var(--primary-500);
+      
+    }
+  }
+}
+
+.btline {
+  border-bottom: 1px solid #e0e0e0;
+}

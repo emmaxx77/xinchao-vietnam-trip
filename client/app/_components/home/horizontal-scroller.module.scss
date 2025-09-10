@@ -1,0 +1,43 @@
+.scrollBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 0 0;
+}
+
+// 左右鍵按鈕樣式
+.btnArrow {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50px;
+  background-color: var(--success-100);
+  .arrowIcon {
+    width: 15.999px;
+    height: 26px;
+  }
+
+  &:hover {
+    background-color: var(--success-500);
+  }
+}
+
+.scrollContainer {
+  max-width: 1420px;
+  overflow-x: auto;
+  overflow-y: hidden; /* 只要水平 */
+  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none; /* Firefox */
+  // 把css分開寫(不同類型的狀態)
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  gap: 25px;
+  //
+  &::-webkit-scrollbar {
+    display: none;
+  } /* Chrome/Safari */
+}

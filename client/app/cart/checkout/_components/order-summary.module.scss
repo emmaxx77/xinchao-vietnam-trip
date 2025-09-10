@@ -1,0 +1,159 @@
+// Order Summary 樣式
+.summary {
+  position: fixed;
+}
+
+.header {
+  background-color: var(--primary-500);
+  color: white;
+  border-radius: 10px 10px 0 0;
+  padding: 1rem 1.5rem;
+
+  h5 {
+    margin-bottom: 0;
+    font-weight: bold;
+  }
+}
+
+.body {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+
+  &.total {
+    .totalAmount {
+      font-weight: bold;
+      color: var(--warning-500);
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.disclaimer {
+  color: #6c757d;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin-bottom: 1.5rem;
+}
+
+.paymentBtn {
+  font-weight: bold;
+  background-color: var(--warning-500);
+  border-color: var(--warning-500);
+  color: white !important;
+  padding: 1rem 2rem;
+  font-size: 1.125rem;
+  border-radius: 25px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+
+  // 漸層動畫效果
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transition: left 0.5s;
+  }
+
+  &:hover {
+    background-color: #b85520;
+    border-color: #b85520;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(208, 98, 35, 0.4);
+
+    &::before {
+      left: 100%;
+    }
+  }
+
+  &:active {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(208, 98, 35, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    background-color: var(--warning-500);
+    border-color: var(--warning-500);
+    transform: none;
+    box-shadow: none;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.progressHint {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+// 響應式設計
+@media (max-width: 992px) {
+  .summary {
+    position: static;
+    margin-top: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0.75rem 1rem;
+
+    h5 {
+      font-size: 1rem;
+    }
+  }
+
+  .body {
+    padding: 1rem;
+  }
+
+  .row {
+    font-size: 0.875rem;
+    margin-bottom: 0.75rem;
+
+    &.total .totalAmount {
+      font-size: 1.125rem;
+    }
+  }
+
+  .disclaimer {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .header h5 {
+    font-size: 0.9rem;
+  }
+
+  .body {
+    padding: 0.75rem;
+  }
+
+  .paymentBtn {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+}

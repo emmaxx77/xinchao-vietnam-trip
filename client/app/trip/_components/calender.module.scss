@@ -1,0 +1,114 @@
+.calender {
+  width: 750px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #591d08;
+  background: #fff;
+  box-shadow: 10px 6px 15px 0 rgba(0, 0, 0, 0.25);
+  padding: 32px 46px;
+  .cal {
+    width: 100%;
+    .calHead {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      color: var(--warning-500);
+      .calTitle {
+        font-weight: 700;
+        font-size: 20px;
+      }
+      .btnMonth {
+        cursor: pointer;
+        background-color: transparent;
+        border: none;
+        .icon {
+          color: var(--warning-500);
+          font-size: 20px;
+          margin-top: 4px;
+        }
+      }
+    }
+
+    .calGrid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .calWd {
+      background-color: var(--warning-500);
+      width: 88px;
+      height: 64px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .calCell {
+      min-height: 56px;
+    }
+
+    .calDay {
+      width: 88px;
+      height: 64px;
+      border: none;
+      background: var(--info-50);
+      cursor: pointer;
+      font-weight: 600;
+      outline: none;
+      transition:
+        transform 0.05s ease,
+        background-color 0.15s ease;
+
+      &.isToday {
+        color: var(--warning-500);
+        background: var(--info-50);
+      }
+
+      &:hover {
+        background: var(--warning-50);
+      }
+      &.isActive {
+        background: var(--warning-300);
+        color: #fff;
+      }
+      &.isDisable {
+        cursor: default;
+        background: var(--info-50);
+        color: #b4b4b4;
+      }
+
+      &.isToday {
+        color: var(--warning-500);
+        background: var(--info-50);
+      }
+    }
+
+    .calEmpty {
+      display: block;
+      width: 88px;
+      height: 64px;
+      background: #f9f1e4; /* 你圖中空格的淺色 */
+    }
+  }
+}
+
+/* RWD：窄螢幕縮小間距與字級 */
+@media (max-width: 480px) {
+  .cal .calGrid {
+    gap: 6px;
+  }
+  .cal .calDay {
+    font-size: 14px;
+  }
+  .cal .calWd {
+    padding: 8px 0;
+    font-size: 14px;
+  }
+}

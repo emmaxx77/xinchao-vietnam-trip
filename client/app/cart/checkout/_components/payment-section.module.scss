@@ -1,0 +1,149 @@
+// Payment Section 樣式
+.section {
+  // btn
+  button {
+    color: white !important;
+  }
+  
+  border: none;
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  background-color: var(--info-50);
+  margin-bottom: 1.5rem;
+}
+
+.header {
+  padding: 1rem 1.5rem;
+  border-bottom: 0px;
+  background-color: var(--info-50);
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  user-select: none;
+
+  h5 {
+    margin-bottom: 0;
+    font-weight: bold;
+    color: var(--primary-900);
+    transition: color 0.3s ease;
+  }
+
+  &:hover {
+    background-color: var(--primary-50);
+
+    .icon {
+      color: var(--primary-600);
+    }
+  }
+
+  &:active {
+    background-color: var(--primary-100);
+  }
+}
+
+.icon {
+  color: var(--primary-500);
+  transition: all 0.3s ease;
+}
+
+.separator {
+  width: 100%;
+  height: 4px;
+  display: block;
+  margin: 0;
+  
+  @media (max-width: 576px) {
+    height: 3px;
+  }
+}
+
+.radioLabel {
+  font-weight: 600;
+  color: var(--primary-900);
+}
+
+.paymentCard {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+}
+
+.label {
+  font-weight: 600;
+  color: var(--primary-900);
+  margin-bottom: 0.5rem;
+}
+
+.input, .select {
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: var(--primary-300);
+    box-shadow: 0 2px 4px rgba(174, 67, 30, 0.1);
+  }
+
+  &:focus {
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 0.2rem rgba(174, 67, 30, 0.25);
+    transform: translateY(-1px);
+  }
+}
+
+.cardLogos {
+  img {
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// 響應式設計
+@media (max-width: 768px) {
+  .section {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+  }
+
+  .header {
+    padding: 0.75rem 1rem;
+    border-radius: 8px 8px 0 0;
+
+    h5 {
+      font-size: 1rem;
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .section {
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .header {
+    padding: 0.5rem 0.75rem;
+
+    h5 {
+      font-size: 0.9rem;
+    }
+  }
+
+  .label {
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .input, .select {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .cardLogos img {
+    width: 32px;
+    height: 20px;
+  }
+}

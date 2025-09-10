@@ -1,0 +1,33 @@
+.pagiContainer {
+  gap: 10px;
+  --bs-pagination-color: var(--primary-800);
+  --bs-pagination-bg: transparent;
+  --bs-pagination-border-width: 1px;
+  --bs-pagination-border-color: transparent;
+  --bs-pagination-border-radius: 50%;
+
+  // Hover 狀態
+  --bs-pagination-hover-color: var(--primary-800);
+  --bs-pagination-hover-bg: transparent;
+  --bs-pagination-hover-border-color: var(--primary-800);
+
+  // Focus 狀態
+  --bs-pagination-focus-color: var(--bs-pagination-hover-color);
+  --bs-pagination-focus-bg: var(--bs-pagination-hover-bg);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(90, 35, 16, 0.25);
+  
+  // Active 狀態
+  --bs-pagination-active-color: #fff;
+  --bs-pagination-active-bg: var(--primary-800);
+  --bs-pagination-active-border-color: var(--primary-800);
+
+  & :global(.page-link) {
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+  }
+}

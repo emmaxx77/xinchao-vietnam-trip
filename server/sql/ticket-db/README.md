@@ -1,0 +1,11 @@
+1.先用ticket.sql建立資料表
+  (須先建立肅幸的資料表，因共用的region、city在她那邊建立)
+2.5個insert檔建立假資料
+  insertTickets.sql
+  insertSpecs.sql
+  insertPoints.sql
+  insertNotice.sql
+  insertImages.sql
+  (不要使用csv檔，因假資料內容有調整更改，csv沒有修改)
+3.商品的圖片壓縮檔存在雲端
+https://drive.google.com/drive/folders/11gvYwOkole_SHdqdpL4V0yCwySKPJWbi

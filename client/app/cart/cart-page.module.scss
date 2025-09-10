@@ -1,0 +1,14 @@
+// Cart Page SCSS Module
+.cartPageContainer {
+  // padding: 1.5rem 0;
+  margin-bottom: 50px;
+  // height: 100vh;
+}
+
+.loadingContainer {
+  padding: 3rem 0;
+  
+  .loadingText {
+    visibility: hidden;
+  }
+}

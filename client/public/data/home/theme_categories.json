@@ -1,0 +1,117 @@
+{
+  "trips": [
+    {
+      "id": 1,
+      "title": "精選觀光行程",
+      "text": "帶你走訪越南必去景點與人氣打卡地！",
+      "img": "/home_img/trip-maincate01.jpg",
+      "href": {
+        "pathname": "/trip",
+        "query": {
+          "subcate": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      },
+      "type": "small"
+    },
+    {
+      "id": 2,
+      "title": "療癒放鬆之旅",
+      "text": "慢下腳步，享受越南溫柔療癒的時光！",
+      "img": "/home_img/trip-maincate02.jpg",
+      "href": {
+        "pathname": "/trip",
+        "query": {
+          "subcate": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      "type": "small"
+    },
+    {
+      "id": 3,
+      "title": "交通觀光假期",
+      "text": "交通無憂，輕鬆體驗越南城市與風景！",
+      "img": "/home_img/trip-maincate03.jpg",
+      "href": {
+        "pathname": "/trip",
+        "query": {
+          "subcate": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "type": "small"
+    },
+    {
+      "id": 4,
+      "title": "野趣冒險旅程",
+      "text": "探索越南山林河海的自然與冒險魅力！",
+      "img": "/home_img/trip-maincate04.jpg",
+      "href": {
+        "pathname": "/trip",
+        "query": {
+          "subcate": [
+            16,
+            17,
+            18,
+            19,
+            20
+          ]
+        }
+      },
+      "type": "small"
+    },
+    {
+      "id": 5,
+      "title": "在地文化體驗",
+      "text": "深入越南，感受最真實的風土與人情！",
+      "img": "/home_img/trip-maincate05.png",
+      "href": {
+        "pathname": "/trip",
+        "query": {
+          "subcate": [
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        }
+      },
+      "type": "small"
+    }
+  ],
+  "tickets": [
+    {
+      "id": 1,
+      "title": "門票",
+      "text": " 快速取得景點、樂園、博物館入場券！",
+      "img": "/home_img/ticket-maincate01.jpg",
+      "href": "/ticket?act=1%2C2%2C3%2C4%2C5%2C6%2C7%2C8",
+      "type": "wide"
+    },
+    {
+      "id": 2,
+      "title": "交通",
+      "text": "預訂交通票券，越南移動更便利輕鬆！",
+      "img": "/home_img/ticket-maincate02.jpg",
+      "href": "/ticket?act=9%2C10%2C11%2C12",
+      "type": "wide"
+    }
+  ]
+}

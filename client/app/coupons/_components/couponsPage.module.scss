@@ -1,0 +1,495 @@
+
+:root {
+    --main-warning: #d06224;
+    --main-font: #50402c;
+    --color-info200: #f4e2c6;
+    --color-primary800: #5a2310;
+    --container-container: 1320px;
+    --JP-serif-h4-font-family: "Noto Serif JP", serif;
+    --JP-serif-h4-font-size: 24px;
+    --JP-serif-h4-line-height: 40px;
+    --JP-sans-h6-font-family: "Noto Sans JP", sans-serif;
+    --JP-sans-h6-font-size: 16px;
+    --body-text-font-family: "Inter", sans-serif;
+}
+
+
+.sec {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 50px;
+    background: #fffcf6;
+    padding: 80px;
+}
+
+.title {
+    display: flex;
+    width: var(--container-container);
+    justify-content: center;
+    padding: 50px 0;
+    margin-top: 50px;
+}
+
+.text-wrapper {
+    font-family: "Noto Serif JP", serif;
+    font-weight: 700;
+    font-size: 40px;
+    color: #3f180b;
+}
+
+
+.navbar {
+    display: flex;
+    width: var(--container-container);
+    align-items: center;
+    padding: 0 140px;
+    height: 74px;
+    background: #fffcfc;
+    box-shadow: 0 4px 10px rgba(51, 13, 0, .25);
+}
+
+.frame {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+}
+
+.tab {
+    background: transparent;
+    border: 0;
+    padding: 8px 0;
+    font-family: var(--JP-serif-h4-font-family);
+    font-size: var(--JP-serif-h4-font-size);
+    color: var(--main-font);
+    cursor: pointer;
+}
+
+.is-active {
+    color: var(--main-warning);
+    border-bottom: 1px solid var(--main-warning);
+}
+
+.tab:focus-visible {
+    outline: 2px solid #4a90e2;
+}
+
+
+.button-section {
+    display: flex;
+    width: var(--container-container);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 140px;
+}
+
+.frame-2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.view {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.text-wrapper-3 {
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.view-2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 33px;
+    padding: 8px 16px;
+    background: #ae431e;
+    color: #fff;
+    border-radius: 17px;
+    border: 0;
+}
+
+.text {
+    font-family: var(--JP-sans-h6-font-family);
+    font-size: var(--JP-sans-h6-font-size);
+    color: #fff;
+}
+
+.select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 29px;
+    padding: 0 15px;
+    background: var(--color-info200);
+    font-family: var(--JP-sans-h6-font-family);
+    font-size: var(--JP-sans-h6-font-size);
+}
+
+
+.coupons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 30px 0;
+}
+
+.row {
+    display: flex;
+    width: 1050px;
+    justify-content: space-between;
+}
+
+
+.coupon {
+    display: flex;
+    gap: 0px;
+}
+
+.stub {
+    width: 107px;
+    height: 161px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.stub--orange {
+    background: var(--main-warning);
+}
+
+.stub--deepgreen {
+    background: #3a5635;
+}
+
+.stub--darkolive {
+  background-color: #405635;
+}
+
+.body--purple {
+  background-color: #d0c9cd;
+}
+
+
+.code {
+    transform: rotate(-90deg);
+    font: 400 18px/1 "Noto Sans JP";
+    letter-spacing: 3.6px;
+    color: #b9dbc0;
+}
+
+.code--light {
+    color: #e5c8cd;
+}
+
+
+.body {
+    width: 369px;
+    height: 161px;
+    border-radius: 15px;
+    padding: 15px 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.body--green {
+    background: #b8dbbf;
+}
+
+.body--pink {
+    background: #e5c8cd;
+}
+
+
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    width: 100%;
+    border-bottom: 1px dashed var(--main-warning);
+}
+
+.head--dark {
+    border-bottom-color: #3a5635;
+}
+
+.off {
+    flex: 1;
+    text-align: center;
+    font: 700 32px/1 "Noto Serif JP";
+    letter-spacing: 6.4px;
+    color: var(--main-warning);
+}
+
+.off--dark {
+    color: #3a5635;
+}
+
+.type {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    border-left: 1px dashed var(--main-warning);
+    font: 700 16px/1 "Noto Sans JP";
+    color: var(--main-warning);
+}
+
+.type--dark {
+    border-left-color: #3a5635;
+    color: #3a5635;
+}
+
+
+.due {
+    font: 400 12px/1 "Noto Sans JP";
+    letter-spacing: 2.4px;
+    color: var(--main-warning);
+    text-align: center;
+    width: 100%;
+}
+
+.due--dark {
+    color: #3a5635;
+}
+
+.btn-ghost {
+    padding: 8px 15px;
+    border: 1px solid var(--main-warning);
+    background: transparent;
+    font: 500 12px/1 "Noto Sans JP";
+    color: var(--main-warning);
+    border-radius: 4px;
+}
+
+.btn-ghost--dark {
+    border-color: #3a5635;
+    color: #3a5635;
+}
+
+
+.pager {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    height: 55px;
+    width: var(--container-container);
+    padding: 0 140px;
+}
+
+.pg {
+    min-width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--body-text-font-family);
+    font-size: 16px;
+    color: #6c3312;
+}
+
+.is-current {
+    background: var(--color-primary800);
+    color: #fff;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 2000
+}
+
+.backdrop {
+    grid-area: 1/1/-1/-1;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, .35);
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer
+}
+
+.dialog {
+    grid-area: 1/1/-1/-1;
+    width: 540px;
+    padding: 48px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    text-align: center
+}
+
+.msg {
+    margin-top: 16px;
+    font: 700 20px/1.6 "Noto Sans JP", sans-serif;
+    color: var(--main-font)
+}
+
+/* 分頁外層：置中並貼近清單 */
+.paginationWrap {
+  width: var(--container-container);
+  display: flex;
+  justify-content: flex-end;
+   margin-top: -20px;   /* 調整這個數值，決定往下壓多少 */
+  margin-bottom: 40;
+  
+}
+
+/* 讓分頁與清單更貼 */
+.coupons { margin-bottom: 8px; }  /* 原本若空太大可壓小 */
+
+/* 若下方仍有大片留白，一起收斂容器底部空間 */
+.sec { padding-bottom: 16px; }     /* 需要時再開 */
+
+.box {
+  width: 31px;
+  height: 98px;
+}
+
+.group {
+  position: fixed;
+  width: 31px;
+  height: 98px;
+  top: 0;
+  left: 0;
+}
+
+/* === 430px 手機版 === */
+@media (max-width: 430px) {
+  :root { --container-container: 100%; }
+
+  .sec {
+    padding: 24px 16px 16px;
+    gap: 24px;
+  }
+
+  .title {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px 0;
+  }
+  .text-wrapper {
+    font-size: 24px;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .navbar {
+    width: 100%;
+    height: auto;
+    padding: 0 16px;
+    box-shadow: 0 2px 6px rgba(51, 13, 0, .2);
+  }
+  .frame { gap: 12px; justify-content: space-between; }
+  .tab {
+    font-size: 16px;
+    padding: 6px 0;
+  }
+  .is-active { border-bottom-width: 2px; }
+
+  .button-section {
+    width: 100%;
+    padding: 0 16px;
+    justify-content: space-between;
+  }
+  .frame-2 { gap: 12px; }
+  .text-wrapper-3 { font-size: 14px; }
+  .view-2 { height: 36px; padding: 8px 12px; border-radius: 18px; }
+
+  .coupons {
+    padding: 8px 0 0;
+    gap: 20;
+    width: 100%;
+  }
+  .row {
+    width: 100%;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .coupon {
+    width: 100%;
+    gap: 0px;
+    align-items: stretch;
+  }
+
+  .stub {
+    width: 72px;
+    height: 120px;
+    border-radius: 12px;
+  }
+  .code {
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  .body {
+    flex: 1;
+    width: auto;
+    height: 120px;
+    padding: 12px 16px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+  .head {
+    height: 40px;
+  }
+  .off {
+    font-size: 24px;
+    letter-spacing: 2px;
+  }
+  .type {
+    font-size: 12px;
+  }
+  .due {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  .btn-ghost {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .paginationWrap {
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+
+  /* 成功訊息彈窗 */
+  .dialog {
+    width: min(400px, 92%);
+    padding: 24px;
+    border-radius: 12px;
+  }
+}
+
+.stub--darkolive { 
+  background-color: #405635; 
+color: #e0c9cd
+}
+.body--purple   {
+   background-color: #e0c9cd; 
+  
+  }
+
+
+.code--purple {
+  color: #e0c9cd;   /* 搭配淡紫底 */
+}

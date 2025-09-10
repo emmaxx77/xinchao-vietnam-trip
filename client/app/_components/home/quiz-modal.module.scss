@@ -1,0 +1,94 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  .modal {
+    position: relative;
+    width: 800px;
+    aspect-ratio: 2/1;
+    background: url('/home_img/quiz-modal.png') center/contain no-repeat;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    text-align: center;
+    user-select: none;
+    .closeBtn {
+      position: absolute;
+      color: #fff;
+      top: 16%; /* 固定距離，而不是百分比 */
+      right: 18%;
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    h4 {
+      color: var(--info-50);
+      text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+      /* jp-sans/h3 */
+      font-size: 32px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      margin-bottom: 20px;
+      @media (width < 992px) {
+        font-size: 24px;
+      }
+      @media (width < 576px) {
+        font-size: 16px;
+      }
+    }
+    .text {
+      color: #3f180b;
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .quizBtn {
+      display: inline-block;
+      width: 180px;
+      border-radius: 200px;
+      color: var(--info-50);
+      border: 1px solid var(--info-50);
+      background: var(--primary-500);
+      box-shadow: 0 0 35px 3px rgba(255, 255, 255, 0.25);
+      padding: 6px;
+      margin-bottom: 50px;
+
+      &:hover {
+        background-color: #ffd600;
+        p:nth-child(1) {
+          text-shadow: 0 1px 3px #ae431e;
+        }
+        p:nth-child(2) {
+          color: var(--warning-600);
+          font-weight: 600;
+        }
+      }
+      p:nth-child(1) {
+        text-align: center;
+        color: var(--info-50);
+        text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+        font-size: 24px;
+        font-weight: 600;
+      }
+      p:nth-child(2) {
+        color: var(--info-50);
+        text-align: center;
+        font-size: 12px;
+        font-weight: 400;
+      }
+    }
+  }
+}

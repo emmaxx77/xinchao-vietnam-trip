@@ -1,0 +1,99 @@
+.topItem {
+  display: flex;
+  width: 100%;
+  margin: 12px 0;
+  padding: 20px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  background: #fff;
+  user-select: none;
+  .itemImg {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0); // 預設透明
+      transition: all 0.2s ease; // 漸變效果
+    }
+  }
+  .itemNumber {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 10px 0 4px 0;
+    background: #d06223;
+    display: flex;
+    width: 35px;
+    height: 37px;
+    padding: 4px 13px;
+    justify-content: center;
+    align-items: center;
+    color: var(--info-50);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  &:hover {
+    cursor: pointer;
+    .itemImg::after {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    .itemInfo h5 {
+      color: var(--primary-500);
+      transition: all 0.2s ease;
+    }
+  }
+}
+
+.itemInfo {
+  display: flex;
+  width: 365px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 10px;
+  h5 {
+    color: var(--primary-800);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  p {
+    color: var(--primary-900);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .other {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    align-self: stretch;
+    .score {
+      color: var(--success-800);
+      font-size: 22px;
+      font-weight: 400;
+      .starIcon {
+        font-weight: 900;
+        color: var(--success-500);
+        margin-right: 8px;
+        display: inline-block;
+        width: 22px;
+      }
+    }
+    .price {
+      color: var(--warning-500);
+      text-align: right;
+      font-size: 26px;
+      font-weight: 500;
+      &::before {
+        content: 'NTD';
+      }
+    }
+  }
+}

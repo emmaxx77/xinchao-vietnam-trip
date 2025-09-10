@@ -1,0 +1,51 @@
+.schedule {
+  margin-top: 35px;
+}
+.dayNo {
+  font-size: 18px;
+  margin-bottom: 18px;
+  padding: 4px 10px;
+  color: #fff;
+  background-color: var(--warning-400);
+  border-radius: 50px;
+}
+
+// 每一天排成區塊
+.content {
+  display: flex;
+  flex-direction: column;
+  border-left: 6px solid var(--success-50);
+  padding-left: 24px;
+  margin-left: 10px;
+  padding-bottom: 8px;
+
+  .subtitle {
+    position: relative;
+    color: var(--primary-600);
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .scheduleIcon {
+    position: absolute;
+    left: -38px;
+    top: 4px;
+    color: var(--warning-600);
+    font-size: 18px;
+  }
+  .circle {
+    position: absolute;
+    left: -45px;
+    top: -2px;
+    color: var(--info-200);
+    font-size: 30px;
+  }
+
+  // 每一時段的圖文區塊
+  .text {
+    margin-bottom: 10px;
+  }
+}
+
+.content:first-child {
+  padding-top: 14px; // 自行調整數字
+}

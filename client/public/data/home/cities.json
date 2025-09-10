@@ -1,0 +1,18 @@
+[
+  { "title": "河內", "img": "/home_img/city01.jpg", "href": "/trip?city=1" },
+  { "title": "沙壩", "img": "/home_img/city02.jpg", "href": "/trip?city=2" },
+  { "title": "清化", "img": "/home_img/city03.jpg", "href": "/trip?city=3" },
+  { "title": "下龍市", "img": "/home_img/city04.jpg", "href": "/trip?city=4" },
+  { "title": "海防市", "img": "/home_img/city05.jpg", "href": "/trip?city=5" },
+  { "title": "義安", "img": "/home_img/city06.jpg", "href": "/trip?city=6" },
+  { "title": "順化", "img": "/home_img/city07.jpg", "href": "/trip?city=7" },
+  { "title": "峴港", "img": "/home_img/city08.png", "href": "/trip?city=8" },
+  { "title": "會安", "img": "/home_img/city09.jpg", "href": "/trip?city=9" },
+  { "title": "歸仁", "img": "/home_img/city10.png", "href": "/trip?city=10" },
+  { "title": "胡志明市", "img": "/home_img/city11.jpg", "href": "/trip?city=11" },
+  { "title": "芽莊", "img": "/home_img/city12.jpg", "href": "/trip?city=12" },
+  { "title": "大叻", "img": "/home_img/city13.jpg", "href": "/trip?city=13" },
+  { "title": "潘切", "img": "/home_img/city14.jpg", "href": "/trip?city=14" },
+  { "title": "頭頓", "img": "/home_img/city15.jpg", "href": "/trip?city=15" },
+  { "title": "富國島", "img": "/home_img/city16.jpg", "href": "/trip?city=16" }
+]

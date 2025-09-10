@@ -1,0 +1,14 @@
+// 小標題
+.subtitle {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 10px 30px;
+  gap: 40px;
+  border-left: 7px solid var(--success-500);
+  h3 {
+    color: var(--primary-600);
+    font-size: 32px;
+    font-weight: 500;
+  }
+}

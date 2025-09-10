@@ -1,0 +1,86 @@
+// // 隱藏 Bootstrap 預設的下拉箭頭
+// .dropdown-toggle-no-caret {
+//   // 🔥 完整重置所有 button 樣式
+//   background: none !important;
+//   border: none !important;
+//   padding: 0 !important;
+//   margin: 0 !important;
+//   box-shadow: none !important;
+//   outline: none !important;
+  
+//   &::after {
+//     display: none !important;
+//   }
+  
+//   // 🎯 移除 focus 時的所有效果
+//   &:focus {
+//     box-shadow: none !important;
+//     outline: none !important;
+//     background: none !important;
+//     border: none !important;
+//   }
+  
+//   // 🎯 移除 active 狀態的效果
+//   &:active {
+//     box-shadow: none !important;
+//     outline: none !important;
+//     background: none !important;
+//     border: none !important;
+//     transform: none !important;
+//   }
+  
+//   // 🎯 hover 效果應用到內容容器
+//   &:hover {
+//     .user-info-container {
+//       background-color: rgba(255, 255, 255, 0.1);
+//     }
+//   }
+// }
+
+// // 🎯 用戶資訊容器樣式
+// .user-info-container {
+//   display: flex;
+//   align-items: center;
+//   gap: 8px;
+//   cursor: pointer;
+//   padding: 4px 8px; // 🔥 重新啟用 padding
+//   border-radius: 20px;
+//   background-color: var(--warning-500);
+//   transition: background-color 0.3s ease;
+  
+//   .user-avatar {
+//     border-radius: 50%;
+//     object-fit: cover;
+//     border: 2px solid #ddd;
+//   }
+  
+//   .user-name {
+//     font-weight: 500;
+//     font-size: 14px;
+//     max-width: 100px;
+//     overflow: hidden;
+//     text-overflow: ellipsis;
+//     white-space: nowrap;
+    
+//     // 根據主題調整顏色
+//     &.nav-light {
+//       color: #fff;
+//     }
+    
+//     &.nav-dark {
+//       color: #333;
+//     }
+//   }
+  
+//   .chevron-icon {
+//     margin-left: 4px;
+    
+//     &.nav-light {
+//       color: #fff; // 🔥 修正為白色，與背景搭配
+//     }
+    
+//     &.nav-dark {
+//       color: #fff; // 🔥 修正為白色，與背景搭配
+//     }
+//   }
+// }

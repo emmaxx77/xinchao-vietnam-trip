@@ -1,0 +1,495 @@
+import express from "express";
+import multer from "multer";
+import mysql from "mysql2/promise";
+import connection from "../connect.js";
+
+const upload = multer();
+const router = express.Router();
+
+/**
+ * 搜尋產品函式
+ * @param {string} search - 搜尋關鍵詞
+ * @param {number} offset - 偏移量（用於分頁）
+ * @param {number} limit - 每頁數量
+ * @returns {Promise<{items: Array, total: number}>}
+ */
+
+// 取得地區+城市(用在sidebar)
+router.get("/regions", async (req, res) => {
+  try {
+    const rsql = `
+      SELECT
+          r.id AS region_id,
+          r.name AS region_name,
+          c.id AS city_id,
+          c.name AS city_name
+      FROM cities AS c
+          JOIN regions AS r ON region_id = r.id`;
+
+    let [rows] = await connection.execute(rsql);
+
+    // 轉成巢狀格式
+    const regions = [];
+    const map = {};
+
+    rows.forEach((row) => {
+      const { region_id, region_name, city_id, city_name } = row;
+
+      if (!map[region_id]) {
+        map[region_id] = {
+          id: region_id,
+          name: region_name,
+          cities: [],
+        };
+        regions.push(map[region_id]);
+      }
+
+      map[region_id].cities.push({
+        id: city_id,
+        name: city_name,
+      });
+    });
+
+    res.status(200).json({
+      status: "success",
+      data: regions,
+      message: "已獲取地區及城市",
+    });
+  } catch (error) {
+    console.log(error);
+    const statusCode = error.code ?? 401;
+    const statusText = error.status ?? "error";
+    const message = error.message ?? "讀取地區和程式錯誤，請洽管理人員";
+
+    res.status(statusCode).json({
+      status: statusText,
+      message,
+    });
+  }
+});
+
+// 取得主分類+子分類(用在sidebar)
+router.get("/categories", async (req, res) => {
+  try {
+    const rsql = `
+      SELECT
+          m.id AS main_cate_id,
+          m.name AS main_cate_name,
+          s.id AS sub_cate_id,
+          s.name AS sub_cate_name
+      FROM sub_cate AS s
+          JOIN main_cate AS m ON main_cate_id = m.id`;
+
+    let [rows] = await connection.execute(rsql);
+
+    // 轉成巢狀格式
+    const mainCate = [];
+    const map = {};
+
+    rows.forEach((row) => {
+      const { main_cate_id, main_cate_name, sub_cate_id, sub_cate_name } = row;
+
+      if (!map[main_cate_id]) {
+        map[main_cate_id] = {
+          id: main_cate_id,
+          name: main_cate_name,
+          subCate: [],
+        };
+        mainCate.push(map[main_cate_id]);
+      }
+
+      map[main_cate_id].subCate.push({
+        id: sub_cate_id,
+        name: sub_cate_name,
+      });
+    });
+
+    res.status(200).json({
+      status: "success",
+      data: mainCate,
+      message: "已獲取主分類及子分類",
+    });
+  } catch (error) {
+    console.log(error);
+    const statusCode = error.code ?? 401;
+    const statusText = error.status ?? "error";
+    const message = error.message ?? "讀取主分類及子分類錯誤，請洽管理人員";
+
+    res.status(statusCode).json({
+      status: statusText,
+      message,
+    });
+  }
+});
+
+// 獲取所有行程(+分頁+搜尋+地區)
+router.get("/", async (req, res) => {
+  try {
+    // console.log("query params:", req.query);
+    // 從 query 拿 page & limit，預設 page=1, limit=24
+    // region, city, maincate, subcate做多選
+    // 網址類似...?region=1&region=2
+    const {
+      search = "",
+      region,
+      city,
+      maincate,
+      subcate,
+      date,
+      minprice,
+      maxprice,
+      page,
+      sort,
+    } = req.query;
+
+    const pageNum = parseInt(page) || 1;
+    let limit = 24;
+    const offset = (pageNum - 1) * limit;
+
+    // 組合不同條件下的(AND)
+    let andConditions = [];
+    let andValues = [];
+
+    // 地區和城市可自由組合多選
+    let regionConditions = [];
+    let regionValues = [];
+
+    // 主類別和子類別可自由組合多選
+    let categoryConditions = [];
+    let categoryValues = [];
+
+    if (search) {
+      andConditions.push("(t.name LIKE ? OR t.info LIKE ?)");
+      andValues.push(`%${search}%`, `%${search}%`);
+    }
+
+    // 單選情況下
+    // if (region) {
+    //   console.log("req.query.region:", region, typeof region);
+    //   const regionNum = parseInt(region, 10);
+    //   if (!isNaN(regionNum)) {
+    //     conditions.push("r.id = ?");
+    //     values.push(regionNum);
+    //   }
+    // }
+
+    if (region) {
+      // 判斷是字串(單選)還是陣列(複選)
+      const regionArray = Array.isArray(region)
+        ? region.map((v) => Number(v))
+        : [Number(region)];
+      // 將陣列的內容用 ? , ? ,
+      regionConditions.push(
+        `r.id IN (${regionArray.map(() => "?").join(",")})`
+      );
+      regionValues.push(...regionArray);
+    }
+
+    if (city) {
+      // 判斷是字串(單選)還是陣列(複選)
+      const cityArray = Array.isArray(city)
+        ? city.map((v) => Number(v))
+        : [Number(city)];
+      // 將陣列的內容用 ? , ? ,
+      regionConditions.push(`c.id IN (${cityArray.map(() => "?").join(",")})`);
+      regionValues.push(...cityArray);
+    }
+
+    if (maincate) {
+      // 判斷是字串(單選)還是陣列(複選)
+      const maincateArray = Array.isArray(maincate)
+        ? maincate.map((v) => Number(v))
+        : [Number(maincate)];
+      // 將陣列的內容用 ? , ? ,
+      categoryConditions.push(
+        `m.id IN (${maincateArray.map(() => "?").join(",")})`
+      );
+      categoryValues.push(...maincateArray);
+    }
+
+    if (subcate) {
+      // 判斷是字串(單選)還是陣列(複選)
+      const subcateArray = Array.isArray(subcate)
+        ? subcate.map((v) => Number(v))
+        : [Number(subcate)];
+      // 將陣列的內容用 ? , ? ,
+      categoryConditions.push(
+        `s.id IN (${subcateArray.map(() => "?").join(",")})`
+      );
+      categoryValues.push(...subcateArray);
+    }
+
+    if (date) {
+      andConditions.push(`booking_start_at <= ? AND booking_end_at >= ?`);
+      andValues.push(`${date} 00:00:00`, `${date} 00:00:00`);
+    }
+
+    if (minprice) {
+      andConditions.push(`price >= ? `);
+      andValues.push(`${minprice}`);
+    }
+
+    if (maxprice) {
+      andConditions.push(`price <= ? `);
+      andValues.push(`${maxprice}`);
+    }
+
+    // 最後的組合(分不同情況)
+    let parts = [];
+    let values = [];
+
+    if (regionConditions.length) {
+      parts.push("(" + regionConditions.join(" OR ") + ")");
+      values.push(...regionValues);
+    }
+
+    if (categoryConditions.length) {
+      parts.push("(" + categoryConditions.join(" OR ") + ")");
+      values.push(...categoryValues);
+    }
+
+    if (andConditions.length) {
+      parts.push(andConditions.join(" AND "));
+      values.push(...andValues);
+    }
+
+    // 最後篩選變數組合
+    const where = parts.length ? "WHERE " + parts.join(" AND ") : "";
+
+    const sortKey = (sort || "").trim().toLowerCase();
+    let orderBy = "ORDER BY t.id ASC";
+
+    // 排序(價格低到高、高到低、最新上架)
+    if (sort === "price-asc") {
+      orderBy = "ORDER BY t.price ASC";
+    } else if (sortKey === "price-desc") {
+      orderBy = "ORDER BY t.price DESC";
+    } else if (sortKey === "newest") {
+      orderBy = "ORDER BY t.published_at DESC";
+    } else {
+      orderBy = "ORDER BY t.id ASC";
+    }
+
+    // 取得分頁(每頁25筆)
+    const sql = `
+      SELECT
+      t.id,
+      t.name,
+      t.price,
+      t.duration,
+      t.info,
+      t.booking_start_at,
+      t.views,
+      r.name AS region,
+      c.name AS city,
+      m.name AS main_cate,
+      s.name AS sub_cate,
+      i.file_name,
+      COUNT(re.id) AS review_count,
+      IFNULL(AVG(re.rating), 0) AS avg_rating 
+    FROM
+      trips AS t
+      JOIN regions AS r ON t.region_id = r.id
+      JOIN cities AS c ON t.city_id = c.id
+      JOIN main_cate AS m ON t.main_cate_id = m.id
+      JOIN sub_cate AS s ON t.sub_cate_id = s.id
+      LEFT JOIN trip_images AS i ON t.id = i.trip_id
+      LEFT JOIN reviews AS re ON t.id = re.trip_id
+      AND i.sort_order = 1
+    ${where}
+    GROUP BY t.id 
+    ${orderBy}
+    LIMIT ? OFFSET ?
+  `;
+
+    // console.log("SQL:", sql);
+    // console.log("Values:", [...values, limit, offset]);
+
+    let [trips] = await connection.execute(sql, [...values, limit, offset]);
+
+    // 取得總筆數(+有篩選情況下的)
+    const totalSql = `
+      SELECT 
+        COUNT(*) AS total 
+      FROM
+      trips AS t
+        JOIN regions AS r ON t.region_id = r.id
+        JOIN cities AS c ON t.city_id = c.id
+        JOIN main_cate AS m ON t.main_cate_id = m.id
+        JOIN sub_cate AS s ON t.sub_cate_id = s.id
+        ${where}
+      `;
+
+    let [totalTrips] = await connection.execute(totalSql, values);
+    const total = totalTrips[0].total;
+    const totalPages = Math.ceil(total / limit);
+
+    res.status(200).json({
+      status: "success",
+      data: trips,
+      pagination: {
+        total,
+        page: pageNum,
+        limit,
+        totalPages,
+      },
+      message: "已獲取所有行程",
+    });
+  } catch (error) {
+    console.log(error);
+    console.error("DB Error:", error);
+
+    // 預設 http 狀態碼
+    let statusCode = 500;
+
+    const statusText = error.status ?? "error";
+    const message = error.message ?? "讀取所有行程錯誤，請洽管理人員";
+
+    res.status(statusCode).json({
+      status: statusText,
+      message,
+    });
+  }
+});
+
+// 熱門行程 top10
+router.get("/hot", async (req, res) => {
+  try {
+    const sqlHot = `
+    SELECT
+      t.id,
+      t.name,
+      t.info,
+      t.price,
+      i.file_name,
+      COUNT(r.id) AS review_count,
+      IFNULL(AVG(r.rating), 0) AS avg_rating
+    FROM trips AS t
+      LEFT JOIN trip_images AS i ON t.id = i.trip_id
+      LEFT JOIN reviews AS r ON r.trip_id = t.id
+      AND i.sort_order = 1
+      GROUP BY t.id
+      ORDER BY avg_rating DESC
+      LIMIT 10`;
+
+    let [hotTrip] = await connection.execute(sqlHot);
+
+    res.status(200).json({
+      status: "success",
+      data: hotTrip,
+      message: "已獲取熱門排行前十行程",
+    });
+  } catch (error) {
+    console.log(error);
+    const statusCode = error.code ?? 401;
+    const statusText = error.status ?? "error";
+    const message = error.message ?? "讀取熱門排行前十行程，請洽管理人員";
+
+    res.status(statusCode).json({
+      status: statusText,
+      message,
+    });
+  }
+});
+
+// 獲取單一行程
+router.get("/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    // 獲取單一行程基本資料
+    const sqlTrips = `
+      SELECT
+          t.id,
+          t.name,
+          r.name AS region,
+          c.name AS city,
+          m.name AS main_cate,
+          s.name AS sub_cate,
+          t.info,
+          t.price,
+          t.duration,
+          t.booking_start_at,
+          t.booking_end_at
+      FROM
+          trips AS t
+          JOIN regions AS r ON t.region_id = r.id
+          JOIN cities AS c ON t.city_id = c.id
+          JOIN main_cate AS m ON t.main_cate_id = m.id
+          JOIN sub_cate AS s ON t.sub_cate_id = s.id
+      WHERE
+          t.id = ?
+    `;
+
+    let trip = await connection.execute(sqlTrips, [id]).then(([result]) => {
+      return result[0];
+    });
+
+    // 檢查是否有此行程
+    if (!trip) {
+      const err = new Error("找不到行程");
+      err.code = 404;
+      err.status = "fail";
+      throw err;
+    }
+
+    // 獲取單一行程封面圖片(用來輪播)
+    const sqlImg = `SELECT * FROM trip_images WHERE trip_id = ?`;
+    let tripImg = await connection.execute(sqlImg, [id]).then(([result]) => {
+      return result;
+    });
+
+    // 獲取單一行程每日安排(放在行程內容的元件)
+    const sqlSchedule = `SELECT * FROM trip_schedules WHERE trip_id = ? ORDER BY day_no ASC, id ASC`;
+    let tripSchedule = await connection
+      .execute(sqlSchedule, [id])
+      .then(([result]) => {
+        return result;
+      });
+
+    // 詳細頁(注意事項)
+    const sqlNotices = `SELECT * FROM notices WHERE trip_id = ?`;
+    let tripNotices = await connection
+      .execute(sqlNotices, [id])
+      .then(([result]) => {
+        return result;
+      });
+
+    // 該行程評論
+    const sqlReviews = `
+      SELECT r.id, r.user_id, u.nickname, u.avatar_url, r.trip_id, r.rating, r.title, r.content, r.created_at, ri.file_name
+        FROM
+            reviews AS r
+            LEFT JOIN users AS u ON r.user_id = u.id
+            LEFT JOIN review_images AS ri ON r.id = ri.review_id
+        WHERE
+            trip_id = ?`;
+    let tripReviews = await connection
+      .execute(sqlReviews, [id])
+      .then(([result]) => {
+        return result;
+      });
+
+    res.status(200).json({
+      status: "success",
+      data: trip,
+      tripImg,
+      tripSchedule,
+      tripNotices,
+      tripReviews,
+      message: "已獲取該行程基本資訊、封面圖、每日排程及相關評論",
+    });
+  } catch (error) {
+    console.log(error);
+    const statusCode = error.code ?? 401;
+    const statusText = error.status ?? "error";
+    const message = error.message ?? "讀取單一行程錯誤，請洽管理人員";
+
+    res.status(statusCode).json({
+      status: statusText,
+      message,
+    });
+  }
+});
+
+export default router;

@@ -1,0 +1,281 @@
+html,
+body {
+  overflow-x: visible;
+  // for設定sec3的sticky
+}
+
+// sec1
+.sec1 {
+  margin-top: 6rem;
+  margin-bottom: 2rem;
+}
+
+.breadcrumb {
+  display: flex;
+  color: var(--primary-800);
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.breadcrumbItem {
+  border-bottom: 1px solid var(--primary-800);
+}
+
+// sec2
+.sec2 {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 2rem 114px;
+  background-color: var(--info-50);
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.titleName {
+  color: var(--primary-800);
+}
+
+.location {
+  color: #828282;
+  border-bottom: 1px solid #999797;
+  padding-bottom: 10px;
+}
+
+.point {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.pointLi {
+  text-indent: -1.5em;
+  padding-left: 1.5em;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+.order {
+  border: 1px solid #828282;
+  padding: 25px 45px;
+  border-radius: 5px;
+}
+
+.specsText {
+  color: var(--primary-500);
+  background-color: transparent;
+  padding: 12px 30px;
+  border: 1px solid var(--primary-500);
+  border-radius: 0;
+  text-align: center;
+}
+
+.specsBtnGroup {
+  border-bottom: 1px solid #828282;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.quantitySelector {
+  display: flex;
+  margin-left: 10px;
+  align-items: center;
+}
+
+.qtyBtn {
+  width: 40px;
+  height: 40px;
+  background-color: transparent;
+  border: 1px solid #cecccc;
+  border-radius: 50%;
+  color: #828282;
+  flex: none;
+}
+
+.qtyBtn:hover {
+  background-color: transparent;
+  border: 1px solid #cecccc;
+  border-radius: 50%;
+  color: #828282;
+  flex: none;
+}
+
+.qtyBtn:focus,
+.qtyBtn:active {
+  background-color: transparent;
+  border: 1px solid #cecccc;
+  border-radius: 50%;
+  color: #828282;
+  flex: none;
+}
+
+.btn-outline-secondary {
+  --bs-btn-active-bg: var(--warning-500);
+  --bs-btn-active-border-color: var(--warning-500);
+  --bs-btn-active-color: #fff;
+} // :global
+
+.qtyNumber {
+  width: 3rem;
+  text-align: center;
+  background-color: transparent;
+  border: 0px;
+  color: #828282;
+
+  &:focus {
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+//移除 數量框 預設的增加數量上下按鈕
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.specsCart {
+  background-color: var(--warning-500);
+  color: #fff;
+  padding: 12px 30px;
+  border: 1px solid var(--warning-500);
+}
+
+.specsAccount {
+  background-color: transparent;
+  color: var(--warning-500);
+  padding: 12px 30px;
+  border: 1px solid var(--warning-500);
+  margin-top: 5px;
+
+  &:hover {
+    background-color: var(--warning-200);
+    color: var(--warning-800);
+    border: 1px solid var(--warning-200);
+  }
+}
+
+// sec3
+.pdTitle {
+  color: var(--success-600);
+  margin-bottom: 8px;
+  scroll-margin-top: 7rem;
+}
+
+.pdIntro {
+  line-height: 2;
+  text-align: justify;
+  white-space: pre-line; //要依照資料庫建立的資料換行
+}
+
+.imgWrapper {
+  width: 100%;
+  height: 450px;
+  position: relative;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  list-style-type: disc;
+  list-style-position: outside;
+  padding-left: 2em;
+}
+
+.noticeLi {
+  text-indent: -1.5em;
+  padding-left: 1.5em;
+  line-height: 1.6;
+}
+
+.partBtnArea {
+  max-width: 450px;
+  justify-content: center;
+}
+
+.partBtngroup {
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  position: sticky;
+  top: 7rem;
+  align-self: flex-start;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 22px;
+    background: linear-gradient(
+      90deg,
+      #8a8635 0%,
+      rgba(138, 136, 53, 0.1) 100%
+    );
+  }
+}
+
+.partBtn {
+  position: relative;
+  color: var(--success-600);
+  background-color: transparent;
+  border: 0px;
+  margin-top: 10px;
+  padding: 0 10px;
+  text-align: start;
+  font-size: 18px;
+  font-weight: 600;
+  transition: top 0.1s;
+
+  &:hover {
+    color: var(--success-600);
+  }
+
+  &:focus {
+    color: var(--success-600);
+  }
+}
+
+.partBtn::before {
+  content: '';
+  position: absolute;
+  left: 0px;
+  top: 50%;
+  transform: translateY(-40%);
+  width: 5px;
+  height: 60%;
+  background-color: var(--success-600);
+  transition: top 0.3s; /* 滑動動畫 */
+  opacity: 0;
+}
+
+// .partBtn.active為虛擬元素 預設顯示在第一個Link
+.partBtn.active {
+  &::before {
+    opacity: 1;
+  }
+}
+
+// sec4
+.sec4 {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 2rem 114px;
+  background-color: #f8e3d8;
+}
+
+.recTitle {
+  margin-bottom: 13px;
+  color: var(--warning-800);
+}

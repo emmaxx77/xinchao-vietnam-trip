@@ -1,0 +1,59 @@
+.sidebar {
+  width: 240px;
+  background: linear-gradient(
+    to bottom,
+    #923819,
+    /* 橘棕偏橘 */ #762e14 /* 橘棕偏棕 */
+  );
+  border-right: 1px solid #dee2e6;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  hr {
+    background-color: #fff;
+    border: none;
+    height: 3px;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    margin-left: 8px;
+    margin-bottom: 16px;
+    color: var(--info-200);
+    text-decoration: none;
+    font-size: 20px;
+    &:hover {
+      padding: 3px;
+      padding-left: 10px;
+      color: #fff;
+      transition: all 0.2s ease;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.15),
+        rgba(255, 255, 255, 0)
+      );
+      transform: translateX(2px);
+      border-radius: 4px;
+    }
+  }
+  .active {
+    padding: 3px;
+    padding-left: 10px;
+    color: #fff;
+    transition: all 0.2s ease;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.15),
+      rgba(255, 255, 255, 0)
+    );
+    transform: translateX(2px);
+    border-radius: 4px;
+  }
+  p {
+    font-size: 12px;
+    color: #fff;
+    font-weight: 300;
+    letter-spacing: 2px;
+  }
+}

@@ -1,0 +1,85 @@
+// Cart Item SCSS Module
+.cartItem {
+  padding: 0.75rem;
+  border-bottom: 1px solid transparent;
+}
+
+.productImage {
+  width: 180px;
+  height: 120px;
+  object-fit: cover;
+}
+
+.productInfo {
+  .title {
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+  }
+
+  .location,
+  .date {
+    color: var(--primary-900);
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.quantityControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .quantityButton {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  .quantity {
+    margin: 0 0.75rem;
+    font-weight: bold;
+  }
+
+  .quantityLabel {
+    text-align: center;
+    color: var(--primary-900);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+}
+
+.priceSection {
+  text-align: end;
+
+  .mainPrice {
+    font-weight: bold;
+    color: var(--warning-500);
+    font-size: 1.25rem;
+  }
+
+  .unitPrice {
+    color: var(--primary-900);
+    font-size: 0.875rem;
+  }
+}
+
+.actionButtons {
+  display: flex;
+  align-items: center;
+
+  .actionButton {
+    padding: 0.25rem;
+
+    &.favoriteButton {
+      color: var(--warning-500);
+    }
+
+    &.deleteButton {
+      color: var(--primary-900);
+    }
+  }
+}

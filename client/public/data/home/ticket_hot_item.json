@@ -1,0 +1,93 @@
+[
+  {
+    "id": "1",
+    "num": "1",
+    "img": "/home_img/top-item-test02.png",
+    "name": "峴港樂園通票｜巴拿山纜車＋金橋",
+    "text": "巴拿山一票玩到底，含纜車、天空步道與遊樂設施。",
+    "score": "4.9",
+    "count": "210",
+    "price": "2,300"
+  },
+  {
+    "num": "2",
+    "img": "/home_img/top-item-test02.png",
+    "name": "芽莊珍珠樂園門票｜海上纜車＋水上樂園",
+    "text": "全家同樂，暢玩水上世界與海底水族館。",
+    "score": "4.8",
+    "count": "180",
+    "price": "2,000"
+  },
+  {
+    "num": "3",
+    "img": "/home_img/top-item-test02.png",
+    "name": "胡志明市歌劇院表演票",
+    "text": "欣賞越南傳統音樂與現代舞蹈結合的精彩表演。",
+    "score": "4.6",
+    "count": "75",
+    "price": "1,200"
+  },
+  {
+    "num": "4",
+    "img": "/home_img/top-item-test02.png",
+    "name": "會安燈籠手作體驗票",
+    "text": "親手製作專屬燈籠，留下獨特紀念品。",
+    "score": "4.7",
+    "count": "96",
+    "price": "850"
+  },
+  {
+    "num": "5",
+    "img": "/home_img/top-item-test02.png",
+    "name": "富國島 Safari 動物園門票",
+    "text": "亞洲最大野生動物園之一，親近大自然。",
+    "score": "4.5",
+    "count": "150",
+    "price": "1,500"
+  },
+  {
+    "num": "6",
+    "img": "/home_img/top-item-test02.png",
+    "name": "下龍灣一日遊船票（不含交通）",
+    "text": "上船即享海上風光，含船上自助午餐。",
+    "score": "4.6",
+    "count": "132",
+    "price": "1,800"
+  },
+  {
+    "num": "7",
+    "img": "/home_img/top-item-test02.png",
+    "name": "西貢摩天輪門票",
+    "text": "俯瞰胡志明市夜景，情侶必去浪漫地標。",
+    "score": "4.4",
+    "count": "54",
+    "price": "600"
+  },
+  {
+    "num": "8",
+    "img": "/home_img/top-item-test02.png",
+    "name": "河內水上木偶劇票",
+    "text": "體驗越南傳統藝術，老少皆宜。",
+    "score": "4.7",
+    "count": "110",
+    "price": "900"
+  },
+  {
+    "num": "9",
+    "img": "/home_img/top-item-test02.png",
+    "name": "美奈沙丘 Jeep 票券",
+    "text": "沙漠探險＋日出觀賞，驚險又浪漫。",
+    "score": "4.8",
+    "count": "167",
+    "price": "1,700"
+  },
+  {
+    "num": "10",
+    "img": "/home_img/top-item-test02.png",
+    "name": "芽莊島嶼跳島船票",
+    "text": "海島跳島好選擇，包含浮潛與海釣。",
+    "score": "4.5",
+    "count": "102",
+    "price": "1,400"
+  }
+]

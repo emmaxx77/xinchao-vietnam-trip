@@ -1,0 +1,105 @@
+@import '../../styles/variables';
+
+.bannerContainer {
+  margin-top: -100px;
+}
+// .imgContainer{
+//   width: 1920px;
+//   height: 620px;
+// }
+
+.container {
+  display: flex;
+  flex-direction: column;
+  padding: 70px 80px;
+  margin: 0;
+}
+
+// sidebar
+.sidebar {
+  color: var(--primary-800);
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.secstyle1 {
+  padding: 0 30px 25px 30px;
+  border-bottom: 2px solid var(--primary-800);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.secstyle2 {
+  padding: 25px 30px 25px 30px;
+  border-bottom: 2px solid var(--primary-800);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.titlename {
+  display: inline-block;
+  position: relative;
+  font-weight: 800;
+}
+
+.btnPlus {
+  border: none;
+  background-color: transparent;
+  color: var(--primary-800);
+  padding: 0;
+  font-weight: 700;
+}
+
+.line {
+  flex-grow: 1;
+  border-bottom: 1px solid var(--primary-800);
+  transform: translateY(5px);
+}
+
+.checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0 0 35px;
+
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  // 1. 隱藏原始的 checkbox
+  input[type='checkbox'] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+
+  // 打勾前樣式
+  label::before {
+    content: '';
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    background-color: transparent;
+    border: 1px solid var(--primary-800);
+    transition: all 0.2s;
+  }
+
+  // 打勾後樣式
+  input[type='checkbox']:checked + label::before {
+    background-color: var(--primary-800);
+    border-color: var(--primary-800);
+    // 使用 SVG 繪製打勾圖案
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  }
+}

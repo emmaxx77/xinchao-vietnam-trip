@@ -1,0 +1,59 @@
+/* Modal 尺寸 */
+.couponDialog { --bs-modal-width: 772px; }
+.couponContent { height: 752px; display: flex; flex-direction: column; }
+.couponContent :global(.modal-body) { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+/* 色票（獨立於其他頁） */
+.couponContent { --main-warning: #d06224; --main-font: #50402c; }
+
+/* 等比縮小容器 */
+.scaleAllWrap { --s: 1; width: calc(772px * var(--s)); margin: 0 auto; }
+.scaleAll { transform: scale(var(--s)); transform-origin: top center; }
+
+/* 清單：每張卡片 20px 間距 */
+.coupons { display: flex; flex-direction: column; gap: 20px; padding: 8px 0 20px; }
+
+/* 卡片 */
+.coupon { display: flex; gap: 16px; width: 500px; }
+.stub { width: 107px; height: 161px; border-radius: 15px; display: grid; place-items: center; overflow: hidden; }
+.stub--orange { background: var(--main-warning); }
+.stub--deepgreen { background: #3a5635; }
+.code { transform: rotate(-90deg); font: 400 18px/1 "Noto Sans JP"; letter-spacing: 3.6px; color: #b9dbc0; }
+.code--light { color: #e5c8cd; }
+
+.body {
+  width: calc(100% - 123px);
+  height: 161px;
+  border-radius: 15px;
+  padding: 15px 25px;
+  display: flex; flex-direction: column; gap: 15px;
+  justify-content: center; align-items: center; overflow: hidden;
+}
+.body--green { background: #b8dbbf; }
+.body--pink  { background: #e5c8cd; }
+
+.head { display: flex; align-items: center; justify-content: center; height: 46px; width: 100%; border-bottom: 1px dashed var(--main-warning); }
+.head--dark { border-bottom-color: #3a5635; }
+
+.off { flex: 1; text-align: center; font: 700 32px/1 "Noto Serif JP"; letter-spacing: 6.4px; color: var(--main-warning); }
+.off--dark { color: #3a5635; }
+
+.type { flex: 1; display: grid; place-items: center; border-left: 1px dashed var(--main-warning); font: 700 16px/1 "Noto Sans JP"; color: var(--main-warning); }
+.type--dark { border-left-color: #3a5635; color: #3a5635; }
+
+.due { font: 400 12px/1 "Noto Sans JP"; letter-spacing: 2.4px; color: var(--main-warning); text-align: center; width: 100%; }
+.due--dark { color: #3a5635; }
+
+.btn-ghost { padding: 8px 15px; border: 1px solid var(--main-warning); background: transparent; font: 500 12px/1 "Noto Sans JP"; color: var(--main-warning); border-radius: 4px; }
+.btn-ghost--dark { border-color: #3a5635; color: #3a5635; }
+
+@media (max-width: 576px) { .couponContent { height: 90vh; } }
+
+.scaleAllWrap { width: max-content; margin: 0 auto; }
+.scaleAll {
+  display: inline-block;
+  zoom: 0.65;                         /* 主要：Chrome/Edge 好用 */
+  transform-origin: top center;
+}
+.scaleAll { transform: scale(var(--s)); transform-origin: top center; }
+.coupons { display:flex; flex-direction:column; gap: calc(20px / var(--s)); }

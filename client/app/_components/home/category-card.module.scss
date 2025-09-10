@@ -1,0 +1,75 @@
+/* 卡片樣式 */
+.categoryCard {
+  position: relative;
+  display: block;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.45),
+      rgba(0, 0, 0, 0) 55%
+    );
+    pointer-events: none;
+  }
+}
+
+/* 尺寸款式：混合設計 */
+.small {
+  /* 小卡：方形 */
+  width: 255px;
+  aspect-ratio: 1 / 1;
+}
+
+.wide {
+  /* 大卡：橫向 */
+  width: 680px;
+  height: 255px;
+  // aspect-ratio: 16 / 9;
+  @media (max-width: 1440px) {
+    width: 400px;
+  }
+  @media (max-width: 1200px) {
+    width: 300px;
+  }
+  @media (max-width: 786px) {
+    width: 255px;
+  }
+}
+
+.media {
+  position: relative;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.img {
+  object-fit: cover;
+}
+
+.titleBox {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  padding: 16px 20px;
+  z-index: 1;
+
+  h4 {
+    color: #fff;
+    font-weight: 400;
+    font-size: 24px;
+    text-shadow: 0 3px 4.9px rgba(174, 67, 30, 0.4);
+    margin-bottom: 10px;
+  }
+  p {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 400;
+  }
+}

@@ -1,0 +1,219 @@
+'use client'
+
+import React from 'react'
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import styles from './header.module.scss'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import {
+  faCartShopping,
+  faMagnifyingGlass,
+  faBars,
+} from '@fortawesome/free-solid-svg-icons'
+import UserAuthSection from './auth/user-auth-section'
+import { useCart } from '../../hooks/use-cart'
+
+import SearchBar from './searchBar'
+
+export default function Header({ variant = 'dynamic' }) {
+  // activeTheme 狀態用來控制當前要套用的 class (navLight 或 navDark)
+  const [activeTheme, setActiveTheme] = useState('navLight')
+
+  // 使用 Cart Context
+  const { cartData, getCartStats } = useCart()
+  const cartStats = getCartStats()
+
+  useEffect(() => {
+    // 如果 variant 是 'dark'，直接設定為 navDark 並返回，不需監聽滾動
+    if (variant === 'dark') {
+      setActiveTheme('navDark')
+      return
+    }
+
+    // 如果 variant 是 'light'，直接設定為 navLight 並返回，不需監聽滾動
+    if (variant === 'light') {
+      setActiveTheme('navLight')
+      return
+    }
+
+    // --- 以下是 variant 為 'dynamic' 時的滾動監聽邏輯 ---
+    const handleScroll = () => {
+      // 當滾動距離超過 50px 時，設定為 navDark，否則為 navLight
+      setActiveTheme(window.scrollY > 400 ? 'navDark' : 'navLight')
+    }
+
+    // 首次載入時執行一次，以確定初始狀態
+    handleScroll()
+
+    // 新增滾動事件監聽器
+    window.addEventListener('scroll', handleScroll)
+
+    // Cleanup: 元件卸載時移除監聽器，避免記憶體洩漏
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [variant]) // 當 variant 屬性改變時，重新執行此 effect
+
+  return (
+    <>
+      <header>
+        <nav className={`${styles.nav} ${styles[activeTheme]}`}>
+          <Link href="/">
+            <Image
+              src={
+                activeTheme === 'navLight'
+                  ? '/logo-pc-light.png'
+                  : '/logo-pc-dark.png'
+              }
+              alt="xin-chao logo"
+              width={100}
+              height={45}
+              style={{ objectFit: 'contain' }}
+            />
+          </Link>
+          <div className={styles.headerRight}>
+            {/* searchbar */}
+            {/* <div
+              className={`${styles.searchbar} position-relative w200px me-2 ms-2`}
+            >
+              <input
+                type="text"
+                className={`${styles.input} rounded-pill`}
+                // value=""
+              />
+              <FontAwesomeIcon icon={faMagnifyingGlass} />
+            </div> */}
+            {/* 差RWD一起調整手機版 */}
+            <SearchBar className="me-2 ms-2" />
+            <div className={styles.item}>
+              <div>
+                <Link href="/trip">越南探索</Link>
+              </div>
+              <div>
+                <Link href="/ticket">精選票券</Link>
+              </div>
+              <div>
+                <Link href="/coupons">優惠專區</Link>
+              </div>
+            </div>
+            <div className={styles.login}>
+              <div className={styles.shopCartContainer}>
+                <Link href="/cart" className={styles.shopCart}>
+                  <FontAwesomeIcon icon={faCartShopping} />
+                  {/* 購物車數量徽章（badge） */}
+                  {cartStats.itemCount > 0 && (
+                    <span className={styles.cartBadge}>
+                      {cartStats.itemCount > 99 ? '99+' : cartStats.itemCount}
+                    </span>
+                  )}
+                </Link>
+                {/* 隱藏的購物車hover小頁面 */}
+                <div className={styles.cartPanel}>
+                  {cartStats.isEmpty ? (
+                    // 空購物車狀態
+                    <div className={styles.emptyCart}>
+                      <p>購物車是空的</p>
+                      <Link href="/trip">開始購物</Link>
+                    </div>
+                  ) : (
+                    // 有商品的狀態
+                    <>
+                      {/* 可滾動的商品列表區域 */}
+                      <div className={styles.cartItemsContainer}>
+                        <div className="card-group">
+                          {cartData.items.map((item, index) => (
+                            <div
+                              key={`${item.type}-${item.id}-${item.selectedDate || item.specId}`}
+                              className={styles.card}
+                            >
+                              <div style={{ display: 'flex', gap: '10px' }}>
+                                <Image
+                                  src={item.image || '/default-product.jpg'}
+                                  alt={item.name}
+                                  width={119}
+                                  height={147}
+                                  style={{ objectFit: 'cover' }}
+                                />
+                                <div className={styles.cardBody}>
+                                  <div className={styles.cardBody1}>
+                                    <div className={styles.title}>
+                                      {item.name}
+                                    </div>
+                                    <div className={styles.pText}>
+                                      {item.location}
+                                    </div>
+                                    <div className={styles.specs}>
+                                      {item.type === 'trip' &&
+                                        item.selectedDate &&
+                                        `出發日期：${item.selectedDate}`}
+                                      {item.type === 'ticket' &&
+                                        item.specText &&
+                                        `${item.specText} × ${item.quantity}`}
+                                      <br></br>
+                                      {item.type === 'trip' &&
+                                        item.selectedDate &&
+                                        `數量：${item.quantity}`}
+                                    </div>
+                                  </div>
+                                  <div className={styles.cardBody2}>
+                                    NT${' '}
+                                    {(
+                                      (Number(item.price) || 0) * item.quantity
+                                    ).toLocaleString()}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 固定在底部的合計區域 */}
+                      <div className={styles.cartSummary}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '10px',
+                            }}
+                          >
+                            <div className={styles.total1}>
+                              {cartStats.totalQuantity}件商品合計
+                            </div>
+                            <div className={styles.total2}>
+                              NT${' '}
+                              {(Number(cartStats.total) || 0).toLocaleString()}
+                            </div>
+                          </div>
+                          <Link href="/cart">前往結帳</Link>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+                {/* 隱藏的購物車hover小頁面 end*/}
+              </div>
+              {/* 點擊開啟認證模態框 */}
+              {/* <button className={styles.loginBtn} onClick={openAuthModal}>
+                登入/註冊
+              </button> */}
+
+              {/* 三明治選單 */}
+              {/* <button className={styles.shopCart} aria-label="menu">
+                <FontAwesomeIcon icon={faBars} />
+              </button> */}
+
+              {/* ========== 用戶認證區域組件 ========== */}
+              <UserAuthSection styles={styles} theme={activeTheme} />
+            </div>
+          </div>
+        </nav>
+      </header>
+    </>
+  )
+}

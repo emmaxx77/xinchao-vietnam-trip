@@ -1,0 +1,92 @@
+[
+  {
+    "num": "1",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "越南會安｜水椰林竹籃船 & 咖啡課體驗",
+    "text": "小資族最愛行程，有吃又有玩，CP值爆表！",
+    "score": "4.8",
+    "count": "120",
+    "price": "1,910"
+  },
+  {
+    "num": "2",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "下龍灣一日遊｜快艇跳島＋海鮮午餐",
+    "text": "世界自然遺產必訪，乘船遊覽壯麗下龍灣。",
+    "score": "4.7",
+    "count": "95",
+    "price": "2,300"
+  },
+  {
+    "num": "3",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "富國島浮潛探險｜三島巡航＋海上 BBQ",
+    "text": "專業導遊帶領，浮潛、海釣一次滿足！",
+    "score": "4.6",
+    "count": "88",
+    "price": "2,050"
+  },
+  {
+    "num": "4",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "峴港巴拿山｜金橋天空步道一日遊",
+    "text": "打卡必備！漫步巨手金橋，體驗世界最長纜車。",
+    "score": "4.9",
+    "count": "200",
+    "price": "2,500"
+  },
+  {
+    "num": "5",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "河內美食半日遊｜街頭小吃深度體驗",
+    "text": "導遊帶你走進巷弄，品嚐在地特色小吃。",
+    "score": "4.5",
+    "count": "76",
+    "price": "1,200"
+  },
+  {
+    "num": "6",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "胡志明古芝地道｜歷史探秘半日遊",
+    "text": "深入越戰遺跡，感受地下地道的震撼氛圍。",
+    "score": "4.6",
+    "count": "143",
+    "price": "1,500"
+  },
+  {
+    "num": "7",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "芽莊泥漿溫泉放鬆行程",
+    "text": "天然溫泉療癒行程，適合親子或好友同行。",
+    "score": "4.4",
+    "count": "65",
+    "price": "1,100"
+  },
+  {
+    "num": "8",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "會安古鎮夜遊＋燈籠體驗",
+    "text": "夜晚點燈祈福，感受古鎮浪漫氛圍。",
+    "score": "4.7",
+    "count": "134",
+    "price": "1,350"
+  },
+  {
+    "num": "9",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "沙壩山地健行｜Cat Cat 村 & 少數民族文化",
+    "text": "走進北越山林，探索少數民族村落與自然景觀。",
+    "score": "4.8",
+    "count": "89",
+    "price": "2,700"
+  },
+  {
+    "num": "10",
+    "img": "/home_img/top-item-test01.jpg",
+    "name": "美奈沙丘探險｜日出 Jeep 行程",
+    "text": "清晨出發，觀賞越南最美沙丘日出。",
+    "score": "4.9",
+    "count": "156",
+    "price": "1,800"
+  }
+]
