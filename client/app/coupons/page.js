@@ -1,16 +1,16 @@
-// app/coupons/page.js                          // 這個檔案是優惠券清單頁
-'use client' // 告訴 Next 這頁在瀏覽器跑
+'use client'
 
 import { useState, useEffect, useCallback } from 'react' // 讀取 React 的狀態與生命週期
 import { useSearchParams, useRouter } from 'next/navigation' // 讀網址上的 ?page= 參數
-import styles from './_components/couponsPage.module.scss' // 載入這頁的樣式
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome' // 圖示元件
-import { faTicketSimple } from '@fortawesome/free-solid-svg-icons' // 票券圖示
-import BsPagination from '@/app/_components/pagination' // 你做的分頁元件
+import styles from './_components/couponsPage.module.scss'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faTicketSimple } from '@fortawesome/free-solid-svg-icons'
+import BsPagination from '@/app/_components/pagination' // 分頁元件
 import Header from '../_components/header' // 頁首元件
 
 const API = process.env.NEXT_PUBLIC_API ?? 'http://localhost:3005'
 
+// 存入方式 待審議 by DODO
 // 讀 user_id（登入後請把 user_id 存進 localStorage）
 const getUserId = () => {
   if (typeof window === 'undefined') return 0
@@ -18,7 +18,6 @@ const getUserId = () => {
 }
 
 export default function CouponsPage() {
-  // 輸出這個頁面的元件
   const [open, setOpen] = useState(false) // 控制「成功領取」的小視窗
   const [scope, setScope] = useState('all') // 篩選類別：all/trip/ticket
   const [items, setItems] = useState([]) // 從後端拿到的優惠券清單
@@ -30,6 +29,7 @@ export default function CouponsPage() {
   const router = useRouter()
   const page = Number(searchParams.get('page') ?? '1') // 讀 page，沒有就 1
 
+  // 用什麼useCallback 完全沒看過 也沒用過 又再亂做
   const reload = useCallback(async () => {
     setLoading(true)
     try {
@@ -61,9 +61,12 @@ export default function CouponsPage() {
     }
   }, [scope, page])
 
+  // 重新渲染條件就這樣???
   useEffect(() => {
     reload()
   }, [reload])
+
+  // 怎麼又是useCallbacck ...
   // ★ 新增：抓該分類所有頁的 coupon_id
   const collectAllCouponIdsForScope = useCallback(async () => {
     const uid = getUserId()
@@ -96,6 +99,7 @@ export default function CouponsPage() {
     return ids
   }, [scope])
 
+  // 處理單一領卷的function
   const handleClaim = async (couponId) => {
     const uid = getUserId()
     if (!uid) return alert('請先登入')
@@ -123,6 +127,7 @@ export default function CouponsPage() {
     }
   }
 
+  // 處理全部領卷的function
   const handleClaimAll = async () => {
     const uid = getUserId()
     if (!uid) return alert('請先登入')
@@ -167,12 +172,14 @@ export default function CouponsPage() {
     }
   }
 
+  // 票卷分類function
   const labelOf = (n) => {
     if (n === 1) return '行程活動'
     if (n === 2) return '各式票券'
     return '全站使用'
   }
 
+  // 票卷區分顏色function
   const skinOf = (applicable_to) => {
     const t = Number(applicable_to) // 關鍵：轉成數字
     if (t === 1)
@@ -196,6 +203,7 @@ export default function CouponsPage() {
     }
   }
 
+  // 折扣顯示function
   const showDiscount = (type, value) => {
     const t = Number(type)
     const v = Number(value)
@@ -209,6 +217,7 @@ export default function CouponsPage() {
     if (t === 2) return `${v} 元`
     return ''
   }
+
   const showDate = (s) => new Date(s).toLocaleDateString('zh-TW')
 
   const chunk2 = (arr) => {
