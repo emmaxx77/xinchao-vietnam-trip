@@ -218,14 +218,19 @@ export default function CouponsPage() {
     return ''
   }
 
+  // 顯示日期function
   const showDate = (s) => new Date(s).toLocaleDateString('zh-TW')
 
+  // 應該是跟票卷資料相關的function(一對一對票卷吧) 但我目前看得不是很懂
+  // ㄏㄏ 問AI 過真是這樣我真棒
+  // AI：它的用途就是 把一個陣列切成一組一組「2個」的小陣列。
   const chunk2 = (arr) => {
     const out = []
     for (let i = 0; i < arr.length; i += 2) out.push(arr.slice(i, i + 2))
     return out
   }
 
+  // 下面偏Rendering(渲染)的樣式，就麻煩Emma看他的屎山代碼了QQ
   return (
     <>
       <Header variant="dark" />
