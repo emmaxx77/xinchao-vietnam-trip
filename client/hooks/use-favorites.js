@@ -34,7 +34,7 @@ export function FavoriteProvider({ children }) {
       setLoading(true)
       const res = await fetch(API, {
         method: 'GET',
-        cache: 'no-cache', // 確保每次都從伺服器獲取最新資料，避免瀏覽器拿快取資料拿到舊資料，導致
+        cache: 'no-cache', // 確保每次都從伺服器獲取最新資料，避免瀏覽器拿快取資料拿到舊資料
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,

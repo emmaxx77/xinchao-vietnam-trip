@@ -31,7 +31,7 @@ export default function Sidebar() {
       <div className={style.sidebar}>
         <div>
           <h4 className="text-center">
-            <Link href="/admin/trips">
+            <Link href="/admin">
               <Image
                 src={'/logo-pc-light.png'}
                 alt="xin-chao logo"
