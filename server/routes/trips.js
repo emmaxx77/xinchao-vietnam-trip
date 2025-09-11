@@ -2,9 +2,26 @@ import express from "express";
 import multer from "multer";
 import mysql from "mysql2/promise";
 import connection from "../connect.js";
+import { v4 as uuidv4 } from "uuid";
 
-const upload = multer();
 const router = express.Router();
+
+// 封面圖+排程圖 storage 合併：用 file.fieldname 判斷要放哪
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    if (file.fieldname === "cover_images") {
+      cb(null, "public/uploads/trips/covers");
+    } else if (file.fieldname === "schedule_images") {
+      cb(null, "public/uploads/trips/schedules");
+    }
+  },
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname);
+    cb(null, file.fieldname + "-" + Date.now() + "-" + uuidv4() + ext);
+  },
+});
+
+const upload = multer({ storage });
 
 /**
  * 搜尋產品函式
@@ -491,5 +508,126 @@ router.get("/:id", async (req, res) => {
     });
   }
 });
+
+/* 後台用API */
+// 新增行程
+router.post(
+  "/",
+  upload.fields([
+    { name: "cover_images", maxCount: 10 },
+    { name: "schedule_images", maxCount: 20 },
+  ]),
+  async (req, res) => {
+    try {
+      console.log("req.body:", req.body);
+      console.log("req.files:", req.files);
+      console.log("封面圖:", req.files["cover_images"]);
+      console.log("行程圖:", req.files["schedule_images"]);
+
+      // schdules, notices 為物件陣列
+      const {
+        name,
+        main_cate_id,
+        sub_cate_id,
+        region_id,
+        city_id,
+        info,
+        price,
+        stock,
+        duration,
+        schedules,
+        notices,
+        booking_start_at,
+        booking_end_at,
+        published_at,
+      } = req.body;
+
+      const files = req.files;
+
+      // 存行程內容
+      const sqlTrip =
+        "INSERT INTO `trips` (name, main_cate_id,sub_cate_id, region_id,city_id, info, price, stock, duration, booking_start_at, booking_end_at ,published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+      const tripParams = [
+        name,
+        main_cate_id,
+        sub_cate_id,
+        region_id,
+        city_id,
+        info,
+        price,
+        stock,
+        duration,
+        booking_start_at,
+        booking_end_at,
+        published_at,
+      ];
+
+      const [tripResult] = await connection.execute(sqlTrip, tripParams);
+
+      // 取trip_id
+      const tripId = tripResult.insertId;
+
+      // 存行程封面圖
+      const imageIds = [];
+
+      for (let i = 0; i < req.files["cover_images"].length; i++) {
+        const [imgResult] = await connection.query(
+          "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
+          [tripId, req.files["cover_images"][i].filename, i + 1]
+        );
+        imageIds.push(imgResult.insertId);
+      }
+
+      // 存行程schedules
+
+      const scheduleFiles = req.files["schedule_images"] || [];
+
+      if (Array.isArray(schedules)) {
+        for (const s of schedules) {
+          const s = schedules[i];
+          const file = scheduleFiles[i];
+
+          await connection.execute(
+            "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+              tripId,
+              s.day_no,
+              s.start_time,
+              s.end_time,
+              s.subtitle,
+              s.icon_type,
+              s.description,
+              file ? file.filename : null, //有上傳圖就存轉好的檔名，沒有就是null
+            ]
+          );
+        }
+      }
+
+      // 存行程notices
+      if (Array.isArray(notices)) {
+        for (const [i, n] of notices.entries()) {
+          await connection.execute(
+            "INSERT INTO trip_notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
+            [tripId, n.text, i + 1]
+          );
+        }
+      }
+
+      return res.status(200).json({
+        status: "success",
+        data: tripResult,
+        tripId,
+        imageIds,
+        schedules,
+        notices,
+        message: "已新增行程",
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ status: "error", message: "新增行程失敗" });
+    }
+  }
+);
 
 export default router;

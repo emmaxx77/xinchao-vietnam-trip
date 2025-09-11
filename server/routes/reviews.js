@@ -47,7 +47,6 @@ router.post(
     try {
       console.log("token payload:", req.user);
       console.log("取到的 email:", req.user?.email);
-      console.log("上傳的檔案:", req.files);
       console.log("req.body:", req.body);
       console.log("req.files:", req.files);
 
@@ -126,7 +125,7 @@ router.post(
       console.log(error);
       const statusCode = Number.isInteger(error.code) ? error.code : 500;
       const statusText = error.status ?? "error";
-      const message = error.message ?? "新增評論，請洽管理人員";
+      const message = error.message ?? "新增評論失敗，請洽管理人員";
 
       return res.status(statusCode).json({
         status: statusText,

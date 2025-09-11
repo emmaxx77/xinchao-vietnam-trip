@@ -5,7 +5,7 @@ import { useTrip } from '@/hooks/use-trip.js'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import Select from 'react-select'
+import dynamic from 'next/dynamic'
 
 import {
   faCircle,
@@ -20,6 +20,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function AddTripPage() {
+  // 圖示選單使用
+  const Select = dynamic(() => import('react-select'), { ssr: false })
+
   // 我API和hook原本就有寫可以抓地區+城市和主分類+子分類
   // 所以可以直接在下拉式選單套值
   const { regions, categories, getRegions, getCategories } = useTrip()
@@ -43,6 +46,8 @@ export default function AddTripPage() {
       ],
     },
   ])
+
+  const [notices, setNotices] = useState([{ text: '' }])
 
   const [formData, setFormData] = useState({
     name: '',
@@ -148,6 +153,19 @@ export default function AddTripPage() {
     ),
   }))
 
+  // 增減注意事項
+  const addNotice = () => {
+    const newNotices = [...notices]
+    newNotices.push({
+      text: '',
+    })
+    setNotices(newNotices)
+  }
+
+  const delNotice = (index) => {
+    setNotices(notices.filter((_, i) => i !== index))
+  }
+
   // 預定開始日期限制七天後
   const today = new Date()
   today.setDate(today.getDate() + 7)
@@ -166,6 +184,7 @@ export default function AddTripPage() {
     e.preventDefault()
     const payload = { ...formData, days }
     console.log('送出的行程：', payload)
+
     // 新增完提示並回列表頁
     alert('成功新增一筆行程!')
     router.push('/admin/trips')
@@ -383,18 +402,20 @@ export default function AddTripPage() {
                       <Col md={4}>
                         <Form.Group className="mb-3">
                           <Form.Label className="text-primary">圖示</Form.Label>
-                          <Select
-                            options={options}
-                            value={options.find(
-                              (opt) => opt.value === formData.icon_type
-                            )}
-                            onChange={(selected) =>
-                              setFormData({
-                                ...formData,
-                                icon_type: selected.value,
-                              })
-                            }
-                          />
+                          {options.length > 0 && (
+                            <Select
+                              options={options}
+                              value={options.find(
+                                (opt) => opt.value === formData.icon_type
+                              )}
+                              onChange={(selected) =>
+                                setFormData({
+                                  ...formData,
+                                  icon_type: selected.value,
+                                })
+                              }
+                            />
+                          )}
                         </Form.Group>
                       </Col>
                       <Col md={8}>
@@ -453,6 +474,59 @@ export default function AddTripPage() {
               </div>
             )
           })}
+
+          <hr />
+          <Row>
+            <Form.Label className="text-primary d-flex align-items-center gap-3">
+              注意事項{' '}
+              <button
+                type="button"
+                className="btn btn-outline-success d-flex align-items-center justify-content-center"
+                style={{ width: '30px', height: '30px', borderRadius: '30%' }}
+                onClick={() => {
+                  addNotice()
+                }}
+              >
+                +
+              </button>
+            </Form.Label>
+            {notices.map((notice, i) => {
+              return (
+                <div key={i} className="d-flex gap-3 align-items-center mb-2">
+                  <Col md={10}>
+                    <Form.Control
+                      type="text"
+                      name="notice"
+                      value={notice.text}
+                      onChange={(e) => {
+                        const newNotices = [...notices]
+                        newNotices[i].text = e.target.value
+                        setNotices(newNotices)
+                      }}
+                      required
+                    />
+                  </Col>
+
+                  <Col md={2}>
+                    <button
+                      type="button"
+                      className="btn btn-outline-success d-flex align-items-center justify-content-center"
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '30%',
+                      }}
+                      onClick={() => {
+                        delNotice(i)
+                      }}
+                    >
+                      -
+                    </button>
+                  </Col>
+                </div>
+              )
+            })}
+          </Row>
 
           <hr />
           <Row>
