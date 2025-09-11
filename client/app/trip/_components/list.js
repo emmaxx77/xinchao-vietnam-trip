@@ -68,7 +68,7 @@ export default function TripList() {
       <>
         <div className="d-flex gap-3 justify-content-center align-items-center p-3">
           <Spinner animation="border" variant="primary" role="status" />
-          <span className="text-primary">取得此筆行程中</span>
+          <span className="text-primary">行程搜尋中...</span>
         </div>
       </>
     )

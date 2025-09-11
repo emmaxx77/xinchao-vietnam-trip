@@ -2,6 +2,7 @@ import express from "express";
 import multer from "multer";
 import mysql from "mysql2/promise";
 import connection from "../connect.js";
+import path from "path";
 import { v4 as uuidv4 } from "uuid";
 
 const router = express.Router();
@@ -535,8 +536,6 @@ router.post(
         price,
         stock,
         duration,
-        schedules,
-        notices,
         booking_start_at,
         booking_end_at,
         published_at,
@@ -572,7 +571,7 @@ router.post(
       const imageIds = [];
 
       for (let i = 0; i < req.files["cover_images"].length; i++) {
-        const [imgResult] = await connection.query(
+        const [imgResult] = await connection.execute(
           "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
           [tripId, req.files["cover_images"][i].filename, i + 1]
         );
@@ -580,14 +579,17 @@ router.post(
       }
 
       // 存行程schedules
+      let schedules = [];
+      if (req.body.schedules) {
+        schedules = JSON.parse(req.body.schedules);
+      }
 
       const scheduleFiles = req.files["schedule_images"] || [];
 
       if (Array.isArray(schedules)) {
-        for (const s of schedules) {
+        for (let i = 0; i < schedules.length; i++) {
           const s = schedules[i];
-          const file = scheduleFiles[i];
-
+          const file = scheduleFiles[i] || null;
           await connection.execute(
             "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             [
@@ -598,17 +600,23 @@ router.post(
               s.subtitle,
               s.icon_type,
               s.description,
-              file ? file.filename : null, //有上傳圖就存轉好的檔名，沒有就是null
+              file ? file.filename : null,
             ]
           );
         }
       }
 
       // 存行程notices
+
+      let notices = [];
+      if (req.body.notices) {
+        notices = JSON.parse(req.body.notices);
+      }
       if (Array.isArray(notices)) {
-        for (const [i, n] of notices.entries()) {
+        for (let i = 0; i < notices.length; i++) {
+          const n = notices[i];
           await connection.execute(
-            "INSERT INTO trip_notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
+            "INSERT INTO notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
             [tripId, n.text, i + 1]
           );
         }
@@ -625,7 +633,11 @@ router.post(
       });
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ status: "error", message: "新增行程失敗" });
+
+      return res.status(500).json({
+        status: "error",
+        message: error.code || "新增行程失敗，請洽管理人員",
+      });
     }
   }
 );
