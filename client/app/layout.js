@@ -2,7 +2,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import '@/styles/globals.scss'
 import { config } from '@fortawesome/fontawesome-svg-core'
 import '@fortawesome/fontawesome-svg-core/styles.css'
-import { Noto_Sans_TC, Noto_Serif_TC } from 'next/font/google'
+import { Noto_Sans_JP, Noto_Serif_JP } from 'next/font/google'
 import Footer from './_components/footer.js'
 import ChatWidget from './_components/chat/chat-widget.js'
 import { AuthProvider } from '@/hooks/use-auth'
@@ -13,15 +13,15 @@ import { ReviewProvider } from '@/hooks/use-review.js'
 import { FavoriteProvider } from '@/hooks/use-favorites.js'
 
 // 設定字體
-const notoSansTC = Noto_Sans_TC({
+const notoSansJP = Noto_Sans_JP({
   weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
   display: 'swap',
-  variable: '--font-noto-sans-tc',
+  variable: '--font-noto-sans-jp',
 })
-const notoSerifTC = Noto_Serif_TC({
+const notoSerifJP = Noto_Serif_JP({
   weight: ['200', '300', '400', '500', '600', '700', '800', '900'],
   display: 'swap',
-  variable: '--font-noto-serif-tc',
+  variable: '--font-noto-serif-jp',
 })
 
 // 關閉 FontAwesome 自動添加 CSS，避免樣式衝突
@@ -38,7 +38,7 @@ export default function RootLayout({ children }) {
     <html
       lang="zh-Hant"
       data-scroll-behavior="smooth" // 防Next.js黃色警示
-      className={`${notoSansTC.variable} ${notoSerifTC.variable}`}
+      className={`${notoSansJP.variable} ${notoSerifJP.variable}`}
     >
       {/* ========== 頁面主體 ========== */}
 

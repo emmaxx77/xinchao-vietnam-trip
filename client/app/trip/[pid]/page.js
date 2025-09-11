@@ -37,6 +37,7 @@ import {
 import Header from '../../_components/header.js'
 import Recommed from '../../_components/recommend.js'
 import Notice from '../../_components/notice.js'
+import FavoriteButton from '@/app/_components/favoritebutton'
 
 // 行程組件
 import Calender from '../_components/calender.js'
@@ -149,6 +150,11 @@ export default function TripDetailPage() {
               <div className={styles.title}>
                 <h4 className={styles.titleName}>{trip?.name}</h4>
                 <div className={styles.addInfo}>
+                  <FavoriteButton
+                    ticketId={trip?.id}
+                    width={24}
+                    height="100%"
+                  />
                   <div>
                     <FontAwesomeIcon icon={faLocationDot} className="me-2" />
                     {trip?.region} - {trip?.city} - {trip?.sub_cate}
