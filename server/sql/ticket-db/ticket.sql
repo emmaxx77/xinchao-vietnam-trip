@@ -32,7 +32,7 @@ CREATE TABLE `types`(
 --
 -- 傾印資料表的資料 `types`
 --
-INSERT INTO `types` (name)VALUES
+INSERT INTO `types` (name) VALUES
 ('門票'),
 ('交通');
 SELECT * FROM types;
@@ -48,7 +48,7 @@ CREATE TABLE `acts`(
 
 
 -- 傾印資料表的資料 `acts`
-INSERT INTO `acts` (name, type_id)VALUES
+INSERT INTO `acts` (name, type_id) VALUES
 ('公園＆花園',	1),
 ('樂園',	1),
 ('自然風景',	1),

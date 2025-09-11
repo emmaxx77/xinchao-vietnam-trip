@@ -540,30 +540,75 @@ router.get("/:id", async (req, res) => {
 //-----------------------------------------------------
 // 新增票券(後台新增商品)
 //-----------------------------------------------------
-router.post("/", upload.none(), async (req, res) => {
+router.post("/", upload.array("images", 15), async (req, res) => {
   try {
     // 從admin表單中取得新增的票券資料
-    const { name, region_id, city_id, type_id, act_id, points, specs, intro, notices, published_at, unpublished_at, images } = req.body;
-    // console.log({  });  // 除錯驗證
+    const {
+      name,
+      stock,
+      region_id,
+      city_id,
+      type_id,
+      act_id,
+      intro,
+      published_at,
+      unpublished_at,
+    } = req.body;
+    // console.log({  });  // 驗證
+
+    // JSON陣列的資料傳換成物件
+    const points = JSON.parse(req.body.points || "[]");
+    const specs = JSON.parse(req.body.specs || "[]");
+    const notices = JSON.parse(req.body.notices || "[]");
+    const imageInfos = JSON.parse(req.body.images || "[]");
+    const files = req.files;
 
     // 檢查必填欄位
-    if (!name || !region_id || !city_id || !type_id || !act_id || !points || !specs || !intro || !published_at || !unpublished_at || !images) {
-      // 如果有任何一個欄位沒填，就建立一個錯誤訊息
+    if (!name || !stock || !region_id || !city_id || !type_id || !act_id || !intro) {
       const err = new Error("請填寫完整票券資訊");
       err.code = 400; 
       err.status = "fail"; 
       throw err;
     }
 
+    // INSERT 'tickets'資料
     const sqlTickets =
-      "INSERT INTO `tickets` (name, stock, region_id, city_id, type_id, act_id, published_at, unpublished_at, intro) VALUES (?, ?, ?, ?);";
-    // 執行 SQL 指令，把新使用者的資料存入資料庫
-    await connection.execute(sql, [name, hashedPassword, email, nickname]);
+      "INSERT INTO `tickets` (name, stock, region_id, city_id, type_id, act_id, published_at, unpublished_at, intro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+
+    // 此次新增票券的id
+    const ticketId = ticketResult.insertId;
+
+    //INSERT 亮點
+    if (points && points.length > 0) {
+      const sqlPoints =
+        "INSERT INTO `ticket_points` (text, ticket_id) VALUES ?";
+      const pointValues = points.map((point) => [point.text, ticketId]);
+      await connection.query(sqlPoints, [pointValues]);
+    }
+
+    //INSERT 規格
+    if (specs && specs.length > 0) {
+      const sqlSpecs =
+        "INSERT INTO `ticket_specs` (text, price, ticket_id) VALUES ?";
+      const specValues = specs.map((spec) => [spec.text, spec.price, ticketId]);
+      await connection.query(sqlSpecs, [specValues]);
+    }
+
+    //INSERT 注意事項
+    if (notices && notices.length > 0) {
+      const sqlNotices =
+        "INSERT INTO `ticket_notices` (text, ticket_id) VALUES ?";
+      const noticeValues = notices.map((notice) => [notice.text, ticketId]);
+      await connection.query(sqlNotices, [noticeValues]);
+    }
+
+    //INSERT 圖片
+
 
     res.status(201).json({
       // 201代表「已建立新資料」
       status: "success",
-      data: {}, // 空資料（不回傳敏感資訊）
+      data: { ticketId: ticketId },
       message: "新增票券成功",
     });
   } catch (error) {
@@ -572,11 +617,11 @@ router.post("/", upload.none(), async (req, res) => {
     // 設定預設值，防止系統崩潰
     const statusCode = error.code ?? 500; // 如果沒有错誤碼就用500（伺服器內部錯誤）
     const statusText = error.status ?? "error";
-    const message = error.message ?? "新增失敗";
+    const message = error.message ?? "新增失敗，請洽管理人員";
 
     res.status(statusCode).json({
       status: statusText,
-      message, // message: message 的簡寫
+      message,
     });
   }
 });
