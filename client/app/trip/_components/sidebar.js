@@ -11,6 +11,8 @@ import Slider from '@mui/material/Slider'
 export default function Sidebar() {
   const { regions, getRegions, categories, getCategories } = useTrip()
 
+  const [isFilterAction, setIsFilterAction] = useState(false)
+
   const [selectedDate, setSelectedDate] = useState('')
   const router = useRouter()
   // 展開列表的狀態改變
@@ -36,12 +38,16 @@ export default function Sidebar() {
     getCategories()
   }, [])
 
-  const firstRender = useRef(true)
-
   // 可以直接從用網址參數去導向路徑
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const initFilters = { region: [], city: [], maincate: [], subcate: [] }
+    const initFilters = {
+      region: [],
+      city: [],
+      maincate: [],
+      subcate: [],
+      search: [],
+    }
 
     params.forEach((value, key) => {
       if (initFilters[key]) {
@@ -54,10 +60,7 @@ export default function Sidebar() {
 
   useEffect(() => {
     // 第一次渲染不push，避免清空
-    if (firstRender.current) {
-      firstRender.current = false
-      return
-    }
+    if (!isFilterAction) return
 
     const params = new URLSearchParams()
 
@@ -67,16 +70,9 @@ export default function Sidebar() {
         filters[type].forEach((v) => params.append(type, v))
       }
     })
-    // console.log(`/trip?${params.toString()}`)
-    router.push(`/trip?${params.toString()}`, { scroll: false })
-
-    if (!firstRender.current) {
-      // 之後RWD要再調數值
-      window.scrollTo({ top: 535, behavior: 'smooth' })
-    } else {
-      firstRender.current = false
-    }
-  }, [filters])
+    router.replace(`/trip?${params.toString()}`, { scroll: false })
+    window.scrollTo({ top: 535, behavior: 'smooth' })
+  }, [filters, isFilterAction])
 
   // 價格篩選，統一有延遲幾秒再傳網址參數
   useEffect(() => {
@@ -100,6 +96,7 @@ export default function Sidebar() {
       let updated = checked
         ? [...prev[type], value] // 加入新值
         : prev[type].filter((v) => v !== value) // 移除值
+      setIsFilterAction(true)
 
       // 用 Set 去重
       updated = Array.from(new Set(updated))
@@ -122,6 +119,7 @@ export default function Sidebar() {
         const removeIds = values.map((v) => v.id)
         updated = updated.filter((id) => !removeIds.includes(id))
       }
+      setIsFilterAction(true)
 
       // 用 Set 去重
       updated = Array.from(new Set(updated))

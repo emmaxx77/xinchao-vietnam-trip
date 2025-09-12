@@ -14,7 +14,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 
 export default function TripsPage() {
-  const { trips, setTrips, getAllTrips, isLoading, pagination } = useTrip()
+  const { trips, setTrips, getAllTrips, isLoading, pagination, deleteTrip } =
+    useTrip()
   const searchParams = useSearchParams()
   const search = searchParams.get('search') || ''
   const sort = searchParams.get('sort') || ''
@@ -76,6 +77,17 @@ export default function TripsPage() {
     params.set('sort', eventKey)
     params.delete('page')
     router.push(`/admin/trips?${params.toString()}`)
+  }
+
+  const handleDelete = async (id) => {
+    if (!confirm('確定要刪除嗎？')) return
+    const res = await deleteTrip(id)
+    if (res.success) {
+      alert('刪除成功')
+      setTrips(trips.filter((t) => t.id !== id))
+    } else {
+      alert('刪除失敗：' + res.message)
+    }
   }
 
   // 載入中畫面
@@ -293,7 +305,14 @@ export default function TripsPage() {
                       <button>編輯</button>
                     </Link>
 
-                    <button className={styles.delBtn}>刪除</button>
+                    <button
+                      className={styles.delBtn}
+                      onClick={() => {
+                        handleDelete(trip.id)
+                      }}
+                    >
+                      刪除
+                    </button>
                   </td>
                 </tr>
               ))

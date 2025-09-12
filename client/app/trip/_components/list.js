@@ -68,7 +68,7 @@ export default function TripList() {
       <>
         <div className="d-flex gap-3 justify-content-center align-items-center p-3">
           <Spinner animation="border" variant="primary" role="status" />
-          <span className="text-primary">取得此筆行程中</span>
+          <span className="text-primary">行程搜尋中...</span>
         </div>
       </>
     )
@@ -120,14 +120,23 @@ export default function TripList() {
                       as={Image}
                       variant="top"
                       className="rounded-0"
-                      src={`trip_img/cover_images/${v.file_name}`}
+                      src={
+                        v.file_name.startsWith('/uploads')
+                          ? `http://localhost:3005${v.file_name}`
+                          : `trip_img/cover_images/${v.file_name}`
+                      }
                       alt={v.name}
                       width={330}
                       height={470}
                       style={{ objectFit: 'cover' }}
                     />
                     <Card.Body className="d-flex flex-column gap-2 ps-0 pe-0">
-                      <Card.Title style={{ textAlign: 'justify' }} className="fs-6">{v.name}</Card.Title>
+                      <Card.Title
+                        style={{ textAlign: 'justify' }}
+                        className="fs-6"
+                      >
+                        {v.name}
+                      </Card.Title>
                       <Card.Text className="text-muted">
                         {v.region} - {v.city} - {v.sub_cate}
                       </Card.Text>

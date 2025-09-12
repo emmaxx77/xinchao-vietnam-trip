@@ -244,6 +244,42 @@ export function TripProvider({ children }) {
     console.log('選到的日期：', date, '格式化後：', formatDate(date))
   }
 
+  // 後台新增行程
+  const addTrip = async (formData) => {
+    const API = `http://localhost:3005/api/trips`
+
+    try {
+      const res = await fetch(API, { method: 'POST', body: formData })
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`)
+      }
+
+      const result = await res.json()
+      return { success: true, data: result }
+    } catch (error) {
+      console.log(`新增行程失敗: ${error.message}`)
+      setError(error)
+      return { success: false, message: error.message }
+    }
+  }
+
+  // 後台刪除行程
+  // 刪除行程
+  const deleteTrip = async (id) => {
+    const API = `http://localhost:3005/api/trips/${id}`
+    try {
+      const res = await fetch(API, {
+        method: 'DELETE',
+      })
+      if (!res.ok) throw new Error(`HTTP error! ${res.status}`)
+      const result = await res.json()
+      return { success: true, data: result }
+    } catch (err) {
+      setError(err)
+      return { success: false, message: err.message }
+    }
+  }
   return (
     <TripContext.Provider
       value={{
@@ -264,6 +300,8 @@ export function TripProvider({ children }) {
         getRegions,
         getCategories,
         addTripToCart,
+        addTrip,
+        deleteTrip
       }}
     >
       {children}
