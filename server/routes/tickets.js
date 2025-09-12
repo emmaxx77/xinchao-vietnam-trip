@@ -628,11 +628,9 @@ router.post("/", upload.array("images", 15), async (req, res) => {
       const sqlImgs =
         "INSERT INTO ticket_images (path, text, ticket_id) VALUES ?";
       const imageValues = files.map((file, i) => {
-        // 儲存相對於 public 的完整路徑
-        // const fullPath = `/uploads/ticket_img/${file.filename}`;
         // 從 imageText 取對應的圖片描述，沒有則為 null
         const text = imageText[i]?.text || null;
-        return [filename, text, ticketId];
+        return [file.filename, text, ticketId];
       });
       await connection.query(sqlImgs, [imageValues]);
     }
