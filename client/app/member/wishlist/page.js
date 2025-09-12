@@ -7,43 +7,8 @@ import { Container, Row, Col, Spinner } from 'react-bootstrap'
 import MemberSidebar from '../_components/member-sidebar'
 import MemberWishlistList from '../_components/member-wishlist-form'
 import Header from '@/app/_components/header'
-
-// 模擬會員資料（之後會從 API 或 Context 取得）
-const mockWishlist = [
-  {
-    id: 101,
-    type: 'trip',
-    title: '越南｜下龍灣世界奇景一日遊',
-    desc: '從河內北方出發，搭乘遊船欣賞壯麗的喀斯特地形與碧綠海灣。',
-    price: 1543,
-    image: '/images/sample/halong-1.jpg',
-    city: '河內',
-    region: '北越',
-    liked: true,
-  },
-  {
-    id: 102,
-    type: 'trip',
-    title: '越南｜下龍灣夕陽遊船',
-    desc: '傍晚時分出航，欣賞日落倒映海面，含小點心與飲品。',
-    price: 1543,
-    image: '/images/sample/halong-2.jpg',
-    city: '河內',
-    region: '北越',
-    liked: true,
-  },
-  {
-    id: 103,
-    type: 'ticket',
-    title: '河內歌劇院導覽門票',
-    desc: '經典地標室內導覽，含中文語音解說與指定時段入場。',
-    price: 420,
-    image: '/images/sample/opera.jpg',
-    city: '河內',
-    region: '北越',
-    liked: true,
-  },
-]
+import { useTicket } from '@/hooks/use-ticket'
+import Pagination from '@/app/_components/pagination.js'
 
 export default function MemberWishlistPage(token) {
   const { user, isLoading } = useAuth()
@@ -93,7 +58,7 @@ export default function MemberWishlistPage(token) {
             </Col>
 
             <Col lg={9} md={8}>
-              <MemberWishlistList initialItems={mockWishlist} />
+              <MemberWishlistList />
             </Col>
           </Row>
         </Container>

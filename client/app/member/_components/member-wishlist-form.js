@@ -8,10 +8,13 @@ import styles from './member-wishlist-form.module.scss'
 import FavoriteButton from '@/app/_components/favoritebutton'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons'
+import { useTicket } from '@/hooks/use-ticket'
+import Pagination from '@/app/_components/pagination.js'
 
 export default function MemberWishlistForm() {
   // useFavorites hook 已處理過 token 判斷
   const { favorites, loading, error } = useFavorites()
+  const { pagination } = useTicket()
 
   if (loading) {
     return (
@@ -92,6 +95,9 @@ export default function MemberWishlistForm() {
               </Button>
             </div>
           )}
+          <div className="d-flex justify-content-end mt-4">
+            <Pagination totalPages={pagination.totalPages} page={pagination.page} />
+          </div>
         </div>
       </div>
     </>

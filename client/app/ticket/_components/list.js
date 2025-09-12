@@ -24,6 +24,21 @@ export default function TicketList() {
   const search = searchParams.get('search') || ''
   const page = parseInt(searchParams.get('page') || '1')
 
+  //admin上架的圖片儲存在後端，先建立的假資料圖片存在前端
+  const getImageUrl = (path) => {
+    if (!path) {
+      return '/ticket_img/default.png' // 預設圖片
+    }
+    // 判斷：新上傳的圖片檔名因包含 timestamp 而較長，以此區分新舊圖片來源
+    if (path.length > 15) {
+      // 新圖片，來源為後端 server
+      return `http://localhost:3005/uploads/ticket_img/${path}`
+    } else {
+      // 舊圖片，來源為前端 client/public 資料夾
+      return `/ticket_img/${path}`
+    }
+  }
+
   // 載入中畫面
   if (isLoadingList)
     return (
@@ -85,7 +100,7 @@ export default function TicketList() {
                 >
                   <Card.Img
                     as={Image}
-                    src={`/ticket_img/${ticket.img_path}`}
+                    src={getImageUrl(ticket.img_path)}
                     alt={ticket.name}
                     className="rounded-0"
                     fill

@@ -1,17 +1,24 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { Form, Button, Row, Col, InputGroup, Image } from 'react-bootstrap'
+import {
+  Form,
+  Button,
+  Row,
+  Col,
+  InputGroup,
+  Image,
+  Spinner,
+} from 'react-bootstrap'
 import { useTicket } from '@/hooks/use-ticket.js'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 export default function AddTicketPage() {
-  // 我API和hook原本就有寫可以抓地區+城市和主分類+子分類
-  // 所以可以直接在下拉式選單套值
-  const { regions, types, getRegions, getTypes } = useTicket()
+  const { regions, types, getRegions, getTypes, addTicket } = useTicket()
   const [regionId, setRegionId] = useState('')
   const [typeId, setTypeId] = useState('')
   const [files, setFiles] = useState([]) // 新增 state 來管理選擇的檔案
+  const [isSubmitting, setIsSubmitting] = useState(false)
   //初始畫面欄位顯示的狀態
   const [formData, setFormData] = useState({
     name: '',
@@ -170,14 +177,19 @@ export default function AddTicketPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     console.log('新增票券：', formData)
-    // 請呼叫自己的新增api
+    setIsSubmitting(true)
 
     // 建立 FormData 物件來傳送包含檔案的資料
     const dataToSend = new FormData()
 
     // 1. 將 formData 中的文字欄位加入 FormData
     Object.keys(formData).forEach((key) => {
-      if (key === 'specs' || key === 'points') {
+      if (
+        key === 'specs' ||
+        key === 'points' ||
+        key === 'notices' ||
+        key === 'images'
+      ) {
         // 陣列/物件需要轉換成 JSON 字串才能透過 FormData 傳送
         dataToSend.append(key, JSON.stringify(formData[key]))
       } else {
@@ -193,17 +205,20 @@ export default function AddTicketPage() {
       })
     }
 
-    console.log('準備送出的 FormData 內容：')
-    for (const pair of dataToSend.entries()) {
-      console.log(`${pair[0]}:`, pair[1])
+    try {
+      const result = await addTicket(dataToSend)
+      if (result.status === 'success') {
+        alert('成功新增一筆票券!')
+        router.push('/admin/tickets')
+      } else {
+        alert(`新增失敗: ${result.message || '未知錯誤'}`)
+      }
+    } catch (error) {
+      console.error('新增票券時發生錯誤:', error)
+      alert('新增票券時發生錯誤，請稍後再試。')
+    } finally {
+      setIsSubmitting(false)
     }
-
-    // 在這裡呼叫你的 API 來新增票券
-    // const result = await yourCreateTicketApi(dataToSend);
-
-    // 新增完提示並回列表頁
-    alert('成功新增一筆票券!')
-    router.push('/admin/tickets')
   }
 
   return (
@@ -445,7 +460,7 @@ export default function AddTicketPage() {
                   name="published_at"
                   value={formData.published_at}
                   onChange={handleChange}
-                  min={minDate} // 👈 最小值 = 今天
+                  min={minDate} // 最小值 = 今天
                 />
               </Form.Group>
             </Col>
@@ -469,8 +484,8 @@ export default function AddTicketPage() {
                   type="number"
                   name="stock"
                   min={0}
-                  // value={spec.price}
-                  // onChange={(e) => handleSpecChange(index, e)}
+                  value={formData.stock}
+                  onChange={handleChange}
                   required
                 />
               </Form.Group>
@@ -525,8 +540,21 @@ export default function AddTicketPage() {
                 取消
               </Button>
             </Link>
-            <Button variant="primary" type="submit">
-              確認新增
+            <Button variant="primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Spinner
+                    as="span"
+                    animation="border"
+                    size="sm"
+                    role="status"
+                    aria-hidden="true"
+                  />
+                  &nbsp;新增中...
+                </>
+              ) : (
+                '確認新增'
+              )}
             </Button>
           </div>
         </Form>
