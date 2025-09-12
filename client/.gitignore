@@ -47,9 +47,8 @@ claude.md
 ref
 
 # public assets
-/public/ticket_img
-/public/trip_img
-
+/public/ticket_img/*
+!/public/ticket_img/.gitkeep
 
 /public/trip_img/cover_images/*
 !/public/trip_img/cover_images/.gitkeep

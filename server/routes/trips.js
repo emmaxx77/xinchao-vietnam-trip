@@ -2,9 +2,27 @@ import express from "express";
 import multer from "multer";
 import mysql from "mysql2/promise";
 import connection from "../connect.js";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
 
-const upload = multer();
 const router = express.Router();
+
+// 封面圖+排程圖 storage 合併：用 file.fieldname 判斷要放哪
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    if (file.fieldname === "cover_images") {
+      cb(null, "public/uploads/trips/covers");
+    } else if (file.fieldname === "schedule_images") {
+      cb(null, "public/uploads/trips/schedules");
+    }
+  },
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname);
+    cb(null, file.fieldname + "-" + Date.now() + "-" + uuidv4() + ext);
+  },
+});
+
+const upload = multer({ storage });
 
 /**
  * 搜尋產品函式
@@ -488,6 +506,184 @@ router.get("/:id", async (req, res) => {
     res.status(statusCode).json({
       status: statusText,
       message,
+    });
+  }
+});
+
+/* 後台用API */
+// 新增行程
+router.post(
+  "/",
+  upload.fields([
+    { name: "cover_images", maxCount: 10 },
+    { name: "schedule_images", maxCount: 20 },
+  ]),
+  async (req, res) => {
+    try {
+      console.log("req.body:", req.body);
+      console.log("req.files:", req.files);
+      console.log("封面圖:", req.files["cover_images"]);
+      console.log("行程圖:", req.files["schedule_images"]);
+
+      // schdules, notices 為物件陣列
+      const {
+        name,
+        main_cate_id,
+        sub_cate_id,
+        region_id,
+        city_id,
+        info,
+        price,
+        stock,
+        duration,
+        booking_start_at,
+        booking_end_at,
+        published_at,
+      } = req.body;
+
+      const files = req.files;
+
+      // 存行程內容
+      const sqlTrip =
+        "INSERT INTO `trips` (name, main_cate_id,sub_cate_id, region_id,city_id, info, price, stock, duration, booking_start_at, booking_end_at ,published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+      const tripParams = [
+        name,
+        main_cate_id,
+        sub_cate_id,
+        region_id,
+        city_id,
+        info,
+        price,
+        stock,
+        duration,
+        booking_start_at,
+        booking_end_at,
+        published_at,
+      ];
+
+      const [tripResult] = await connection.execute(sqlTrip, tripParams);
+
+      // 取trip_id
+      const tripId = tripResult.insertId;
+
+      // 存行程封面圖
+      const imageIds = [];
+
+      for (let i = 0; i < req.files["cover_images"].length; i++) {
+        const fileName =
+          "/uploads/trips/covers/" + req.files["cover_images"][i].filename;
+        const [imgResult] = await connection.execute(
+          "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
+          [tripId, fileName, i + 1]
+        );
+        imageIds.push(imgResult.insertId);
+      }
+
+      // 存行程schedules
+      let schedules = [];
+      if (req.body.schedules) {
+        schedules = JSON.parse(req.body.schedules);
+      }
+
+      const scheduleFiles = req.files["schedule_images"] || [];
+
+      if (Array.isArray(schedules)) {
+        for (let i = 0; i < schedules.length; i++) {
+          const s = schedules[i];
+          const file = scheduleFiles[i] || null;
+
+          await connection.execute(
+            "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+              tripId,
+              s.day_no,
+              s.start_time,
+              s.end_time,
+              s.subtitle,
+              s.icon_type,
+              s.description,
+              file ? "/uploads/trips/schedules/" + file.filename : null,
+            ]
+          );
+        }
+      }
+
+      // 存行程notices
+
+      let notices = [];
+      if (req.body.notices) {
+        notices = JSON.parse(req.body.notices);
+      }
+      if (Array.isArray(notices)) {
+        for (let i = 0; i < notices.length; i++) {
+          const n = notices[i];
+          await connection.execute(
+            "INSERT INTO notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
+            [tripId, n.text, i + 1]
+          );
+        }
+      }
+
+      return res.status(200).json({
+        status: "success",
+        data: tripResult,
+        tripId,
+        imageIds,
+        schedules,
+        notices,
+        message: "已新增行程",
+      });
+    } catch (error) {
+      console.error(error);
+
+      return res.status(500).json({
+        status: "error",
+        message: error.code || "新增行程失敗，請洽管理人員",
+      });
+    }
+  }
+);
+
+router.delete("/:id", async (req, res) => {
+  const tripId = req.params.id;
+
+  try {
+    // 1. 先確認行程是否存在
+    const [rows] = await connection.execute(
+      "SELECT id FROM trips WHERE id = ?",
+      [tripId]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ status: "error", message: "找不到此行程" });
+    }
+
+    // 2. 刪除封面圖片記錄 (trip_images)
+    await connection.execute("DELETE FROM trip_images WHERE trip_id = ?", [
+      tripId,
+    ]);
+
+    // 3. 刪除行程排程 (trip_schedules)
+    await connection.execute("DELETE FROM trip_schedules WHERE trip_id = ?", [
+      tripId,
+    ]);
+
+    // 4. 刪除注意事項 (notices)
+    await connection.execute("DELETE FROM notices WHERE trip_id = ?", [tripId]);
+
+    // 5. 刪除主表 trips
+    await connection.execute("DELETE FROM trips WHERE id = ?", [tripId]);
+
+    return res.status(200).json({
+      status: "success",
+      message: `行程 #${tripId} 已刪除`,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      status: "error",
+      message: error.code || "刪除行程失敗，請洽管理人員",
     });
   }
 });

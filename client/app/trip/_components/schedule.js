@@ -73,7 +73,11 @@ export default function Schedule() {
                     {/* 判斷 file_name 是否有值 */}
                     {v.file_name && (
                       <Image
-                        src={`/trip_img/schedule_images/${v.file_name}`}
+                        src={
+                          v.file_name.startsWith('/uploads')
+                            ? `http://localhost:3005${v.file_name}`
+                            : `/trip_img/schedule_images/${v.file_name}`
+                        }
                         className="d-block w-100"
                         alt={v.description}
                         width={800}

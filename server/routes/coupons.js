@@ -6,35 +6,16 @@ import connection from "../connect.js";
 import jwt from "jsonwebtoken";
 
 const router = express.Router();
+// admin 需處理掉
 const admin = express.Router();
 
-
-const checkToken = (req, res, next) => {
-  try {
-    const auth = req.headers.authorization || "";
-    const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
-    if (!token)
-      return res.status(401).json({ status: "error", message: "未登入" });
-    const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
-
-    // 依你的 payload 調整，可能是 decoded.role 或 decoded.is_admin
-    if (decoded.role !== "admin") {
-      return res.status(403).json({ status: "error", message: "無管理員權限" });
-    }
-
-    req.decoded = decoded;
-    next();
-  } catch {
-    return res.status(401).json({ status: "error", message: "未登入" });
-  }
-};
-
-// ✅ 統一用 body 或 query 帶 user_id
+// data-type to 整數
 const toPosInt = (v) => {
   const n = Number(v);
   return Number.isInteger(n) && n > 0 ? n : null;
 };
 
+// 取UserId
 function requireUserId(req, res, next) {
   const userId = toPosInt(req.body?.user_id ?? req.query?.user_id);
   if (!userId)
@@ -141,83 +122,6 @@ router.get("/", async (req, res) => {
     return res.status(500).json({ status: "error", message: err.message });
   }
 });
-// 會員已領取列表（前端用）：GET /api/users/:uid/coupons?filter=all|unused|used&page=1
-// router.get("/users/:uid/coupons", checkToken, async (req, res) => {
-//   try {
-//     const tokenUid = getUserId(req.decoded);
-//     const paramUid = Number(req.params.uid || 0);
-//     if (!tokenUid || tokenUid !== paramUid) {
-//       return res.status(403).json({ status: "error", message: "無權限" });
-//     }
-
-//     const { filter = "all", page = 1 } = req.query;
-//     const pageNum = Math.max(parseInt(page) || 1, 1);
-//     const limit = 6;
-//     const offset = (pageNum - 1) * limit;
-
-//     // 條件
-//     const where = ["uc.user_id = ?"];
-//     const params = [tokenUid];
-
-//     // 可使用：未使用 且 未過期
-//     if (filter === "unused") {
-//       where.push("uc.used_at IS NULL");
-//       where.push("CURDATE() <= uc.valid_until");
-//     }
-
-//     // 已失效：已使用 或 未使用但已過期
-//     if (filter === "used") {
-//       where.push(
-//         "(uc.used_at IS NOT NULL OR (uc.used_at IS NULL AND uc.valid_until < CURDATE()))"
-//       );
-//     }
-
-//     const whereSql = `WHERE ${where.join(" AND ")}`;
-
-//     // 總數
-//     const [[cnt]] = await connection.execute(
-//       `SELECT COUNT(*) AS total
-//        FROM user_coupons uc
-//        ${whereSql}`,
-//       params
-//     );
-
-//     // 清單
-//     const [rows] = await connection.execute(
-//       `
-//       SELECT
-//         uc.id,
-//         uc.used_at,
-//         uc.valid_from,
-//         uc.valid_until,
-//         COALESCE(c.code, uc.snap_code)                   AS code,
-//         COALESCE(c.name, uc.snap_name)                   AS name,
-//         COALESCE(c.type, uc.snap_type)                   AS type,
-//         COALESCE(c.value, uc.snap_value)                 AS value,
-//         COALESCE(c.applicable_to, uc.snap_applicable_to) AS applicable_to
-//       FROM user_coupons uc
-//       LEFT JOIN coupons c ON c.id = uc.coupon_id
-//       ${whereSql}
-//       ORDER BY uc.id DESC
-//       LIMIT ? OFFSET ?`,
-//       [...params, limit, offset]
-//     );
-
-//     return res.json({
-//       status: "success",
-//       data: rows,
-//       pagination: {
-//         total: cnt.total,
-//         page: pageNum,
-//         limit,
-//         totalPages: Math.max(Math.ceil(cnt.total / limit), 1),
-//       },
-//     });
-//   } catch (err) {
-//     console.error("[GET /api/users/:uid/coupons]", err);
-//     return res.status(500).json({ status: "error", message: "伺服器錯誤" });
-//   }
-// });
 
 /**
  * POST /api/coupons/claim
@@ -232,7 +136,7 @@ router.post("/claim", requireUserId, async (req, res) => {
 
   const conn = await connection.getConnection();
   try {
-    // 找券
+    // 找券(又再寫什麼垃圾)
     const [[c]] = await conn.query(
       "SELECT id, code, name, type, value, applicable_to, is_active, valid_from, valid_until FROM coupons WHERE id=?",
       [coupon_id]
@@ -243,7 +147,7 @@ router.post("/claim", requireUserId, async (req, res) => {
         .json({ status: "error", message: "找不到這張優惠券" });
     }
 
-    // 確認啟用 & 有效期
+    // 確認啟用 & 有效期 (真是優秀不用ben的做法)
     const [[ok]] = await conn.query(
       `SELECT 1 FROM coupons
        WHERE id=? AND is_active=1
@@ -257,7 +161,7 @@ router.post("/claim", requireUserId, async (req, res) => {
       });
     }
 
-    // 寫入（一次，含快照）
+    // 寫入（一次，含快照）?? 垃圾SQL語法?? (到底再寫些什麼東西)
     await conn.query(
       `INSERT INTO user_coupons
        (user_id, coupon_id, used_at, valid_from, valid_until,
@@ -400,6 +304,7 @@ router.post("/claim-bulk", requireUserId, async (req, res) => {
   }
 });
 
+// 使用優惠卷 (不知是否可用)
 router.post("/use", requireUserId, async (req, res) => {
   const userId = req.userId;
   const { user_coupon_id, order_amount, order_type } = req.body || {};
@@ -487,134 +392,6 @@ router.post("/use", requireUserId, async (req, res) => {
   } catch (err) {
     console.error("[POST /api/coupons/use]", err);
     return res.status(500).json({ status: "error", message: "伺服器錯誤" });
-  }
-});
-
-// 取清單
-router.get("/", checkToken, async (req, res) => {
-  try {
-    const [rows] = await connection.execute(
-      `SELECT id, code, name, type, value, applicable_to, valid_from, valid_until, is_active
-       FROM coupons
-       ORDER BY id ASC`
-    );
-    return res.json({ status: "success", data: rows });
-  } catch (e) {
-    return res.status(500).json({ status: "error", message: "伺服器錯誤" });
-  }
-});
-// 建立優惠券：POST /api/coupons
-router.post("/", async (req, res) => {
-  try {
-    const {
-      code,
-      name,
-      type,
-      value,
-      applicable_to,
-      valid_from,
-      valid_until,
-      is_active,
-    } = req.body;
-
-    // 必填檢查（最小）
-    if (!code || !name || !type || !value) {
-      return res.status(400).json({ status: "error", message: "缺少必填欄位" });
-    }
-
-    const sql = `
-      INSERT INTO coupons
-        (code, name, type, value, applicable_to, valid_from, valid_until, is_active)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-    const [result] = await connection.execute(sql, [
-      code,
-      name,
-      Number(type),
-      Number(value),
-      Number(applicable_to ?? 0),
-      valid_from || null,
-      valid_until || null,
-      Number(is_active ?? 1),
-    ]);
-
-    return res.status(201).json({
-      status: "success",
-      coupon_id: result.insertId,
-    });
-  } catch (err) {
-    console.error("create coupon error:", err);
-    return res.status(500).json({ status: "error", message: "伺服器錯誤" });
-  }
-});
-
-// 取單筆
-router.get("/:id", checkToken, async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    const [rows] = await connection.execute(
-      `SELECT id, code, name, type, value, applicable_to, valid_from, valid_until, is_active
-       FROM coupons WHERE id=? LIMIT 1`,
-      [id]
-    );
-    if (!rows[0])
-      return res.status(404).json({ status: "error", message: "找不到資料" });
-    return res.json({ status: "success", data: rows[0] });
-  } catch {
-    return res.status(500).json({ status: "error", message: "伺服器錯誤" });
-  }
-});
-
-// 修改
-router.put("/:id", checkToken, async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    const {
-      code = "",
-      name = "",
-      type = 1,
-      value = 0,
-      applicable_to = 0,
-      valid_from = null,
-      valid_until = null,
-      is_active = 1,
-    } = req.body || {};
-    const [r] = await connection.execute(
-      `UPDATE coupons
-       SET code=?, name=?, type=?, value=?, applicable_to=?, valid_from=?, valid_until=?, is_active=?
-       WHERE id=?`,
-      [
-        code.trim(),
-        name.trim(),
-        Number(type),
-        Number(value),
-        Number(applicable_to),
-        valid_from,
-        valid_until,
-        Number(is_active),
-        id,
-      ]
-    );
-    if (r.affectedRows === 0)
-      return res.status(404).json({ status: "error", message: "找不到資料" });
-    return res.json({ status: "success" });
-  } catch {
-    return res.status(500).json({ status: "error", message: "更新失敗" });
-  }
-});
-
-// 刪除
-router.delete("/:id", checkToken, async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    const [r] = await connection.execute(`DELETE FROM coupons WHERE id=?`, [
-      id,
-    ]);
-    if (r.affectedRows === 0)
-      return res.status(404).json({ status: "error", message: "找不到資料" });
-    return res.json({ status: "success" });
-  } catch {
-    return res.status(500).json({ status: "error", message: "刪除失敗" });
   }
 });
 
