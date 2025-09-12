@@ -111,15 +111,6 @@ export default function ReviewSection({
     page * perpage
   )
 
-  // 如果沒有評論渲染畫面
-  {
-    paginatedReviews.length > 0 ? (
-      <Reviews products={paginatedReviews} />
-    ) : (
-      <p className={style.noReviews}>目前還沒有評論，快來發表吧！</p>
-    )
-  }
-
   return (
     <>
       <div className={style.reviewSec}>
@@ -158,11 +149,15 @@ export default function ReviewSection({
         </div>
         {/* 取排序過後的分頁來傳進products */}
         <div ref={scroll2here} className={style.scrollTarget}>
-          <Reviews
-            products={paginatedReviews}
-            review={reviews}
-            getOneTrip={getOneTrip}
-          />
+          {paginatedReviews.length > 0 ? (
+            <Reviews
+              products={paginatedReviews}
+              review={reviews}
+              getOneTrip={getOneTrip}
+            />
+          ) : (
+            <p className={style.noReviews}>目前還沒有評論，快來發表吧！</p>
+          )}
         </div>
         <div className={style.pagination}>
           <button

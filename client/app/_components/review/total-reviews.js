@@ -13,7 +13,7 @@ export default function TotalReviews({ reviews = [] }) {
   const average =
     total > 0
       ? (reviews.reduce((sum, r) => sum + r.rating, 0) / total).toFixed(1)
-      : 0
+      : '0.0'
   console.log('reviews:', reviews)
 
   return (

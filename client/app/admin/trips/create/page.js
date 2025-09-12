@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import dynamic from 'next/dynamic'
+import Image from 'next/image'
 
 import {
   faCircle,
@@ -47,7 +48,7 @@ export default function AddTripPage() {
   const [files, setFiles] = useState([])
 
   // 行程圖片
-  const [scheduleFiles, setScheduleFiles] = useState([])
+  // const [scheduleFiles, setScheduleFiles] = useState([])
 
   // 行程對應天數的區塊數量改變(二維陣列，一併保存多個時段)
   const [days, setDays] = useState([
@@ -128,12 +129,18 @@ export default function AddTripPage() {
       icon_type: 1,
       subtitle: '',
       description: '',
+      file: null,
     })
     setDays(newDays)
   }
 
-  const delSchedule = (index) => {
-    setDays(days.filter((_, i) => i !== index))
+  // 刪減某一時段
+  const delSchedule = (dayIndex, scheduleIndex) => {
+    const newDays = [...days]
+    newDays[dayIndex].schedules = newDays[dayIndex].schedules.filter(
+      (_, i) => i !== scheduleIndex
+    )
+    setDays(newDays)
   }
 
   // 更新某一天的某個欄位(之後在欄位補上onChange)
@@ -155,9 +162,9 @@ export default function AddTripPage() {
   ]
 
   // 上傳行程圖片
-  const handleScheduleFileChange = (e) => {
-    setScheduleFiles([...e.target.files])
-  }
+  // const handleScheduleFileChange = (e) => {
+  //   setScheduleFiles([...e.target.files])
+  // }
 
   // 增減注意事項
   const addNotice = () => {
@@ -195,6 +202,8 @@ export default function AddTripPage() {
   const handleSubmit = async (e) => {
     try {
       e.preventDefault()
+      const formData = new FormData()
+
       const payload = {
         ...info,
         regionId,
@@ -204,7 +213,7 @@ export default function AddTripPage() {
         days,
         notices,
         files,
-        scheduleFiles,
+        // scheduleFiles,
       }
       console.log('送出的行程：', payload)
 
@@ -212,14 +221,17 @@ export default function AddTripPage() {
       const flatSchedules = []
       payload.days.forEach((d) => {
         d.schedules.forEach((s) => {
+          const { file, ...rest } = s
           flatSchedules.push({
             day_no: d.day_no,
-            ...s,
+            ...rest,
           })
+          // 如果有檔案就 append
+          if (file) {
+            formData.append('schedule_images', file)
+          }
         })
       })
-
-      const formData = new FormData()
 
       // 先 append 一般欄位
       formData.append('name', payload.name)
@@ -241,11 +253,11 @@ export default function AddTripPage() {
       })
 
       // 處理行程圖片
-      if (payload.scheduleFiles && payload.scheduleFiles.length > 0) {
-        payload.scheduleFiles.forEach((file) => {
-          formData.append('schedule_images', file)
-        })
-      }
+      // if (payload.scheduleFiles && payload.scheduleFiles.length > 0) {
+      //   payload.scheduleFiles.forEach((file) => {
+      //     formData.append('schedule_images', file)
+      //   })
+      // }
 
       // 陣列物件就轉 JSON 給後端
       formData.append('schedules', JSON.stringify(flatSchedules))
@@ -436,16 +448,28 @@ export default function AddTripPage() {
                 className="m-3 p-3"
                 style={{ backgroundColor: '#f3ebdfff' }}
               >
-                <Row className="d-flex justify-content-center bg-info rounded-pill m-3 p-1 text-primary fw-bold mb-3">
+                <Row className="d-flex justify-content-center align-items-center gap-3 bg-info rounded-pill m-3 p-2 text-primary fw-bold mb-3">
                   第 {dayIndex + 1} 天
+                  <button
+                    type="button"
+                    className="btn btn-warning d-flex align-items-center justify-content-center text-light"
+                    style={{
+                      width: '20px',
+                      height: '25px',
+                      borderRadius: '50%',
+                    }}
+                    onClick={() => addSchedule(dayIndex)}
+                  >
+                    +
+                  </button>
                 </Row>
                 {day.schedules.map((schedule, scheduleIndex) => (
                   <div
                     key={scheduleIndex}
-                    className="mb-3 p-2 border rounded bg-light"
+                    className="mb-3 p-3 border rounded bg-light"
                   >
                     <Row>
-                      <Col md={6}>
+                      <Col md={5}>
                         <Form.Group className="mb-3">
                           <Form.Label className="text-primary">
                             開始時間
@@ -488,7 +512,21 @@ export default function AddTripPage() {
                           />
                         </Form.Group>
                       </Col>
-                      <Col md={6}></Col>
+                      <Col md={1}>
+                        <button
+                          type="button"
+                          className="btn btn-outline-success d-flex align-items-center justify-content-center"
+                          style={{
+                            width: '20px',
+                            height: '25px',
+                            borderRadius: '50%',
+                          }}
+                          onClick={() => delSchedule(dayIndex, scheduleIndex)}
+                          disabled={day.schedules.length <= 1}
+                        >
+                          -
+                        </button>
+                      </Col>
                     </Row>
                     <Row>
                       <Col md={4}>
@@ -565,22 +603,35 @@ export default function AddTripPage() {
                             name="schedule-file"
                             className="form-control"
                             accept="image/*"
-                            onChange={handleScheduleFileChange}
+                            onChange={(e) => {
+                              const file = e.target.files[0] || null
+                              handleScheduleChange(
+                                dayIndex,
+                                scheduleIndex,
+                                'file',
+                                file
+                              )
+                            }}
                           ></Form.Control>
                         </Form.Group>
                       </Col>
                     </Row>
+                    <Row>
+                      {/* 圖片預覽區塊 */}
+                      {schedule.file && (
+                        <Image
+                          src={URL.createObjectURL(schedule.file)}
+                          alt="預覽"
+                          width={300}
+                          height={350}
+                          style={{
+                            objectFit: 'contain',
+                          }}
+                        />
+                      )}
+                    </Row>
                   </div>
                 ))}
-
-                <button
-                  type="button"
-                  className="btn btn-outline-success d-flex align-items-center justify-content-center"
-                  style={{ width: '40px', height: '40px', borderRadius: '50%' }}
-                  onClick={() => addSchedule(dayIndex)}
-                >
-                  +
-                </button>
               </div>
             )
           })}
@@ -699,6 +750,25 @@ export default function AddTripPage() {
                 ></Form.Control>
               </Form.Group>
             </Col>
+            <Row>
+              {/* 圖片預覽區塊 */}
+              {files && files.length > 0 && (
+                <div className="mt-2 d-flex gap-4 justify-content-center flex-wrap">
+                  {files.map((file, i) => {
+                    return (
+                      <Image
+                        key={i}
+                        src={URL.createObjectURL(file)}
+                        alt={`預覽-${i}`}
+                        width={200}
+                        height={150}
+                        style={{ objectFit: 'cover', borderRadius: '4px' }}
+                      />
+                    )
+                  })}
+                </div>
+              )}
+            </Row>
           </Row>
 
           {/* 按鈕區 */}
