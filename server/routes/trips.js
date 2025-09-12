@@ -571,9 +571,11 @@ router.post(
       const imageIds = [];
 
       for (let i = 0; i < req.files["cover_images"].length; i++) {
+        const fileName =
+          "/uploads/trips/covers/" + req.files["cover_images"][i].filename;
         const [imgResult] = await connection.execute(
           "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
-          [tripId, req.files["cover_images"][i].filename, i + 1]
+          [tripId, fileName, i + 1]
         );
         imageIds.push(imgResult.insertId);
       }
@@ -590,6 +592,7 @@ router.post(
         for (let i = 0; i < schedules.length; i++) {
           const s = schedules[i];
           const file = scheduleFiles[i] || null;
+
           await connection.execute(
             "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             [
@@ -600,7 +603,7 @@ router.post(
               s.subtitle,
               s.icon_type,
               s.description,
-              file ? file.filename : null,
+              file ? "/uploads/trips/schedules/" + file.filename : null,
             ]
           );
         }

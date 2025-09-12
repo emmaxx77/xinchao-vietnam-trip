@@ -12,7 +12,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
 
 import { useReview } from '@/hooks/use-review.js'
-import { useAuth } from '@/hooks/use-auth'
+import { useAuth } from '@/hooks/use-auth.js'
 
 export default function ReviewSection({
   mode = '',

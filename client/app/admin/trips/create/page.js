@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Form, Button, Row, Col } from 'react-bootstrap'
 import { useTrip } from '@/hooks/use-trip.js'
 import { useRouter } from 'next/navigation'
@@ -20,6 +20,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function AddTripPage() {
+  const { addTrip } = useTrip()
+
   // 圖示選單使用
   const Select = dynamic(() => import('react-select'), { ssr: false })
 
@@ -30,11 +32,27 @@ export default function AddTripPage() {
   const [cityId, setCityId] = useState('')
   const [mainCateId, setMainCateId] = useState('')
   const [subCateId, setSubCateId] = useState('')
+  const [info, setInfo] = useState({
+    name: '',
+    info: '',
+    description: '',
+    price: 0,
+    stock: 0,
+    duration: 1,
+    booking_start_at: '',
+    booking_end_at: '',
+  })
+
+  // 封面圖片
+  const [files, setFiles] = useState([])
+
+  // 行程圖片
+  const [scheduleFiles, setScheduleFiles] = useState([])
 
   // 行程對應天數的區塊數量改變(二維陣列，一併保存多個時段)
   const [days, setDays] = useState([
     {
-      day: 1,
+      day_no: 1,
       schedules: [
         {
           start_time: '',
@@ -49,31 +67,19 @@ export default function AddTripPage() {
 
   const [notices, setNotices] = useState([{ text: '' }])
 
-  const [formData, setFormData] = useState({
-    name: '',
-    info: '',
-    description: '',
-    price: 0,
-    duration: 1,
-    region_id: '',
-    city_id: '',
-    main_cate_id: '',
-    sub_cate_id: '',
-    booking_start_at: '',
-    booking_end_at: '',
-  })
-
   const router = useRouter()
 
   useEffect(() => {
-    const days = Number(formData.duration) || 1
+    const days = Number(info.duration) || 1
     setDays((prev) => {
+      if (prev.length === days) return prev
+
       const newDays = [...prev]
       if (days > prev.length) {
         // 多出來的天數 → 補空物件
         for (let i = prev.length; i < days; i++) {
           newDays.push({
-            day: i + 1,
+            day_no: i + 1,
             schedules: [
               {
                 start_time: '',
@@ -91,7 +97,7 @@ export default function AddTripPage() {
       }
       return newDays
     })
-  }, [formData.duration])
+  }, [info.duration])
 
   // 初始化抓地區和分類資料()
   useEffect(() => {
@@ -126,6 +132,10 @@ export default function AddTripPage() {
     setDays(newDays)
   }
 
+  const delSchedule = (index) => {
+    setDays(days.filter((_, i) => i !== index))
+  }
+
   // 更新某一天的某個欄位(之後在欄位補上onChange)
   const handleScheduleChange = (dayIndex, scheduleIndex, field, value) => {
     const newDays = [...days]
@@ -134,24 +144,20 @@ export default function AddTripPage() {
   }
 
   // 行程 icon 對照表
-  const iconMap = {
-    1: faAlarmClock,
-    2: faCircleCheck,
-    3: faTree,
-    4: faUtensils,
-    5: faBus,
-    6: faFaceSmileWink,
-    7: faLandmark,
-  }
+  const iconMap = [
+    { value: 1, label: '⏰ 集合時間' },
+    { value: 2, label: '✅ 入住飯店' },
+    { value: 3, label: '🌳 自然景觀' },
+    { value: 4, label: '🍴 用餐時間' },
+    { value: 5, label: '🚌 交通時間' },
+    { value: 6, label: '😊 休閒娛樂' },
+    { value: 7, label: '🏛️ 歷史景點' },
+  ]
 
-  const options = Object.entries(iconMap).map(([key, icon]) => ({
-    value: key,
-    label: (
-      <>
-        <FontAwesomeIcon icon={icon} className="me-2 text-primary" />
-      </>
-    ),
-  }))
+  // 上傳行程圖片
+  const handleScheduleFileChange = (e) => {
+    setScheduleFiles([...e.target.files])
+  }
 
   // 增減注意事項
   const addNotice = () => {
@@ -168,26 +174,92 @@ export default function AddTripPage() {
 
   // 預定開始日期限制七天後
   const today = new Date()
+  const todayDate = today.toISOString().split('T')[0]
   today.setDate(today.getDate() + 7)
   const minDate = today.toISOString().split('T')[0]
+
+  // 上傳封面圖片
+  const handleFileChange = (e) => {
+    setFiles([...e.target.files])
+  }
 
   // e.target.name 需要對應到 formData 的 key
   // 每次輸入會即時更新 formData
   // 用來抓下拉式選單的值到 formData
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    setInfo({ ...info, [e.target.name]: e.target.value })
   }
 
   // 送出function請依自己需求修改
   // 並加上新增的API
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    const payload = { ...formData, days }
-    console.log('送出的行程：', payload)
+  const handleSubmit = async (e) => {
+    try {
+      e.preventDefault()
+      const payload = {
+        ...info,
+        regionId,
+        cityId,
+        mainCateId,
+        subCateId,
+        days,
+        notices,
+        files,
+        scheduleFiles,
+      }
+      console.log('送出的行程：', payload)
 
-    // 新增完提示並回列表頁
-    alert('成功新增一筆行程!')
-    router.push('/admin/trips')
+      // 攤平成後端需要的格式
+      const flatSchedules = []
+      payload.days.forEach((d) => {
+        d.schedules.forEach((s) => {
+          flatSchedules.push({
+            day_no: d.day_no,
+            ...s,
+          })
+        })
+      })
+
+      const formData = new FormData()
+
+      // 先 append 一般欄位
+      formData.append('name', payload.name)
+      formData.append('main_cate_id', payload.mainCateId)
+      formData.append('sub_cate_id', payload.subCateId)
+      formData.append('region_id', payload.regionId)
+      formData.append('city_id', payload.cityId)
+      formData.append('info', payload.info)
+      formData.append('price', payload.price)
+      formData.append('stock', payload.stock)
+      formData.append('duration', payload.duration)
+      formData.append('booking_start_at', payload.booking_start_at)
+      formData.append('booking_end_at', payload.booking_end_at)
+      formData.append('published_at', payload.published_at)
+
+      // 處理多個封面圖片
+      payload.files.forEach((file) => {
+        formData.append('cover_images', file)
+      })
+
+      // 處理行程圖片
+      if (payload.scheduleFiles && payload.scheduleFiles.length > 0) {
+        payload.scheduleFiles.forEach((file) => {
+          formData.append('schedule_images', file)
+        })
+      }
+
+      // 陣列物件就轉 JSON 給後端
+      formData.append('schedules', JSON.stringify(flatSchedules))
+      formData.append('notices', JSON.stringify(payload.notices))
+
+      const result = await addTrip(formData)
+      console.log('後端回應:', result)
+
+      // 新增完提示並回列表頁
+      alert('成功新增一筆行程!')
+      router.push('/admin/trips')
+    } catch (err) {
+      console.error('新增失敗', err)
+    }
   }
 
   return (
@@ -216,7 +288,7 @@ export default function AddTripPage() {
             <Form.Control
               type="text"
               name="name"
-              value={formData.name}
+              value={info.name}
               onChange={handleChange}
               required
             />
@@ -227,9 +299,10 @@ export default function AddTripPage() {
                 <Form.Label className="text-primary">地區</Form.Label>
                 <Form.Select
                   name="region_id"
-                  value={formData.region_id}
+                  value={regionId}
                   onChange={handleRegionChange}
                 >
+                  <option value="">請選擇</option>
                   {regions.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name}
@@ -266,9 +339,10 @@ export default function AddTripPage() {
                 <Form.Label className="text-primary">主分類</Form.Label>
                 <Form.Select
                   name="main_cate_id"
-                  value={formData.main_cate_id}
+                  value={mainCateId}
                   onChange={handleCategoryChange}
                 >
+                  <option value="">請選擇</option>
                   {categories.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name}
@@ -304,8 +378,8 @@ export default function AddTripPage() {
             <Form.Control
               as="textarea"
               rows={4}
-              name="description"
-              value={formData.description}
+              name="info"
+              value={info.info}
               onChange={handleChange}
               required
             />
@@ -319,7 +393,7 @@ export default function AddTripPage() {
                   type="number"
                   name="price"
                   min={0}
-                  value={formData.price}
+                  value={info.price}
                   onChange={handleChange}
                   required
                 />
@@ -332,7 +406,7 @@ export default function AddTripPage() {
                   type="number"
                   name="stock"
                   min={0}
-                  value={formData.stock}
+                  value={info.stock}
                   onChange={handleChange}
                   required
                 />
@@ -345,7 +419,7 @@ export default function AddTripPage() {
                   type="number"
                   name="duration"
                   min={1}
-                  value={formData.duration}
+                  value={info.duration}
                   onChange={handleChange}
                   required
                 />
@@ -355,18 +429,21 @@ export default function AddTripPage() {
 
           <hr />
 
-          {days.map((day, i) => {
+          {days.map((day, dayIndex) => {
             return (
               <div
-                key={i}
+                key={dayIndex}
                 className="m-3 p-3"
                 style={{ backgroundColor: '#f3ebdfff' }}
               >
                 <Row className="d-flex justify-content-center bg-info rounded-pill m-3 p-1 text-primary fw-bold mb-3">
-                  第 {i + 1} 天
+                  第 {dayIndex + 1} 天
                 </Row>
-                {day.schedules.map((schedule, i) => (
-                  <div key={i} className="mb-3 p-2 border rounded bg-light">
+                {day.schedules.map((schedule, scheduleIndex) => (
+                  <div
+                    key={scheduleIndex}
+                    className="mb-3 p-2 border rounded bg-light"
+                  >
                     <Row>
                       <Col md={6}>
                         <Form.Group className="mb-3">
@@ -376,8 +453,15 @@ export default function AddTripPage() {
                           <Form.Control
                             type="time"
                             name="start_time"
-                            value={formData.start_time}
-                            onChange={handleChange}
+                            value={schedule.start_time}
+                            onChange={(e) => {
+                              handleScheduleChange(
+                                dayIndex,
+                                scheduleIndex,
+                                'start_time',
+                                e.target.value
+                              )
+                            }}
                             required
                           />
                         </Form.Group>
@@ -390,8 +474,16 @@ export default function AddTripPage() {
                           <Form.Control
                             type="time"
                             name="end_time"
-                            value={formData.end_time}
-                            onChange={handleChange}
+                            value={schedule.end_time}
+                            min={schedule.start_time || undefined}
+                            onChange={(e) =>
+                              handleScheduleChange(
+                                dayIndex,
+                                scheduleIndex,
+                                'end_time',
+                                e.target.value
+                              )
+                            }
                             required
                           />
                         </Form.Group>
@@ -402,20 +494,23 @@ export default function AddTripPage() {
                       <Col md={4}>
                         <Form.Group className="mb-3">
                           <Form.Label className="text-primary">圖示</Form.Label>
-                          {options.length > 0 && (
-                            <Select
-                              options={options}
-                              value={options.find(
-                                (opt) => opt.value === formData.icon_type
-                              )}
-                              onChange={(selected) =>
-                                setFormData({
-                                  ...formData,
-                                  icon_type: selected.value,
-                                })
-                              }
-                            />
-                          )}
+                          <Form.Select
+                            value={schedule.icon_type}
+                            onChange={(e) =>
+                              handleScheduleChange(
+                                dayIndex,
+                                scheduleIndex,
+                                'icon_type',
+                                Number(e.target.value)
+                              )
+                            }
+                          >
+                            {iconMap.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </Form.Select>
                         </Form.Group>
                       </Col>
                       <Col md={8}>
@@ -424,8 +519,15 @@ export default function AddTripPage() {
                           <Form.Control
                             type="text"
                             name="subtitle"
-                            value={formData.subtitle}
-                            onChange={handleChange}
+                            value={schedule.subtitle}
+                            onChange={(e) =>
+                              handleScheduleChange(
+                                dayIndex,
+                                scheduleIndex,
+                                'subtitle',
+                                e.target.value
+                              )
+                            }
                             required
                           />
                         </Form.Group>
@@ -438,8 +540,15 @@ export default function AddTripPage() {
                           <Form.Control
                             type="text"
                             name="description"
-                            value={formData.description}
-                            onChange={handleChange}
+                            value={schedule.description}
+                            onChange={(e) =>
+                              handleScheduleChange(
+                                dayIndex,
+                                scheduleIndex,
+                                'description',
+                                e.target.value
+                              )
+                            }
                             required
                           />
                         </Form.Group>
@@ -453,9 +562,10 @@ export default function AddTripPage() {
                           </Form.Label>
                           <Form.Control
                             type="file"
-                            name="cover-file"
+                            name="schedule-file"
                             className="form-control"
-                            id="cover-formFile"
+                            accept="image/*"
+                            onChange={handleScheduleFileChange}
                           ></Form.Control>
                         </Form.Group>
                       </Col>
@@ -467,7 +577,7 @@ export default function AddTripPage() {
                   type="button"
                   className="btn btn-outline-success d-flex align-items-center justify-content-center"
                   style={{ width: '40px', height: '40px', borderRadius: '50%' }}
-                  onClick={() => addSchedule(i)}
+                  onClick={() => addSchedule(dayIndex)}
                 >
                   +
                 </button>
@@ -536,7 +646,7 @@ export default function AddTripPage() {
                 <Form.Control
                   type="date"
                   name="booking_start_at"
-                  value={formData.booking_start_at}
+                  value={info.booking_start_at}
                   onChange={handleChange}
                   min={minDate} // 👈 最小值 = 今天
                 />
@@ -548,10 +658,10 @@ export default function AddTripPage() {
                 <Form.Control
                   type="date"
                   name="booking_end_at"
-                  value={formData.booking_end_at}
+                  value={info.booking_end_at}
                   onChange={handleChange}
                   min={
-                    formData.booking_start_at ||
+                    info.booking_start_at ||
                     new Date().toISOString().split('T')[0]
                   } // 結束日期 >= 開始日期
                 />
@@ -562,10 +672,11 @@ export default function AddTripPage() {
                 <Form.Label className="text-primary">上架日期</Form.Label>
                 <Form.Control
                   type="date"
-                  name="booking_start_at"
-                  value={formData.pulished_at}
+                  name="published_at"
+                  value={info.pulished_at}
                   onChange={handleChange}
-                  min={minDate} // 👈 最小值 = 今天
+                  min={todayDate}
+                  max={info.booking_start_at}
                 />
               </Form.Group>
             </Col>
@@ -582,6 +693,9 @@ export default function AddTripPage() {
                   name="cover-file"
                   className="form-control"
                   id="cover-formFile"
+                  accept="image/*"
+                  multiple
+                  onChange={handleFileChange}
                 ></Form.Control>
               </Form.Group>
             </Col>

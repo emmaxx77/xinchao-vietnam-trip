@@ -120,14 +120,23 @@ export default function TripList() {
                       as={Image}
                       variant="top"
                       className="rounded-0"
-                      src={`trip_img/cover_images/${v.file_name}`}
+                      src={
+                        v.file_name.startsWith('/uploads')
+                          ? `http://localhost:3005${v.file_name}`
+                          : `trip_img/cover_images/${v.file_name}`
+                      }
                       alt={v.name}
                       width={330}
                       height={470}
                       style={{ objectFit: 'cover' }}
                     />
                     <Card.Body className="d-flex flex-column gap-2 ps-0 pe-0">
-                      <Card.Title style={{ textAlign: 'justify' }} className="fs-6">{v.name}</Card.Title>
+                      <Card.Title
+                        style={{ textAlign: 'justify' }}
+                        className="fs-6"
+                      >
+                        {v.name}
+                      </Card.Title>
                       <Card.Text className="text-muted">
                         {v.region} - {v.city} - {v.sub_cate}
                       </Card.Text>
