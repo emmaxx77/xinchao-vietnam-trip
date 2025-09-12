@@ -142,7 +142,7 @@ export default function TripDetailPage() {
             &nbsp;/&nbsp;
             <div>{trip?.sub_cate}</div>
           </div>
-          <ImgCarousel images={img} imgPath="/trip_img/cover_images" />
+          <ImgCarousel images={img} product={trip} imgPath="/trip_img/cover_images" />
         </Container>
         <div className={styles.sec2}>
           <Container>

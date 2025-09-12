@@ -84,11 +84,11 @@ certs/
 /public/uploads/ticket_img/*
 !/public/uploads/ticket_img/.gitkeep
 
-/public/uploads/trips/covers/*
-!/public/uploads/trips/covers/.gitkeep
+/public/uploads/trip_img/cover_images/*
+!/public/uploads/trip_img/cover_images/.gitkeep
 
-/public/uploads/trips/schedules/*
-!/public/uploads/trips/schedules/.gitkeep
+/public/uploads/trip_img/schedules/*
+!/public/uploads/trip_img/schedules/.gitkeep
 
 # firebase-service-account.json 後台 .env環境(Firebase 後端配置)所需要的檔案
 firebase-service-account.json

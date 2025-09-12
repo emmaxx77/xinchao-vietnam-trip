@@ -11,9 +11,9 @@ const router = express.Router();
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     if (file.fieldname === "cover_images") {
-      cb(null, "public/uploads/trips/covers");
+      cb(null, "public/uploads/trip_img/cover_images");
     } else if (file.fieldname === "schedule_images") {
-      cb(null, "public/uploads/trips/schedules");
+      cb(null, "public/uploads/trip_img/schedules");
     }
   },
   filename: function (req, file, cb) {
@@ -571,11 +571,9 @@ router.post(
       const imageIds = [];
 
       for (let i = 0; i < req.files["cover_images"].length; i++) {
-        const fileName =
-          "/uploads/trips/covers/" + req.files["cover_images"][i].filename;
         const [imgResult] = await connection.execute(
           "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
-          [tripId, fileName, i + 1]
+          [tripId, req.files["cover_images"][i].filename, i + 1]
         );
         imageIds.push(imgResult.insertId);
       }

@@ -266,9 +266,14 @@ export default function AddTripPage() {
       const result = await addTrip(formData)
       console.log('後端回應:', result)
 
-      // 新增完提示並回列表頁
-      alert('成功新增一筆行程!')
-      router.push('/admin/trips')
+      if (result.data.status === 'success') {
+        alert('成功新增一筆行程!')
+        router.push('/admin/trips')
+        return
+      } else {
+        alert('新增失敗：' + result.message)
+        return
+      }
     } catch (err) {
       console.error('新增失敗', err)
     }
@@ -654,7 +659,7 @@ export default function AddTripPage() {
             {notices.map((notice, i) => {
               return (
                 <div key={i} className="d-flex gap-3 align-items-center mb-2">
-                  <Col md={10}>
+                  <Col md={11}>
                     <Form.Control
                       type="text"
                       name="notice"
@@ -668,7 +673,7 @@ export default function AddTripPage() {
                     />
                   </Col>
 
-                  <Col md={2}>
+                  <Col md={1}>
                     <button
                       type="button"
                       className="btn btn-outline-success d-flex align-items-center justify-content-center"
