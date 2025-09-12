@@ -2,6 +2,8 @@ import express from "express";
 import multer from "multer";
 import mysql from "mysql2/promise";
 import connection from "../connect.js";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
 
 const upload = multer();
 const router = express.Router();
@@ -68,7 +70,7 @@ router.get("/regions", async (req, res) => {
   }
 });
 
-// 取得活動類型
+// 取得活動類型(渲染用)
 router.get("/types", async (req, res) => {
   try {
     const sqlType = `
@@ -122,7 +124,9 @@ router.get("/types", async (req, res) => {
   }
 });
 
+//-----------------------------------------------------
 // 票券目錄頁:獲取所有票券+分頁+搜尋(圖片、價格每個票券取一)
+//-----------------------------------------------------
 router.get("/", async (req, res) => {
   try {
     // 從 query 拿 page & limit，預設 page=1, limit=24
@@ -280,8 +284,9 @@ router.get("/", async (req, res) => {
     });
   }
 });
-
+//-----------------------------------------------------
 // 票券加入購物車
+//-----------------------------------------------------
 // ===1.驗證票券商品有無數規格、是否下架、庫存
 async function validateCartItem(item) {
   try {
@@ -448,7 +453,9 @@ router.get("/hot", async (req, res) => {
   }
 });
 
+//-----------------------------------------------------
 // 票券詳細頁:獲取單一行程(圖片、規格、價格取全部)
+//-----------------------------------------------------
 router.get("/:id", async (req, res) => {
   try {
     const id = req.params.id;
@@ -520,7 +527,6 @@ router.get("/:id", async (req, res) => {
     });
   } catch (error) {
     console.error(`Error fetching ticket with id ${req.params.id}:`, error);
-    // For "not found" errors, 404 is more appropriate. For other server errors, 500.
     const statusCode = error.code === 404 ? 404 : 500;
     const message = error.message || "讀取票券詳細資訊錯誤，請洽管理人員";
 
@@ -531,6 +537,93 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.post("/cart", express.json(), async (req, res) => {});
+//-----------------------------------------------------
+// 新增票券(後台新增商品)
+//-----------------------------------------------------
+router.post("/", upload.array("images", 15), async (req, res) => {
+  try {
+    // 從admin表單中取得新增的票券資料
+    const {
+      name,
+      stock,
+      region_id,
+      city_id,
+      type_id,
+      act_id,
+      intro,
+      published_at,
+      unpublished_at,
+    } = req.body;
+    // console.log({  });  // 驗證
+
+    // JSON陣列的資料傳換成物件
+    const points = JSON.parse(req.body.points || "[]");
+    const specs = JSON.parse(req.body.specs || "[]");
+    const notices = JSON.parse(req.body.notices || "[]");
+    const imageInfos = JSON.parse(req.body.images || "[]");
+    const files = req.files;
+
+    // 檢查必填欄位
+    if (!name || !stock || !region_id || !city_id || !type_id || !act_id || !intro) {
+      const err = new Error("請填寫完整票券資訊");
+      err.code = 400; 
+      err.status = "fail"; 
+      throw err;
+    }
+
+    // INSERT 'tickets'資料
+    const sqlTickets =
+      "INSERT INTO `tickets` (name, stock, region_id, city_id, type_id, act_id, published_at, unpublished_at, intro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+
+    // 此次新增票券的id
+    const ticketId = ticketResult.insertId;
+
+    //INSERT 亮點
+    if (points && points.length > 0) {
+      const sqlPoints =
+        "INSERT INTO `ticket_points` (text, ticket_id) VALUES ?";
+      const pointValues = points.map((point) => [point.text, ticketId]);
+      await connection.query(sqlPoints, [pointValues]);
+    }
+
+    //INSERT 規格
+    if (specs && specs.length > 0) {
+      const sqlSpecs =
+        "INSERT INTO `ticket_specs` (text, price, ticket_id) VALUES ?";
+      const specValues = specs.map((spec) => [spec.text, spec.price, ticketId]);
+      await connection.query(sqlSpecs, [specValues]);
+    }
+
+    //INSERT 注意事項
+    if (notices && notices.length > 0) {
+      const sqlNotices =
+        "INSERT INTO `ticket_notices` (text, ticket_id) VALUES ?";
+      const noticeValues = notices.map((notice) => [notice.text, ticketId]);
+      await connection.query(sqlNotices, [noticeValues]);
+    }
+
+    //INSERT 圖片
+
+
+    res.status(201).json({
+      // 201代表「已建立新資料」
+      status: "success",
+      data: { ticketId: ticketId },
+      message: "新增票券成功",
+    });
+  } catch (error) {
+    console.log(error);
+
+    // 設定預設值，防止系統崩潰
+    const statusCode = error.code ?? 500; // 如果沒有错誤碼就用500（伺服器內部錯誤）
+    const statusText = error.status ?? "error";
+    const message = error.message ?? "新增失敗，請洽管理人員";
+
+    res.status(statusCode).json({
+      status: statusText,
+      message,
+    });
+  }
+});
 
 export default router;

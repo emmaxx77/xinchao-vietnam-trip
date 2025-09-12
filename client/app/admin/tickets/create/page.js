@@ -12,19 +12,21 @@ export default function AddTicketPage() {
   const [regionId, setRegionId] = useState('')
   const [typeId, setTypeId] = useState('')
   const [files, setFiles] = useState([]) // 新增 state 來管理選擇的檔案
-
+  //初始畫面欄位顯示的狀態
   const [formData, setFormData] = useState({
     name: '',
-    intro: '',
+    stock: '',
     region_id: '',
     city_id: '',
     type_id: '',
     act_id: '',
+    points: [{ text: '' }], //一對多，故設定物件陣列
+    specs: [{ text: '', price: '' }], // 一個規格配一個價格，一對多，將規格改為物件陣列
+    intro: '',
+    notices: [{ text: '' }], //一對多，故設定為物件陣列
     published_at: '',
     unpublished_at: '',
-    points: [{ text: '' }], //一對多，故設定物件陣列
-    notices: [{ text: '' }], //一對多，故設定為物件陣列
-    specs: [{ text: '', price: '' }], // 一個規格配一個價格，一對多，將規格改為物件陣列
+    images: [], //一開始只顯示圖片選擇一個欄位
   })
 
   const router = useRouter()
@@ -145,9 +147,22 @@ export default function AddTicketPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-  // 選擇圖片
+  // 新增圖片
   const handleFileChange = (e) => {
-    setFiles([...e.target.files])
+    const selectedFiles = [...e.target.files]
+    setFiles(selectedFiles)
+    // 同步更新 formData 中的 images 陣列，為每張圖片建立一個文字說明的物件
+    setFormData((prev) => ({
+      ...prev,
+      images: selectedFiles.map(() => ({ text: '' })),
+    }))
+  }
+
+  // 新增圖片描述
+  const handleImgTextChange = (index, e) => {
+    const newImages = [...formData.images]
+    newImages[index].text = e.target.value
+    setFormData((prev) => ({ ...prev, images: newImages }))
   }
 
   // 送出function請依自己需求修改
@@ -422,7 +437,7 @@ export default function AddTicketPage() {
           </Button>
 
           <Row className="mt-3">
-            <Col md={6}>
+            <Col md={5}>
               <Form.Group className="mb-3">
                 <Form.Label className="text-primary">預計上架日期</Form.Label>
                 <Form.Control
@@ -434,7 +449,7 @@ export default function AddTicketPage() {
                 />
               </Form.Group>
             </Col>
-            <Col md={6}>
+            <Col md={5}>
               <Form.Group className="mb-3">
                 <Form.Label className="text-primary">預計下架日期</Form.Label>
                 <Form.Control
@@ -444,6 +459,19 @@ export default function AddTicketPage() {
                   onChange={handleChange}
                   // 結束日期的最小值為上架日期的隔天
                   min={minUnpublishedDate}
+                />
+              </Form.Group>
+            </Col>
+            <Col md={2}>
+              <Form.Group>
+                <Form.Label className="text-primary">庫存</Form.Label>
+                <Form.Control
+                  type="number"
+                  name="stock"
+                  min={0}
+                  // value={spec.price}
+                  // onChange={(e) => handleSpecChange(index, e)}
+                  required
                 />
               </Form.Group>
             </Col>
@@ -462,17 +490,30 @@ export default function AddTicketPage() {
           {/* 圖片預覽區塊 */}
           {files.length > 0 && (
             <div className="mb-4 p-3 border rounded">
-              <p className="text-primary">圖片預覽：</p>
-              <div className="d-flex flex-wrap gap-3">
-                {files.map((file, i) => (
-                  <Image
-                    key={i}
-                    src={URL.createObjectURL(file)}
-                    alt={`預覽 ${i + 1}`}
-                    width={120}
-                    height={90}
-                    style={{ objectFit: 'cover', borderRadius: '8px' }}
-                  />
+              <p className="text-primary">圖片預覽與描述：</p>
+              <div className="vstack gap-3">
+                {files.map((file, index) => (
+                  <Row key={index} className="g-2">
+                    <Col md="auto">
+                      <Image
+                        src={URL.createObjectURL(file)}
+                        alt={`預覽 ${index + 1}`}
+                        width={120}
+                        height={90}
+                        style={{ objectFit: 'cover', borderRadius: '8px' }}
+                      />
+                    </Col>
+                    <Col className="align-self-center">
+                      <Form.Control
+                        as="textarea"
+                        rows={3}
+                        name="text"
+                        placeholder="圖片描述 (選填)"
+                        value={formData.images[index]?.text || ''}
+                        onChange={(e) => handleImgTextChange(index, e)}
+                      />
+                    </Col>
+                  </Row>
                 ))}
               </div>
             </div>
