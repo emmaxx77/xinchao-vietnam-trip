@@ -18,7 +18,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faEarthAsia,
   faGlobe,
-  faCartFlatbedSuitcase,
   faComment,
   faFlagCheckered,
 } from '@fortawesome/free-solid-svg-icons'
@@ -107,7 +106,7 @@ export default function TicketPidPage() {
       return
     }
 
-    // 呼叫 hook 加入購物車
+    // 使用 hook 呼叫API加入購物車
     const result = await addToCart(itemsToAdd)
 
     // 顯示加入結果
@@ -134,6 +133,21 @@ export default function TicketPidPage() {
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  //admin上架的圖片儲存在後端，先建立的假資料圖片存在前端
+  const getImageUrl = (path) => {
+    if (!path) {
+      return '/ticket_img/default.png' // 預設圖片
+    }
+    // 判斷：新上傳的圖片檔名因包含 timestamp 而較長，以此區分新舊圖片來源
+    if (path.startsWith('tk_') && path.length > 25) {
+      // 新圖片，來源為後端 server
+      return `http://localhost:3005/uploads/ticket_img/${path}`
+    } else {
+      // 舊圖片，來源為前端 client/public 資料夾
+      return `/ticket_img/${path}`
+    }
+  }
 
   // 載入中
   if (isLoadingDetail) {
@@ -294,12 +308,12 @@ export default function TicketPidPage() {
 
             <div className="mb-5">
               {images.map((img, idx) => (
-                <div key={idx}>
+                <div key={img.id || idx}>
                   <div className={styles.imgWrapper}>
                     <Image
-                      src={`/ticket_img/${img.path}`}
+                      src={getImageUrl(img.path)}
                       className="d-block w-100"
-                      alt={ticket?.name || ''}
+                      alt={img.text || ticket?.name || ''}
                       fill
                       style={{ objectFit: 'cover' }}
                     />

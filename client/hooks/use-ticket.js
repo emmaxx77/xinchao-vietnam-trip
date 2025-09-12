@@ -15,6 +15,7 @@ const TicketContext = createContext({
   getAllTickets: async () => {},
   getOneTicket: async () => {},
   addToCart: async () => {},
+  addTicket: async () => {},
 })
 TicketContext.displayName = 'TicketContext'
 
@@ -259,6 +260,34 @@ export function TicketProvider({
   //   updateCart(newCart)
   // }
 
+  //admin新增票券
+  const addTicket = async (formData) => {
+    const API = 'http://localhost:3005/api/tickets'
+
+    let res
+    try {
+      res = await fetch(API, {
+        method: 'POST',
+        body: formData,
+      })
+
+      // 如果回應不成功 (e.g., 404, 500)，就拋出錯誤
+      if (!res.ok) {
+        const errorText = await res.text()
+        // 在瀏覽器 console 中印出後端回傳的 HTML 錯誤頁面內容
+        console.error('Server Error Response:', errorText)
+        throw new Error(`伺服器錯誤: ${res.status} ${res.statusText}`)
+      }
+
+      const result = await res.json()
+      return result
+    } catch (error) {
+      console.log(`新增票券失敗: ${error.message}`)
+      setError(error)
+      return { success: false, message: error.message }
+    }
+  }
+
   return (
     <TicketContext.Provider
       value={{
@@ -278,6 +307,7 @@ export function TicketProvider({
         getOneTicket, // API 呼叫方法
         addToCart, // API 呼叫方法
         // removeFromCart, // API 呼叫方法
+        addTicket, // API 呼叫方法
       }}
     >
       {children}

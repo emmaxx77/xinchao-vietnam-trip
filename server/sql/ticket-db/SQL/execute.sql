@@ -8,7 +8,7 @@ SELECT DATABASE();
 
 DESC `tickets`;
 SELECT * FROM `tickets`;
-DROP TABLE `review_images`;
+DROP TABLE `acts`;
 
 
 SET FOREIGN_KEY_CHECKS=0;

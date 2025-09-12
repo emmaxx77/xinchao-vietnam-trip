@@ -6,11 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import styles from './header.module.scss'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  faCartShopping,
-  faMagnifyingGlass,
-  faBars,
-} from '@fortawesome/free-solid-svg-icons'
+import { faCartShopping } from '@fortawesome/free-solid-svg-icons'
 import UserAuthSection from './auth/user-auth-section'
 import { useCart } from '../../hooks/use-cart'
 

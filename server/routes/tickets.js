@@ -5,7 +5,18 @@ import connection from "../connect.js";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
 
-const upload = multer();
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "public/uploads/ticket_img");
+  },
+  //圖片上傳檔名設定
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname);
+    cb(null, "tk_" + Date.now() + "_" + uuidv4() + ext);
+  },
+});
+
+const upload = multer({ storage: storage }); // 圖片存到伺服器硬碟
 const router = express.Router();
 
 /**
@@ -139,16 +150,16 @@ router.get("/", async (req, res) => {
     let orderBy = "t.id ASC";
     const cityIds = city
       ? city
-          .split(",")
-          .map((id) => parseInt(id))
-          .filter(Boolean)
+        .split(",")
+        .map((id) => parseInt(id))
+        .filter(Boolean)
       : [];
 
     const actIds = act
       ? act
-          .split(",")
-          .map((id) => parseInt(id))
-          .filter(Boolean)
+        .split(",")
+        .map((id) => parseInt(id))
+        .filter(Boolean)
       : [];
 
     let conditions = [];
@@ -351,9 +362,8 @@ async function validateCartItem(item) {
         image: ticket.image_path
           ? `/ticket_img/${ticket.image_path}`
           : "/cart_img/cart_01.jpg",
-        location: `${ticket.region_name || ""} ${
-          ticket.city_name || ""
-        }`.trim(),
+        location: `${ticket.region_name || ""} ${ticket.city_name || ""
+          }`.trim(),
         type: "ticket", // 確保類型正確
       },
     };
@@ -560,14 +570,14 @@ router.post("/", upload.array("images", 15), async (req, res) => {
     const points = JSON.parse(req.body.points || "[]");
     const specs = JSON.parse(req.body.specs || "[]");
     const notices = JSON.parse(req.body.notices || "[]");
-    const imageInfos = JSON.parse(req.body.images || "[]");
+    const imageText = JSON.parse(req.body.images || "[]");
     const files = req.files;
 
     // 檢查必填欄位
     if (!name || !stock || !region_id || !city_id || !type_id || !act_id || !intro) {
       const err = new Error("請填寫完整票券資訊");
-      err.code = 400; 
-      err.status = "fail"; 
+      err.code = 400;
+      err.status = "fail";
       throw err;
     }
 
@@ -575,6 +585,17 @@ router.post("/", upload.array("images", 15), async (req, res) => {
     const sqlTickets =
       "INSERT INTO `tickets` (name, stock, region_id, city_id, type_id, act_id, published_at, unpublished_at, intro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
 
+    const [ticketResult] = await connection.execute(sqlTickets, [
+      name,
+      stock,
+      region_id,
+      city_id,
+      type_id,
+      act_id,
+      published_at || null,
+      unpublished_at || null,
+      intro,
+    ]);
     // 此次新增票券的id
     const ticketId = ticketResult.insertId;
 
@@ -603,6 +624,18 @@ router.post("/", upload.array("images", 15), async (req, res) => {
     }
 
     //INSERT 圖片
+    if (files && files.length > 0) {
+      const sqlImgs =
+        "INSERT INTO ticket_images (path, text, ticket_id) VALUES ?";
+      const imageValues = files.map((file, i) => {
+        // 儲存相對於 public 的完整路徑
+        // const fullPath = `/uploads/ticket_img/${file.filename}`;
+        // 從 imageText 取對應的圖片描述，沒有則為 null
+        const text = imageText[i]?.text || null;
+        return [filename, text, ticketId];
+      });
+      await connection.query(sqlImgs, [imageValues]);
+    }
 
 
     res.status(201).json({
