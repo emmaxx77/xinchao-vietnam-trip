@@ -264,6 +264,22 @@ export function TripProvider({ children }) {
     }
   }
 
+  // 後台刪除行程
+  // 刪除行程
+  const deleteTrip = async (id) => {
+    const API = `http://localhost:3005/api/trips/${id}`
+    try {
+      const res = await fetch(API, {
+        method: 'DELETE',
+      })
+      if (!res.ok) throw new Error(`HTTP error! ${res.status}`)
+      const result = await res.json()
+      return { success: true, data: result }
+    } catch (err) {
+      setError(err)
+      return { success: false, message: err.message }
+    }
+  }
   return (
     <TripContext.Provider
       value={{
@@ -285,6 +301,7 @@ export function TripProvider({ children }) {
         getCategories,
         addTripToCart,
         addTrip,
+        deleteTrip
       }}
     >
       {children}

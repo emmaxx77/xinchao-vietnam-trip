@@ -645,4 +645,47 @@ router.post(
   }
 );
 
+router.delete("/:id", async (req, res) => {
+  const tripId = req.params.id;
+
+  try {
+    // 1. 先確認行程是否存在
+    const [rows] = await connection.execute(
+      "SELECT id FROM trips WHERE id = ?",
+      [tripId]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ status: "error", message: "找不到此行程" });
+    }
+
+    // 2. 刪除封面圖片記錄 (trip_images)
+    await connection.execute("DELETE FROM trip_images WHERE trip_id = ?", [
+      tripId,
+    ]);
+
+    // 3. 刪除行程排程 (trip_schedules)
+    await connection.execute("DELETE FROM trip_schedules WHERE trip_id = ?", [
+      tripId,
+    ]);
+
+    // 4. 刪除注意事項 (notices)
+    await connection.execute("DELETE FROM notices WHERE trip_id = ?", [tripId]);
+
+    // 5. 刪除主表 trips
+    await connection.execute("DELETE FROM trips WHERE id = ?", [tripId]);
+
+    return res.status(200).json({
+      status: "success",
+      message: `行程 #${tripId} 已刪除`,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      status: "error",
+      message: error.code || "刪除行程失敗，請洽管理人員",
+    });
+  }
+});
+
 export default router;
