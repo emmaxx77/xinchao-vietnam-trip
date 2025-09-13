@@ -34,10 +34,10 @@ export default function Sidebar() {
       {/* 小螢幕時顯示漢堡按鈕 */}
       <div className="d-xl-none p-2">
         <button
-          className="btn btn-outline-primary"
+          className="btn btn-outline-primary py-1 border-0"
           onClick={() => setIsOpen(!isOpen)}
         >
-          <FontAwesomeIcon icon={faBars} size="lg" />
+          <FontAwesomeIcon icon={faBars} size="sm" />
         </button>
       </div>
 

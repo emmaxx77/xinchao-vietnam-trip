@@ -264,8 +264,30 @@ export function TripProvider({ children }) {
     }
   }
 
+  // 後台更新行程
+  // hooks/use-trip.js
+
+  // 後台編輯行程
+  const updateTrip = async (id, formData) => {
+    const API = `http://localhost:3005/api/trips/${id}`
+
+    try {
+      const res = await fetch(API, { method: 'PUT', body: formData })
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`)
+      }
+
+      const result = await res.json()
+      return { success: true, data: result }
+    } catch (error) {
+      console.log(`更新行程失敗: ${error.message}`)
+      setError(error)
+      return { success: false, message: error.message }
+    }
+  }
+
   // 後台刪除行程
-  // 刪除行程
   const deleteTrip = async (id) => {
     const API = `http://localhost:3005/api/trips/${id}`
     try {
@@ -301,7 +323,8 @@ export function TripProvider({ children }) {
         getCategories,
         addTripToCart,
         addTrip,
-        deleteTrip
+        updateTrip,
+        deleteTrip,
       }}
     >
       {children}

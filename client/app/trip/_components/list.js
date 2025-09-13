@@ -55,11 +55,18 @@ export default function TripList() {
     maxprice,
   ])
 
-  const onToggleProductMarked = (tripId) => {
-    const nextTrips = trips.map((v) =>
-      v.id === tripId ? { ...v, productmarked: !v.productmarked } : v
-    )
-    setTrips(nextTrips)
+  const getImageUrl = (path) => {
+    if (!path) {
+      return '/ticket_img/default.png' // 預設圖片
+    }
+    // 判斷：新上傳的圖片檔名因包含 timestamp 而較長，以此區分新舊圖片來源
+    if (path.length > 25) {
+      // 新圖片，來源為後端 server
+      return `http://localhost:3005/uploads/trip_img/cover_images/${path}`
+    } else {
+      // 舊圖片，來源為前端 client/public 資料夾
+      return `/trip_img/cover_images/${path}`
+    }
   }
 
   // 載入中畫面
@@ -120,11 +127,7 @@ export default function TripList() {
                       as={Image}
                       variant="top"
                       className="rounded-0"
-                      src={
-                        v.file_name.startsWith('/uploads')
-                          ? `http://localhost:3005${v.file_name}`
-                          : `trip_img/cover_images/${v.file_name}`
-                      }
+                      src={getImageUrl(v.file_name)}
                       alt={v.name}
                       width={330}
                       height={470}

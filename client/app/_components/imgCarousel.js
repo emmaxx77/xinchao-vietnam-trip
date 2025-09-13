@@ -13,14 +13,15 @@ export default function ImgCarousel({
   // 判斷圖片是存後端還是前端
   const getImageUrl = (path) => {
     const backendUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL || `http://localhost:3005/uploads/${imgPath}/`
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      `http://localhost:3005/uploads/${imgPath}/`
 
     if (!path) {
       return '/ticket_img/default.png' // 提供一個前端的預設圖片
     }
 
     // 如果檔名長度超過25，表示是後端上傳的新圖片
-    if (path.length > 20) {
+    if (path.length > 25) {
       return `${backendUrl}${path}`
     }
 
