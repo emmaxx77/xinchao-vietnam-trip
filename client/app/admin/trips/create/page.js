@@ -42,6 +42,7 @@ export default function AddTripPage() {
     duration: 1,
     booking_start_at: '',
     booking_end_at: '',
+    published_at: '',
   })
 
   // 封面圖片
@@ -729,7 +730,7 @@ export default function AddTripPage() {
                 <Form.Control
                   type="date"
                   name="published_at"
-                  value={info.pulished_at}
+                  value={info.published_at}
                   onChange={handleChange}
                   min={todayDate}
                   max={info.booking_start_at}

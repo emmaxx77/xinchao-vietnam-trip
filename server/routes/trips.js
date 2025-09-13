@@ -420,6 +420,10 @@ router.get("/:id", async (req, res) => {
       SELECT
           t.id,
           t.name,
+          t.region_id,
+          t.city_id,
+          t.main_cate_id,
+          t.sub_cate_id,
           r.name AS region,
           c.name AS city,
           m.name AS main_cate,
@@ -427,8 +431,10 @@ router.get("/:id", async (req, res) => {
           t.info,
           t.price,
           t.duration,
+          t.stock,
           t.booking_start_at,
-          t.booking_end_at
+          t.booking_end_at,
+          t.published_at
       FROM
           trips AS t
           JOIN regions AS r ON t.region_id = r.id
@@ -601,7 +607,7 @@ router.post(
               s.subtitle,
               s.icon_type,
               s.description,
-              file ? "/uploads/trips/schedules/" + file.filename : null,
+              file ? "/uploads/trip_img/schedules/" + file.filename : null,
             ]
           );
         }
@@ -643,6 +649,136 @@ router.post(
   }
 );
 
+// 更新行程
+router.put(
+  "/:id",
+  upload.fields([
+    { name: "cover_images", maxCount: 10 },
+    { name: "schedule_images", maxCount: 20 },
+  ]),
+  async (req, res) => {
+    const tripId = req.params.id;
+
+    try {
+      console.log("更新 req.body:", req.body);
+      console.log("更新 req.files:", req.files);
+
+      const {
+        name,
+        main_cate_id,
+        sub_cate_id,
+        region_id,
+        city_id,
+        info,
+        price,
+        stock,
+        duration,
+        booking_start_at,
+        booking_end_at,
+        published_at,
+      } = req.body;
+
+      // 更新 trips 主表
+      const sqlTrip = `
+        UPDATE trips 
+        SET name=?, main_cate_id=?, sub_cate_id=?, region_id=?, city_id=?, info=?, price=?, stock=?, duration=?, booking_start_at=?, booking_end_at=?, published_at=? 
+        WHERE id=?`;
+
+      await connection.execute(sqlTrip, [
+        name,
+        main_cate_id,
+        sub_cate_id,
+        region_id,
+        city_id,
+        info,
+        price,
+        stock,
+        duration,
+        booking_start_at,
+        booking_end_at,
+        published_at,
+        tripId,
+      ]);
+
+      // 處理封面圖（全部刪掉再新增）
+      if (req.files["cover_images"]) {
+        await connection.execute(`DELETE FROM trip_images WHERE trip_id=?`, [
+          tripId,
+        ]);
+
+        for (let i = 0; i < req.files["cover_images"].length; i++) {
+          await connection.execute(
+            "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
+            [tripId, req.files["cover_images"][i].filename, i + 1]
+          );
+        }
+      }
+
+      // 處理 schedules
+      let schedules = [];
+      if (req.body.schedules) {
+        schedules = JSON.parse(req.body.schedules);
+      }
+      await connection.execute(`DELETE FROM trip_schedules WHERE trip_id=?`, [
+        tripId,
+      ]);
+
+      const scheduleFiles = req.files["schedule_images"] || [];
+      if (Array.isArray(schedules)) {
+        for (let i = 0; i < schedules.length; i++) {
+          const s = schedules[i];
+          const file = scheduleFiles[i] || null;
+          await connection.execute(
+            "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+              tripId,
+              s.day_no,
+              s.start_time,
+              s.end_time,
+              s.subtitle,
+              s.icon_type,
+              s.description,
+              file ? "/uploads/trip_img/schedules/" + file.filename : null,
+            ]
+          );
+        }
+      }
+
+      // 處理 notices
+      let notices = [];
+      if (req.body.notices) {
+        notices = JSON.parse(req.body.notices);
+      }
+      await connection.execute(`DELETE FROM notices WHERE trip_id=?`, [tripId]);
+
+      if (Array.isArray(notices)) {
+        for (let i = 0; i < notices.length; i++) {
+          const n = notices[i];
+          await connection.execute(
+            "INSERT INTO notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
+            [tripId, n.text, i + 1]
+          );
+        }
+      }
+
+      return res.status(200).json({
+        status: "success",
+        message: "已更新行程",
+        tripId,
+        schedules,
+        notices,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        status: "error",
+        message: error.code || "更新行程失敗，請洽管理人員",
+      });
+    }
+  }
+);
+
+// 刪除(不含刪除本機資料夾的圖片)
 router.delete("/:id", async (req, res) => {
   const tripId = req.params.id;
 
