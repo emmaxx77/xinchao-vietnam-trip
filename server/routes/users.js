@@ -146,6 +146,11 @@ router.get("/test-reset-email", async (req, res) => {
 
 // ==== 取得收藏列表 emma1====
 router.get("/favorites", checkToken, async (req, res) => {
+  const { page = 1 } = req.query;
+  const pageNum = parseInt(page) || 1;
+  const limit = 10;
+  const offset = (pageNum - 1) * limit;
+
   try {
     // 從 token 中取得 email
     const { email } = req.decoded;
@@ -162,7 +167,6 @@ router.get("/favorites", checkToken, async (req, res) => {
     const userId = users[0].id;
 
     const [favorites] = await connection.execute(
-      //MySQL 在做 UNION 或 UNION ALL 時，不同 SELECT 中的文字欄位使用了不同的 collation。MySQL 要求在 UNION 的每個 SELECT 對應欄位的 collation 必須一致，否則就會報這個錯。
       `
       SELECT 
           f.id AS favorite_id,
@@ -233,10 +237,10 @@ router.get("/favorites", checkToken, async (req, res) => {
       LEFT JOIN main_cate mc ON tr.main_cate_id = mc.id
       WHERE f.user_id = ? AND f.trip_id IS NOT NULL
 
-      ORDER BY created_at DESC;
-
+      ORDER BY created_at DESC
+      LIMIT ? OFFSET ?;
       `,
-      [userId, userId] //兩種類型商品，故要放兩次
+      [userId, userId, limit, offset] //兩種類型商品，故要放兩次
     );
 
     // 3. 處理圖片路徑，回傳給前端完整的 URL
@@ -252,7 +256,27 @@ router.get("/favorites", checkToken, async (req, res) => {
       return { ...fav, image: imagePath || "/default-image.jpg" }; // 提供預設圖片
     });
 
-    res.status(200).json({ status: "success", data: processedFavorites });
+    // 取得總筆數
+    const totalSql = `
+      SELECT COUNT(id) AS total
+      FROM user_favorites
+      WHERE user_id = ?`;
+
+    const [totalFavorites] = await connection.execute(totalSql, [userId]);
+    const total = totalFavorites[0].total;
+    const totalPages = Math.ceil(total / limit);
+
+    res.status(200).json({
+      status: "success",
+      data: processedFavorites,
+      pagination: {
+        total,
+        page: pageNum,
+        limit,
+        totalPages,
+      },
+      message: "已獲取所有收藏",
+    });
   } catch (error) {
     console.error("取得收藏列表時發生錯誤:", error);
     res.status(500).json({ status: "error", message: "取得收藏失敗" });
