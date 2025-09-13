@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from 'react' // 讀取 React 的狀態與生命週期
 import { useSearchParams, useRouter } from 'next/navigation' // 讀網址上的 ?page= 參數
+import Image from 'next/image'
 import styles from './_components/couponsPage.module.scss'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faTicketSimple } from '@fortawesome/free-solid-svg-icons'
 import BsPagination from '@/app/_components/pagination' // 分頁元件
 import Header from '../_components/header' // 頁首元件
 import { useCoupons } from '@/hooks/use-coupons'
 import { useAuth } from '@/hooks/use-auth'
+import { faTicket } from '@fortawesome/free-solid-svg-icons'
 
 export default function CouponsPage() {
   const [open, setOpen] = useState(false) // 控制「成功領取」的小視窗
@@ -185,21 +186,27 @@ export default function CouponsPage() {
     const t = Number(applicable_to) // 關鍵：轉成數字
     if (t === 1)
       return {
+        // 行程樣式-綠橘
         stub: styles['stub--orange'],
         body: styles['body--green'],
         code: styles['code--green'], // 左邊字樣跟右邊一致
+        icon: '/LineGreen.png',
         headDark: false,
       }
     if (t === 2)
       return {
+        // 票券樣式-粉綠
         stub: styles['stub--darkolive'],
         body: styles['body--purple'],
         code: styles['code--purple'], // 左邊字樣跟右邊一致
+        icon: '/LinePink.png',
         headDark: true,
       }
     return {
       stub: styles['stub--orange'],
       body: styles['body--green'],
+      code: styles['code--green'], // 補上預設的 code 顏色
+      icon: '/LineGreen.png', // 預設圖示
       headDark: false,
     }
   }
@@ -237,8 +244,19 @@ export default function CouponsPage() {
       <Header variant="dark" />
       <main>
         <div className={styles.sec}>
-          <div className={styles.title}>
+          {/* <Image src="/couponbk.png" alt="" width={1760} height={400}></Image> */}
+          {/* <div className={styles.title}>
             <div className={styles['text-wrapper']}>優惠券領取專區</div>
+          </div> */}
+          <div className={styles['text-wrapper']}>
+            <Image
+              src="/couponbk.png"
+              alt=""
+              width={505}
+              height={68}
+              className={styles.couponPic}
+            ></Image>
+            <div className={styles.couponTitle}>優惠券領取專區</div>
           </div>
           <div className={styles.navbar}>
             <div className={styles.frame}>
@@ -277,10 +295,7 @@ export default function CouponsPage() {
           <div className={styles['button-section']}>
             <div className={styles['frame-2']}>
               <div className={styles.view}>
-                <FontAwesomeIcon
-                  icon={faTicketSimple}
-                  className={styles.ticketIcon}
-                />
+                <FontAwesomeIcon icon={faTicket} className="pt-1" />
                 <div className={styles['text-wrapper-3']}>
                   可領取張數: {totalCount} {/* ★ 修改：顯示該分類總張數 */}
                 </div>
@@ -291,9 +306,7 @@ export default function CouponsPage() {
                 onClick={handleClaimAll}
                 disabled={claimingAll || isLoading}
               >
-                <div className={styles.text}>
-                  {claimingAll ? '處理中...' : '一鍵領取'}
-                </div>
+                {claimingAll ? '處理中...' : '一鍵領取'}
               </button>
             </div>
           </div>
@@ -310,6 +323,16 @@ export default function CouponsPage() {
                     return (
                       <article className={styles.coupon} key={c.id}>
                         <aside className={`${styles.stub} ${skin.stub}`}>
+                          {/* 條碼 */}
+                          <div className={styles.iconWrapper}>
+                            <Image
+                              src={skin.icon}
+                              alt={labelOf(c.applicable_to)}
+                              width={80}
+                              height={98}
+                              style={{ objectFit: 'contain' }}
+                            />
+                          </div>
                           <span className={`${styles.code} ${skin.code}`}>
                             {c.code}
                           </span>
@@ -330,12 +353,12 @@ export default function CouponsPage() {
                               {labelOf(c.applicable_to)}
                             </div>
                           </header>
-
-                          <p
+                          <div
                             className={`${styles.due} ${isDark ? styles['due--dark'] : ''}`}
                           >
-                            使用期限 : {showDate(c.valid_until)}
-                          </p>
+                            <div>{c.name}</div>
+                            <div>使用期限 : {showDate(c.valid_until)}</div>
+                          </div>
 
                           <button
                             className={`${styles['btn-ghost']} ${isDark ? styles['btn-ghost--dark'] : ''}`}
