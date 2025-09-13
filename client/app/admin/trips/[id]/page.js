@@ -29,6 +29,7 @@ export default function AddTripPage() {
     getRegions,
     getCategories,
   } = useTrip()
+
   const { id } = useParams()
 
   // 圖示選單使用
@@ -79,7 +80,7 @@ export default function AddTripPage() {
     },
   ])
 
-    // 取得行程圖片
+  // 取得行程圖片
   const getScheduleImageUrl = (path) => {
     if (path.length > 25) {
       return `http://localhost:3005/${path}`
@@ -310,7 +311,10 @@ export default function AddTripPage() {
         })
       })
 
-      // 先 append 一般欄位
+      // 傳 trip_id
+      formData.append('trip_id', id)
+
+      // append 一般欄位
       formData.append('name', payload.name)
       formData.append('main_cate_id', payload.mainCateId)
       formData.append('sub_cate_id', payload.subCateId)
@@ -329,18 +333,11 @@ export default function AddTripPage() {
         formData.append('cover_images', file)
       })
 
-      // 處理行程圖片
-      // if (payload.scheduleFiles && payload.scheduleFiles.length > 0) {
-      //   payload.scheduleFiles.forEach((file) => {
-      //     formData.append('schedule_images', file)
-      //   })
-      // }
-
       // 陣列物件就轉 JSON 給後端
       formData.append('schedules', JSON.stringify(flatSchedules))
       formData.append('notices', JSON.stringify(payload.notices))
 
-      const result = await updateTrip(formData)
+      const result = await updateTrip(id, formData)
       console.log('後端回應:', result)
 
       if (result.data.status === 'success') {
@@ -816,7 +813,7 @@ export default function AddTripPage() {
                 <Form.Control
                   type="date"
                   name="published_at"
-                  value={info.pulished_at}
+                  value={info.published_at}
                   onChange={handleChange}
                   min={todayDate}
                   max={info.booking_start_at}
@@ -844,35 +841,37 @@ export default function AddTripPage() {
             </Col>
             <Row>
               {/* 圖片預覽區塊 */}
-              {existFiles && existFiles.length > 0 && (
+              {files && files.length > 0 ? (
+                // 有重新選檔案就只顯示新的
                 <div className="mt-2 d-flex gap-4 justify-content-center flex-wrap">
-                  {existFiles.map((img, i) => (
+                  {files.map((file, i) => (
                     <Image
-                      key={`exist-${i}`}
-                      src={getImageUrl(img.file_name)}
-                      alt={`已存在封面-${i}`}
+                      key={i}
+                      src={URL.createObjectURL(file)}
+                      alt={`預覽-${i}`}
                       width={200}
                       height={150}
                       style={{ objectFit: 'cover', borderRadius: '4px' }}
                     />
                   ))}
                 </div>
-              )}
-              {files && files.length > 0 && (
-                <div className="mt-2 d-flex gap-4 justify-content-center flex-wrap">
-                  {files.map((file, i) => {
-                    return (
+              ) : (
+                // 沒有新檔案就顯示舊的
+                existFiles &&
+                existFiles.length > 0 && (
+                  <div className="mt-2 d-flex gap-4 justify-content-center flex-wrap">
+                    {existFiles.map((img, i) => (
                       <Image
-                        key={i}
-                        src={URL.createObjectURL(file)}
-                        alt={`預覽-${i}`}
+                        key={`exist-${i}`}
+                        src={getImageUrl(img.file_name)}
+                        alt={`已存在封面-${i}`}
                         width={200}
                         height={150}
                         style={{ objectFit: 'cover', borderRadius: '4px' }}
                       />
-                    )
-                  })}
-                </div>
+                    ))}
+                  </div>
+                )
               )}
             </Row>
           </Row>

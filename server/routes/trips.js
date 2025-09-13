@@ -728,6 +728,12 @@ router.put(
         for (let i = 0; i < schedules.length; i++) {
           const s = schedules[i];
           const file = scheduleFiles[i] || null;
+
+          // 如果沒有新檔，就沿用前端送過來的 exist_file
+          const filePath = file
+            ? "/uploads/trip_img/schedules/" + file.filename
+            : s.exist_file || null;
+
           await connection.execute(
             "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             [
@@ -738,7 +744,7 @@ router.put(
               s.subtitle,
               s.icon_type,
               s.description,
-              file ? "/uploads/trip_img/schedules/" + file.filename : null,
+              filePath,
             ]
           );
         }
