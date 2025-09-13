@@ -1,71 +1,114 @@
 'use client'
 import { useAuth } from '@/hooks/use-auth'
+import { useCoupons } from '@/hooks/use-coupons'
 import { useEffect, useMemo, useState } from 'react'
 import { Modal, Button, Table, Badge } from 'react-bootstrap'
 
-const API_BASE = process.env.NEXT_PUBLIC_API ?? 'http://localhost:3005'
-
-const isExpired = (d) => {
-  if (!d) return false
-  const t = new Date()
-  t.setHours(0, 0, 0, 0)
-  return new Date(d) < t
-}
-const isUsable = (c) => !c?.used_at && !isExpired(c?.valid_until)
-
 export default function CouponModal({ show, onHide, userId }) {
   const [coupons, setCoupons] = useState([])
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('unused')
   const [selectedId, setSelectedId] = useState(-1) // 受控初值
 
   const { user } = useAuth()
+  const { loading, authLoading, getMyCoupons, formatDiscount, isExpired } =
+    useCoupons()
+
   const uid = useMemo(() => Number(userId || user?.id || 0), [userId, user])
-  const canQuery = useMemo(() => show && uid > 0, [show, uid])
+  const canQuery = useMemo(
+    () => show && uid > 0 && !authLoading,
+    [show, uid, authLoading]
+  )
 
   const isExpiredTab = filter === 'invalid' // 「已失效」頁籤
 
   useEffect(() => {
-    if (!canQuery) return
-    const ctrl = new AbortController()
-    ;(async () => {
-      try {
-        setLoading(true)
-        setError('')
-        const url = new URL(`/api/users/${uid}/coupons`, API_BASE)
-        url.searchParams.set('filter', filter === 'invalid' ? 'used' : filter)
-        url.searchParams.set('page', '1')
-        const res = await fetch(url, {
-          headers: { Accept: 'application/json' },
-          credentials: 'include',
-          signal: ctrl.signal,
-        })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        const ct = res.headers.get('content-type') || ''
-        if (!ct.includes('application/json')) throw new Error('Not JSON')
-        const json = await res.json()
-        setCoupons(Array.isArray(json.data) ? json.data : [])
-        setSelectedId(-1) // 每次重抓資料就清空選取
-      } catch (e) {
+    let dead = false
+    async function loadCoupons() {
+      // 等待認證狀態載入完成
+      if (authLoading) return
+
+      // 如果沒有登入，清空資料
+      if (!user) {
         setCoupons([])
-        setError(e?.message ?? 'unknown error')
-      } finally {
-        setLoading(false)
+        setError('')
+        return
       }
-    })()
-    return () => ctrl.abort()
-  }, [canQuery, uid, filter, userId])
+
+      setError('')
+
+      try {
+        console.log('載入優惠券:', { filter, show })
+
+        // 直接呼叫 API，不透過 hook 函數
+        const API_BASE = process.env.NEXT_PUBLIC_API ?? 'http://localhost:3005'
+        const token = localStorage.getItem('reactLoginToken')
+
+        const headers = {
+          'Content-Type': 'application/json',
+        }
+
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`
+        }
+
+        const url = `${API_BASE}/api/coupons/my?status=${filter === 'invalid' ? 'used' : filter}&page=1`
+        const response = await fetch(url, {
+          credentials: 'include',
+          headers: headers,
+        })
+
+        const result = await response.json()
+
+        if (dead) return
+
+        if (result.status === 'success') {
+          setCoupons(result.data || [])
+          setSelectedId(-1) // 每次重抓資料就清空選取
+        } else {
+          setError(result.message || '載入優惠券失敗')
+          setCoupons([])
+        }
+      } catch (e) {
+        console.error('載入優惠券錯誤:', e)
+        if (!dead) {
+          setError('載入優惠券時發生錯誤')
+          setCoupons([])
+        }
+      }
+    }
+
+    if (canQuery) {
+      loadCoupons()
+    }
+
+    return () => {
+      dead = true
+    }
+  }, [canQuery, filter, show, authLoading, user])
 
   const filteredCoupons = useMemo(() => {
-    if (filter === 'unused') return coupons
-    return coupons.filter((c) => c.used_at || isExpired(c.valid_until))
+    if (filter === 'unused') {
+      return coupons.filter((c) => !c.is_used && !c.is_expired)
+    }
+    if (filter === 'invalid') {
+      return coupons.filter((c) => c.is_used || c.is_expired)
+    }
+    return coupons // all
   }, [coupons, filter])
 
   const selectedCoupon = useMemo(
-    () => filteredCoupons.find((c) => Number(c.id) === selectedId) || null,
+    () =>
+      filteredCoupons.find((c) => Number(c.user_coupon_id) === selectedId) ||
+      null,
     [filteredCoupons, selectedId]
   )
+
+  // 判斷優惠券是否可用
+  const isUsable = (coupon) => {
+    return !coupon.is_used && !coupon.is_expired
+  }
+
   const canUse = !!selectedCoupon && isUsable(selectedCoupon)
 
   const handleApplySelected = () => {
@@ -132,12 +175,7 @@ export default function CouponModal({ show, onHide, userId }) {
             {!loading &&
               !error &&
               filteredCoupons.map((c) => {
-                const rowId = Number(c.id)
-                const expired =
-                  !!c.valid_until &&
-                  new Date(c.valid_until) <
-                    new Date(new Date().setHours(0, 0, 0, 0))
-                const used = !!c.used_at
+                const rowId = Number(c.user_coupon_id)
 
                 return (
                   <tr key={rowId}>
@@ -170,14 +208,23 @@ export default function CouponModal({ show, onHide, userId }) {
                       {c.name}
                     </td>
                     <td className={isExpiredTab ? 'text-muted' : ''}>
-                      {c.valid_until ?? '-'}
+                      {c.valid_until
+                        ? new Date(c.valid_until)
+                            .toLocaleDateString('zh-TW', {
+                              timeZone: 'Asia/Taipei',
+                              year: 'numeric',
+                              month: '2-digit',
+                              day: '2-digit',
+                            })
+                            .replace(/\//g, '/')
+                        : '-'}
                     </td>
                     <td>
-                      {used ? (
+                      {c.is_used ? (
                         <Badge bg={isExpiredTab ? 'secondary' : 'secondary'}>
                           已使用
                         </Badge>
-                      ) : expired ? (
+                      ) : c.is_expired ? (
                         <Badge bg={isExpiredTab ? 'secondary' : 'danger'}>
                           已過期
                         </Badge>

@@ -1,10 +1,6 @@
 // 測試.env是否有抓取到
 // console.log(process.env.JWT_SECRET_KEY);
 
-// 這個檔案就像是整個網站的大門管理員！
-// 它負責接待所有來訪的客人（使用者），並決定他們可以去哪裡
-
-// 引入各種工具包，就像準備做菜前要準備各種廚具一樣
 import express, { json } from "express"; // Express是建立網站伺服器的主要工具，就像蓋房子的地基
 import multer from "multer"; // Multer是處理上傳檔案的工具，像郵差幫你收包裹
 import cors from "cors"; // CORS是管理誰可以訪問網站的警衛，防止壞人進來
@@ -16,13 +12,12 @@ import usersRouter from "./routes/users.js"; // 引入處理使用者相關功�
 import tripsRouter from "./routes/trips.js"; //引入行程相關API
 import ticketsRouter from "./routes/tickets.js"; //tickets API
 import cartRouter from "./routes/cart.js"; // 引入購物車相關API
-import couponsRouter from "./routes/coupons.js";
-import ecpayRouter from "./routes/ecpay-test-only.js";
+import couponsRouter from "./routes/coupons.js"; // 引入優惠劵API
+import ecpayRouter from "./routes/ecpay-test-only.js"; // 引入綠界支付API(測試用)
 import paymentRouter from "./routes/payment.js"; // 引入綠界支付API
 import ordersRouter from "./routes/orders.js"; // 引入訂單管理API
 import reviewsRouter from "./routes/reviews.js"; //評論相關API(新增+編輯)
 import { createChatServer } from "./chat-server.js"; // 引入客服聊天功能
-
 
 // ===== 設定區域：就像設定遊樂園的規則一樣 =====
 
@@ -65,9 +60,9 @@ let corsOptions = {
   ],
 };
 
-// ===== 路由區域：就像設定各個房間的功能一樣 =====
+// ===== 路由區域 =====
 
-// 建立我們的網站應用程式，就像蓋了一棟房子
+// 建立我們的網站應用程式
 const app = express();
 
 // ========== 靜態檔案設定 ==========
@@ -77,33 +72,32 @@ app.use("/uploads", express.static(path.join(process.cwd(), "public/uploads")));
 // 也可以設定整個 public 目錄為靜態檔案
 app.use(express.static("public"));
 
-// 套用CORS規則，就像在門口放一個警衛檢查訪客
+// 套用CORS規則
 app.use(cors(corsOptions));
 
-// 讓我們的網站能夠理解JSON格式的資料，就像學會看懂英文信件
+// 讓我們的網站能夠理解JSON格式的資料
 app.use(express.json());
 
-// 讓我們的網站能夠理解表單資料，就像學會看懂中文信件
+// 讓我們的網站能夠理解表單資料
 app.use(express.urlencoded({ extended: true }));
 
-// 設定首頁：當有人直接訪問我們網站時看到的歡迎頁面
+// 設定首頁：當有人直接訪問我們網站時看到的歡迎頁面 (測試用)
 app.get("/", (req, res) => {
-  res.send("首頁"); // 就像門口的歡迎標語
+  res.send("首頁");
 });
 
-// 設定路由分配：就像指路標，告訴訪客要去哪個房間辦事
+// 設定路由分配
 // 只要請求的網址以 /api/users 開頭，就會交給 usersRouter 處理
 // 在 usersRouter 裡面寫的路由，不需要再重複寫 /api/users
-// 就像郵差知道「台北市」開頭的信件要送到台北一樣
 app.use("/api/users", usersRouter); // 處理使用者相關的事務（註冊、登入等）
-app.use("/api/trips", tripsRouter);
-app.use("/api/tickets", ticketsRouter);
+app.use("/api/trips", tripsRouter); // 處理旅遊行程相關的事務（查詢、篩選、詳情）
+app.use("/api/tickets", ticketsRouter); // 處理票券商品相關的事務（查詢、篩選、詳情）
 app.use("/api/cart", cartRouter); // 處理購物車相關的事務（驗證、計算、結帳）
 app.use("/api/payment", paymentRouter); // 處理綠界支付相關事務
 app.use("/api/orders", ordersRouter); // 處理訂單管理相關事務
 app.use("/api/ecpay-test-only", ecpayRouter); // 舊版測試用綠界API（保留）
-app.use("/api/coupons", couponsRouter); //優惠券
-app.use("/api/reviews", reviewsRouter);
+app.use("/api/coupons", couponsRouter); // 處理優惠券相關的事務（列表、領取、驗證、使用）
+app.use("/api/reviews", reviewsRouter); // 處理評論相關的事務（新增、編輯、查詢）
 
 app.get("/ping", (req, res) => res.json({ ok: true }));
 

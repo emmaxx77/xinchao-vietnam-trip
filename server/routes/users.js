@@ -1,7 +1,3 @@
-// 這個檔案就像是使用者服務中心！
-// 它負責處理所有跟使用者有關的事情：註冊、登入、登出、查找等等
-
-// 引入各種工具包，就像作料理前要準備各種工具
 import express from "express"; // Express框架，建立網站的主要工具
 import multer from "multer"; // 處理上傳檔案的工具
 import bcrypt from "bcrypt"; // 密碼加密工具，保護密碼安全
@@ -1293,183 +1289,12 @@ router.put("/change-password", checkToken, upload.none(), async (req, res) => {
   }
 });
 
-// 🔍 輔助函數：檢查登入証明
-// 這個函數就像學校的門當，檢查每個人的通行證是否有效
-function checkToken(req, res, next) {
-  // 從請求標頭中取得登入証明
-  // 就像是看來訪者有沒有帶身分證
-  let token = req.get("Authorization");
-  // console.log(token); // 在控制台顯示收到的証明，方便除錯
-
-  // 檢查是否有証明，且是否以"Bearer "開頭（標準格式）
-  if (token && token.includes("Bearer ")) {
-    // 移除"Bearer "的部分，只保留真正的証明內容
-    // slice(7)意思是從第7個字元開始截取（"Bearer "有等7個字元）
-    token = token.slice(7);
-
-    // 驗證証明是否有效：就像是檢查身分證的真假
-    jwt.verify(token, secretKey, (error, decoded) => {
-      if (error) {
-        // 如果証明有問題（過期、被粄改、格式錯誤等）
-        console.log(error); // 印出錯誤訊息
-        res.status(401).json({
-          // 401代表「無權限」
-          status: "error",
-          message: "登入驗證失效，請重新登入", // 要求重新登入
-        });
-        return; // 結束函數，不讓使用者進入
-      }
-      // 証明有效！把証明中的使用者資訊存到req中，供後續使用
-      req.decoded = decoded;
-      next(); // 通行！讓使用者繼續使用其他功能
-    });
-  } else {
-    // 如果沒有証明或格式不對
-    res.status(401).json({
-      status: "error",
-      message: "無登入驗證資料，請重新登入", // 要求先去登入
-    });
-  }
-}
-
-// 🖼️ 輔助函數：取得隨機頭像
-// 這個函數就像是去照相館幫新學生拍學生證照片
-async function getRandomAvatar() {
-  // 設定要去的API網址，這是一個免費提供隨機使用者資料的網站
-  const API = "https://randomuser.me/api";
-
-  try {
-    // 嘗嘗看能不能成功取得照片
-    // 向網站發出請求，就像是打電話問：「能給我一張隨機照片嗎？」
-    const response = await fetch(API);
-
-    // 檢查是否成功取得回應
-    if (!response.ok)
-      throw new Error(`${response.status}: ${response.statusText}`);
-
-    // 把回應轉換成JSON格式，就像是把網站的回應轉成我們看得懂的格式
-    const result = await response.json();
-
-    // 從網站的回應中取得大尺寸的頭像照片網址
-    // https://randomuser.me/api 的 API JSON檔中，results[0].picture.large 就是大頭像的網址
-    return result.results[0].picture.large;
-  } catch (error) {
-    // 如果取得頭像失敗的話
-    // 在控制台印出錯誤訊息，但不讓程式崩潰
-    console.log("getRandomAvatar", error.message);
-    return null; // 回傳null，表示沒有取得頭像
-  }
-}
-
-/**
- * 輔助函數：安全的日期格式化函數 - 避免時區轉換問題
- * @param {string|Date} dateValue - 輸入的日期值
- * @returns {string|null} - YYYY-MM-DD 格式的日期字符串，或 null
- */
-function safeDateFormat(dateValue) {
-  if (!dateValue) return null;
-
-  // 如果已經是 YYYY-MM-DD 格式，直接返回
-  if (typeof dateValue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
-    console.log("日期已是正確格式:", dateValue);
-    return dateValue;
-  }
-
-  // 如果是 ISO 字符串，提取日期部分（避免時區轉換）
-  if (typeof dateValue === "string" && dateValue.includes("T")) {
-    const datePart = dateValue.split("T")[0];
-    if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
-      console.log("從ISO字符串提取日期:", dateValue, "->", datePart);
-      return datePart;
-    }
-  }
-
-  // 嘗試使用本地時間處理（避免UTC轉換）
-  try {
-    const date = new Date(dateValue);
-    if (isNaN(date.getTime())) {
-      console.log("無效日期:", dateValue);
-      return null;
-    }
-
-    // 使用本地時間方法，避免UTC轉換
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    const formatted = `${year}-${month}-${day}`;
-    console.log("本地時間格式化:", dateValue, "->", formatted);
-    return formatted;
-  } catch (error) {
-    console.error("日期處理錯誤:", error, "原始值:", dateValue);
-    return null;
-  }
-}
-
-router.get("/:uid/coupons", async (req, res) => {
-  try {
-    const uid = Number(req.params.uid || 0);
-    const filter = req.query.filter || "all"; // all | unused | used
-    const includeExpired = req.query.includeExpired === "1";
-     const page = Math.max(parseInt(req.query.page || "1"), 1)
-    const limit = 6;
-    const offset = (page - 1) * limit;
-
-    const where = ["uc.user_id = ?"];
-    const vals = [uid];
-
-    // 🔧 僅當「不含過期」時才加日期限制 🔧
-    if (!includeExpired) {
-      where.push("uc.valid_from <= CURDATE()");
-      where.push("CURDATE() <= uc.valid_until");
-    }
-
-    if (filter === "unused") where.push("uc.used_at IS NULL");
-    if (filter === "used") where.push("uc.used_at IS NOT NULL");
-
-    const whereSql = "WHERE " + where.join(" AND ");
-
-    const sql = `
-      SELECT
-        uc.id,
-        c.code,
-        c.name,
-        -- 把折扣轉成人看得懂的字串
-        CASE WHEN c.type = 1 THEN CONCAT(TRIM(TRAILING '.00' FROM c.value), ' 折')
-             ELSE CONCAT(TRIM(TRAILING '.00' FROM c.value), ' 元折抵')
-        END AS value,
-        DATE_FORMAT(uc.valid_until, '%Y-%m-%d') AS valid_until,
-        uc.used_at
-      FROM user_coupons uc
-      JOIN coupons c ON c.id = uc.coupon_id
-      ${whereSql}
-      ORDER BY uc.id DESC
-      LIMIT ? OFFSET ?
-    `;
-    const [rows] = await connection.execute(sql, [...vals, limit, offset]);
-
-    const [cnt] = await connection.execute(
-      `SELECT COUNT(*) AS total
-       FROM user_coupons uc
-       JOIN coupons c ON c.id = uc.coupon_id
-       ${whereSql}`,
-      vals
-    );
-    const total = cnt[0]?.total ?? 0;
-    const totalPages = Math.max(Math.ceil(total / limit), 1);
-
-    res.json({
-      status: "success",
-      data: rows,
-      pagination: { total, page, limit, totalPages },
-    });
-  } catch (e) {
-    console.error("USER_COUPONS_ERROR:", e?.message);
-    res
-      .status(500)
-      .json({ status: "error", message: e?.message || "讀取失敗" });
-  }
-});
+// 優惠券相關 API 已遷移至 /api/coupons
+// 請使用以下 API：
+// - GET  /api/coupons/my         - 取得我的優惠券
+// - POST /api/coupons/claim      - 領取優惠券
+// - POST /api/coupons/validate   - 驗證優惠券
+// - POST /api/coupons/use        - 使用優惠券
 
 // ========== Google 登入 API ==========
 router.post("/google-login", async (req, res) => {
@@ -1833,6 +1658,115 @@ router.delete("/favorites", checkToken, async (req, res) => {
   }
 });
 
-// 把這個使用者服務中心的路由器匯出，讓主程式可以使用
-// 就像是把整個使用者服務部門搬到大廳給大家使用
+// 輔助函數：檢查登入証明
+function checkToken(req, res, next) {
+  // 從請求標頭中取得登入証明
+  // 就像是看來訪者有沒有帶身分證
+  let token = req.get("Authorization");
+  // console.log(token); // 在控制台顯示收到的証明，方便除錯
+
+  // 檢查是否有証明，且是否以"Bearer "開頭（標準格式）
+  if (token && token.includes("Bearer ")) {
+    // 移除"Bearer "的部分，只保留真正的証明內容
+    // slice(7)意思是從第7個字元開始截取（"Bearer "有等7個字元）
+    token = token.slice(7);
+
+    // 驗證証明是否有效
+    jwt.verify(token, secretKey, (error, decoded) => {
+      if (error) {
+        // 如果証明有問題（過期、被粄改、格式錯誤等）
+        console.log(error);
+        res.status(401).json({
+          // 401代表「無權限」
+          status: "error",
+          message: "登入驗證失效，請重新登入",
+        });
+        return; // 結束函數，不讓使用者進入
+      }
+      // 証明有效！把証明中的使用者資訊存到req中，供後續使用
+      req.decoded = decoded;
+      next(); // 通行！讓使用者繼續使用其他功能
+    });
+  } else {
+    // 如果沒有証明或格式不對
+    res.status(401).json({
+      status: "error",
+      message: "無登入驗證資料，請重新登入",
+    });
+  }
+}
+
+// 輔助函數：取得隨機頭像
+async function getRandomAvatar() {
+  // 設定要去的API網址，這是一個免費提供隨機使用者資料的網站
+  const API = "https://randomuser.me/api";
+
+  try {
+    // 嘗嘗看能不能成功取得照片
+    // 向網站發出請求，就像是打電話問：「能給我一張隨機照片嗎？」
+    const response = await fetch(API);
+
+    // 檢查是否成功取得回應
+    if (!response.ok)
+      throw new Error(`${response.status}: ${response.statusText}`);
+
+    // 把回應轉換成JSON格式，就像是把網站的回應轉成我們看得懂的格式
+    const result = await response.json();
+
+    // 從網站的回應中取得大尺寸的頭像照片網址
+    // https://randomuser.me/api 的 API JSON檔中，results[0].picture.large 就是大頭像的網址
+    return result.results[0].picture.large;
+  } catch (error) {
+    // 如果取得頭像失敗的話
+    // 在控制台印出錯誤訊息，但不讓程式崩潰
+    console.log("getRandomAvatar", error.message);
+    return null; // 回傳null，表示沒有取得頭像
+  }
+}
+
+/**
+ * 輔助函數：安全的日期格式化函數 - 避免時區轉換問題
+ * @param {string|Date} dateValue - 輸入的日期值
+ * @returns {string|null} - YYYY-MM-DD 格式的日期字符串，或 null
+ */
+function safeDateFormat(dateValue) {
+  if (!dateValue) return null;
+
+  // 如果已經是 YYYY-MM-DD 格式，直接返回
+  if (typeof dateValue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+    console.log("日期已是正確格式:", dateValue);
+    return dateValue;
+  }
+
+  // 如果是 ISO 字符串，提取日期部分（避免時區轉換）
+  if (typeof dateValue === "string" && dateValue.includes("T")) {
+    const datePart = dateValue.split("T")[0];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+      console.log("從ISO字符串提取日期:", dateValue, "->", datePart);
+      return datePart;
+    }
+  }
+
+  // 嘗試使用本地時間處理（避免UTC轉換）
+  try {
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) {
+      console.log("無效日期:", dateValue);
+      return null;
+    }
+
+    // 使用本地時間方法，避免UTC轉換
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    const formatted = `${year}-${month}-${day}`;
+    console.log("本地時間格式化:", dateValue, "->", formatted);
+    return formatted;
+  } catch (error) {
+    console.error("日期處理錯誤:", error, "原始值:", dateValue);
+    return null;
+  }
+}
+
 export default router;
