@@ -177,7 +177,7 @@ export default function CouponsPage() {
   const labelOf = (n) => {
     if (n === 1) return '行程活動'
     if (n === 2) return '各式票券'
-    return '全站使用'
+    return '全部'
   }
 
   // 票卷區分顏色function
@@ -250,7 +250,7 @@ export default function CouponsPage() {
                   router.push('/coupons?page=1')
                 }}
               >
-                全站使用
+                全部
               </button>
               <button
                 type="button"
@@ -322,7 +322,7 @@ export default function CouponsPage() {
                             <h3
                               className={`${styles.off} ${isDark ? styles['off--dark'] : ''}`}
                             >
-                              {showDiscount(c.type, c.value)}
+                              {c.title}
                             </h3>
                             <div
                               className={`${styles.type} ${isDark ? styles['type--dark'] : ''}`}
