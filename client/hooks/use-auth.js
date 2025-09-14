@@ -72,7 +72,8 @@ export function AuthProvider({ children }) {
         localStorage.setItem(appKey, backendResult.data.token)
 
         // 立即更新用戶狀態
-        setUser(backendResult.data.user)
+        // 找到你了 臭bug
+        // setUser(backendResult.data.user)
 
         return {
           success: true,

@@ -22,22 +22,36 @@ $cell-border: #e9d8c5;
   --bs-table-bg: $panel;
   --bs-table-striped-bg: $panel;
   --bs-table-hover-bg: $panel;
+  table-layout: fixed; /* 固定表格佈局，防止欄位寬度變化 */
+  width: 100%;
 
   thead th {
     background: $thead-bg;
     color: #fff;
     border: 0;
-    padding: 8px 0;
+    padding: 8px 12px;
     font-weight: 600;
     text-align: center;
     vertical-align: middle;
 
-    &:first-child { border-top-left-radius: 8px; }
-    &:last-child  { border-top-right-radius: 8px; }
+    &:first-child {
+      border-top-left-radius: 8px;
+      width: 40%; /* 名稱欄位 */
+    }
+    &:nth-child(2) {
+      width: 20%; /* 折扣欄位 */
+    }
+    &:nth-child(3) {
+      width: 25%; /* 使用期限欄位 */
+    }
+    &:last-child {
+      border-top-right-radius: 8px;
+      width: 15%; /* 狀態欄位 */
+    }
 
     .sort-caret {
       font-size: 10px;
-      opacity: .8;
+      opacity: 0.8;
       margin-left: 4px;
       position: relative;
       top: -1px;
@@ -46,11 +60,15 @@ $cell-border: #e9d8c5;
 
   tbody td {
     border-color: $cell-border;
-    padding: 10px 0;
+    padding: 10px 12px;
     text-align: center;
     vertical-align: middle;
+    word-wrap: break-word; /* 文字過長時自動換行 */
+    overflow-wrap: break-word;
   }
 }
 
 /* 指定列底色（如果需要單列著色） */
-.rowBg { background-color: $panel; }
+.rowBg {
+  background-color: $panel;
+}
