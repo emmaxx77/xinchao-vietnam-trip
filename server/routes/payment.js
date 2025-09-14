@@ -127,12 +127,17 @@ router.post("/ecpay", async (req, res) => {
     });
 
     // 直接建立訂單（避免循環依賴）
+    // 注意：totalAmount 是折扣後金額，orderData.total_amount 才是原價
+    const originalTotal = orderData?.total_amount || totalAmount;
+    const discountAmount = orderData?.discount_amount || 0;
+
     const [orderResult] = await db.execute(
       `
       INSERT INTO orders (
         user_id, order_number, contact_name, contact_phone, contact_email,
-        total_amount, discount_amount, final_amount, status, payment_method
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'ecpay')
+        total_amount, discount_amount, final_amount, status, payment_method,
+        coupon_code, coupon_user_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'ecpay', ?, ?)
     `,
       [
         customerInfo.userId || null,
@@ -140,13 +145,30 @@ router.post("/ecpay", async (req, res) => {
         customerInfo.name || null,
         customerInfo.phone || null,
         customerInfo.email || null,
-        totalAmount,
-        orderData?.discount_amount || 0,
-        totalAmount,
+        originalTotal, // 原價（折扣前）
+        discountAmount, // 折扣金額
+        totalAmount, // 最終金額（折扣後）
+        orderData?.coupon_code || null,
+        orderData?.coupon_user_id || null,
       ]
     );
 
     const orderId = orderResult.insertId;
+
+    // 如果使用了優惠券，將其標記為已使用
+    if (orderData?.coupon_user_id && customerInfo.userId) {
+      try {
+        await db.execute(
+          `UPDATE user_coupons SET used_at = NOW() WHERE id = ? AND user_id = ?`,
+          [orderData.coupon_user_id, customerInfo.userId]
+        );
+        if (isDev) {
+          console.log(`優惠券 ${orderData.coupon_user_id} 已標記為已使用`);
+        }
+      } catch (error) {
+        console.error("標記優惠券為已使用時失敗:", error);
+      }
+    }
 
     // 插入訂單商品明細 - 使用 orderData.items 而不是 items
     if (isDev) {

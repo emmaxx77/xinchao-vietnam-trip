@@ -175,8 +175,19 @@ export default function CheckoutSuccessPage() {
                   <strong>聯絡信箱：</strong>
                   {orderData.contact_email}
                 </div>
+                {/* 價格資訊區塊 */}
                 <div className="mb-3">
                   <strong>訂單金額：</strong>NT${' '}
+                  {Math.round(orderData.total_amount)?.toLocaleString()}
+                </div>
+                {orderData.discount_amount > 0 && (
+                  <div className="mb-3 text-success">
+                    <strong>優惠券折扣：</strong>-NT${' '}
+                    {Math.round(orderData.discount_amount)?.toLocaleString()}
+                  </div>
+                )}
+                <div className="mb-3">
+                  <strong>實付金額：</strong>NT${' '}
                   {Math.round(orderData.final_amount)?.toLocaleString()}
                 </div>
                 <div className="mb-3">

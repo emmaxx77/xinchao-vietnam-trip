@@ -18,10 +18,18 @@ router.post("/", async (req, res) => {
       final_amount,
       merchant_trade_no,
       coupon_code = null,
+      coupon_user_id = null,
     } = req.body;
 
     if (isDev) {
-      console.log("建立訂單請求:", req.body);
+      console.log("🔍 建立訂單請求:", {
+        total_amount: req.body.total_amount,
+        discount_amount: req.body.discount_amount,
+        final_amount: req.body.final_amount,
+        coupon_code: req.body.coupon_code,
+        coupon_user_id: req.body.coupon_user_id,
+        fullBody: req.body,
+      });
     }
 
     // 驗證必要參數
@@ -56,8 +64,9 @@ router.post("/", async (req, res) => {
         `
         INSERT INTO orders (
           user_id, order_number, contact_name, contact_phone, contact_email,
-          total_amount, discount_amount, final_amount, status, payment_method
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)
+          total_amount, discount_amount, final_amount, status, payment_method,
+          coupon_code, coupon_user_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?, ?, ?)
       `,
         [
           user_id || null,
@@ -69,10 +78,28 @@ router.post("/", async (req, res) => {
           discount_amount,
           final_amount,
           paymentMethod,
+          coupon_code,
+          coupon_user_id,
         ]
       );
 
       const orderId = orderResult.insertId;
+
+      // 如果使用了優惠券，將其標記為已使用
+      if (coupon_user_id && user_id) {
+        try {
+          await db.execute(
+            `UPDATE user_coupons SET used_at = NOW() WHERE id = ? AND user_id = ?`,
+            [coupon_user_id, user_id]
+          );
+          if (isDev) {
+            console.log(`優惠券 ${coupon_user_id} 已標記為已使用`);
+          }
+        } catch (error) {
+          console.error("標記優惠券為已使用時失敗:", error);
+          // 不中斷訂單建立，但記錄錯誤
+        }
+      }
 
       // 2. 插入訂單商品明細
       for (const item of items) {

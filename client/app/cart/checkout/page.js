@@ -29,9 +29,11 @@ export default function CheckoutPage() {
     email: '',
   })
 
-  // 優惠券
+  // 優惠券狀態
   const [couponCode, setCouponCode] = useState('')
   const [showCoupon, setShowCoupon] = useState(false)
+  const [selectedCoupon, setSelectedCoupon] = useState(null)
+  const [discountAmount, setDiscountAmount] = useState(0)
 
   // 付款資料
   const [paymentInfo, setPaymentInfo] = useState({
@@ -61,12 +63,50 @@ export default function CheckoutPage() {
       const checkoutData = {
         items: cartData.items || [],
         total: cartData.total || 0,
-        discount: cartData.discount || 0,
+        discount: discountAmount || 0,
       }
       setCheckoutData(checkoutData)
       setIsLoading(false)
     }
-  }, [cartData])
+  }, [cartData, discountAmount])
+
+  // 載入選中的優惠券
+  useEffect(() => {
+    try {
+      const savedCoupon = localStorage.getItem('selectedCoupon')
+      if (savedCoupon) {
+        const coupon = JSON.parse(savedCoupon)
+        setSelectedCoupon(coupon)
+        setCouponCode(coupon.code || '')
+
+        // 計算折扣金額（使用新的驗證邏輯）
+        if (cartData?.items && cartData.items.length > 0) {
+          const validation = validateCouponApplicability(coupon, cartData.items)
+
+          if (validation.isValid) {
+            const discount = calculateDiscount(cartData.items, coupon)
+            setDiscountAmount(discount)
+          } else {
+            alert(validation.reason)
+            // 清除不適用的優惠券
+            setSelectedCoupon(null)
+            setCouponCode('')
+            setDiscountAmount(0)
+            localStorage.removeItem('selectedCoupon')
+          }
+        } else {
+          setDiscountAmount(0)
+        }
+      } else {
+        // 如果沒有選中優惠券，清空狀態
+        setSelectedCoupon(null)
+        setCouponCode('')
+        setDiscountAmount(0)
+      }
+    } catch (e) {
+      console.warn('讀取優惠券時發生錯誤:', e)
+    }
+  }, [cartData?.total, showCoupon]) // 當 showCoupon 變化時重新載入
 
   // 更新客戶資料
   const handleCustomerInfoChange = (field, value) => {
@@ -105,10 +145,105 @@ export default function CheckoutPage() {
     }))
   }
 
+  // 檢查優惠券是否適用於購物車商品
+  const validateCouponApplicability = (coupon, cartItems) => {
+    if (!coupon || !cartItems || cartItems.length === 0) {
+      return { isValid: false, reason: '無效的優惠券或購物車' }
+    }
+
+    const couponType = coupon.applicable_to // 1=僅行程, 2=僅票券
+    const hasTrip = cartItems.some((item) => item.type === 'trip')
+    const hasTicket = cartItems.some((item) => item.type === 'ticket')
+
+    if (couponType === 1 && !hasTrip) {
+      return {
+        isValid: false,
+        reason: '此優惠券僅適用於行程商品，您的購物車中沒有行程商品',
+      }
+    }
+
+    if (couponType === 2 && !hasTicket) {
+      return {
+        isValid: false,
+        reason: '此優惠券僅適用於票券商品，您的購物車中沒有票券商品',
+      }
+    }
+
+    return { isValid: true }
+  }
+
+  // 計算適用商品的總金額
+  const calculateApplicableTotal = (cartItems, couponType) => {
+    if (couponType === 1) {
+      // 僅行程：只計算 trip 商品的金額
+      return cartItems
+        .filter((item) => item.type === 'trip')
+        .reduce((sum, item) => sum + item.price * item.quantity, 0)
+    } else if (couponType === 2) {
+      // 僅票券：只計算 ticket 商品的金額
+      return cartItems
+        .filter((item) => item.type === 'ticket')
+        .reduce((sum, item) => sum + item.price * item.quantity, 0)
+    }
+    // 如果沒有特定類型限制，返回總金額
+    return cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  }
+
+  // 計算折扣金額
+  const calculateDiscount = (cartItems, coupon) => {
+    if (!coupon || !cartItems) return 0
+
+    // 檢查適用性
+    const validation = validateCouponApplicability(coupon, cartItems)
+    if (!validation.isValid) {
+      return 0
+    }
+
+    // 計算適用商品的總金額
+    const applicableTotal = calculateApplicableTotal(
+      cartItems,
+      coupon.applicable_to
+    )
+
+    if (coupon.discount_type === 'percentage') {
+      // 百分比折扣：value = 0.8 代表8折，折扣金額 = 原價 * (1-0.8) = 原價 * 0.2
+      const discountRate = 1 - coupon.value // 0.8折 → 0.2折扣率
+      const discountAmount = Math.round(applicableTotal * discountRate)
+      return discountAmount
+    } else if (coupon.discount_type === 'fixed') {
+      // 固定金額折扣：value = 100 代表折扣100元
+      const discountAmount = Math.min(coupon.value, applicableTotal)
+      return discountAmount
+    }
+    return 0
+  }
+
   // 套用優惠券
   const applyCoupon = () => {
-    console.log('套用優惠券:', couponCode)
-    // 這裡可以加入優惠券驗證邏輯
+    if (!couponCode.trim()) {
+      alert('請輸入優惠券代碼')
+      return
+    }
+
+    // 如果已有選中的優惠券，先清除
+    if (selectedCoupon) {
+      setSelectedCoupon(null)
+      setDiscountAmount(0)
+      localStorage.removeItem('selectedCoupon')
+    }
+
+    // 這裡可以加入手動輸入優惠券代碼的驗證邏輯
+    alert(
+      '手動優惠券驗證功能尚未實作，請使用「使用優惠券折扣碼」按鈕選擇優惠券'
+    )
+  }
+
+  // 清除優惠券
+  const clearCoupon = () => {
+    setSelectedCoupon(null)
+    setCouponCode('')
+    setDiscountAmount(0)
+    localStorage.removeItem('selectedCoupon')
   }
 
   // 檢查客戶資料是否完整
@@ -210,8 +345,9 @@ export default function CheckoutPage() {
     }
 
     // 準備綠界支付資料
+    const finalAmount = cartData.total - (discountAmount || 0)
     const paymentData = {
-      totalAmount: Math.round(checkoutData.total), // 綠界不接受小數點
+      totalAmount: Math.round(finalAmount), // 綠界不接受小數點，使用折扣後金額
       items: checkoutData.items.map((item) => ({
         name: item.name,
         price: item.price,
@@ -238,14 +374,13 @@ export default function CheckoutPage() {
           specText: item.specText, // 加入規格文字
           name: item.name,
         })),
-        total_amount: checkoutData.total,
-        discount_amount: checkoutData.discount || 0,
-        final_amount: checkoutData.total - (checkoutData.discount || 0),
-        coupon_code: couponCode || null,
+        total_amount: cartData.total,
+        discount_amount: discountAmount || 0,
+        final_amount: finalAmount,
+        coupon_code: selectedCoupon?.code || couponCode || null,
+        coupon_user_id: selectedCoupon?.user_coupon_id || null,
       },
     }
-
-    console.log('準備呼叫綠界支付 API:', paymentData)
 
     // 呼叫後端綠界支付 API
     const response = await fetch('http://localhost:3005/api/payment/ecpay', {
@@ -258,7 +393,6 @@ export default function CheckoutPage() {
     })
 
     const result = await response.json()
-    console.log('綠界支付 API 回應:', result)
 
     if (result.status === 'success') {
       // 先建立訂單（狀態為 pending）
@@ -274,8 +408,7 @@ export default function CheckoutPage() {
         }),
       })
 
-      const orderResult = await orderResponse.json()
-      console.log('訂單建立結果:', orderResult)
+      // const orderResult = await orderResponse.json()
 
       // 建立隱藏表單，導向綠界付款頁面
       const form = document.createElement('form')
@@ -293,10 +426,9 @@ export default function CheckoutPage() {
 
       document.body.appendChild(form)
 
-      // 清空購物車（在導向付款前）
+      // 清空購物車和優惠券（在導向付款前）
       clearCart()
-
-      console.log('即將導向綠界付款頁面...')
+      localStorage.removeItem('selectedCoupon')
 
       // 自動提交表單，導向綠界付款頁面
       form.submit()
@@ -307,6 +439,9 @@ export default function CheckoutPage() {
 
   // 傳統模擬付款處理
   const handleTraditionalPayment = async () => {
+    // 計算最終金額
+    const finalAmount = cartData.total - (discountAmount || 0)
+
     // 整理訂單資料
     const orderData = {
       user_id: userId,
@@ -323,10 +458,11 @@ export default function CheckoutPage() {
         specText: item.specText, // 加入規格文字
         name: item.name,
       })),
-      total_amount: checkoutData.total,
-      discount_amount: checkoutData.discount || 0,
-      final_amount: checkoutData.total - (checkoutData.discount || 0),
-      coupon_code: couponCode || null,
+      total_amount: cartData.total,
+      discount_amount: discountAmount || 0,
+      final_amount: finalAmount,
+      coupon_code: selectedCoupon?.code || couponCode || null,
+      coupon_user_id: selectedCoupon?.user_coupon_id || null,
       merchant_trade_no: `SIM${Date.now()}`, // 模擬交易編號
     }
 
@@ -364,8 +500,9 @@ export default function CheckoutPage() {
         }
       )
 
-      // 清空購物車
+      // 清空購物車和優惠券
       clearCart()
+      localStorage.removeItem('selectedCoupon')
 
       // 跳轉到成功頁面
       window.location.href = `/cart/checkout/success?orderId=${orderResult.data.id}`
@@ -400,7 +537,6 @@ export default function CheckoutPage() {
         await handleTraditionalPayment()
       }
     } catch (error) {
-      console.error('付款處理失敗:', error)
       alert(`付款處理失敗：${error.message}`)
       setIsLoading(false)
     }
@@ -471,6 +607,11 @@ export default function CheckoutPage() {
               onToggle={() => toggleSection('coupon')}
               onApplyCoupon={applyCoupon}
               onContinue={() => handleContinue('coupon')}
+              selectedCoupon={selectedCoupon}
+              discountAmount={discountAmount}
+              onClearCoupon={clearCoupon}
+              showCoupon={showCoupon}
+              onShowCouponChange={setShowCoupon}
             />
 
             {/* 付款方式區域 */}
@@ -489,7 +630,9 @@ export default function CheckoutPage() {
           <Col lg={4}>
             <OrderSummary
               items={checkoutData.items}
-              total={checkoutData.total}
+              total={cartData.total}
+              discountAmount={discountAmount}
+              selectedCoupon={selectedCoupon}
               onPayment={handlePayment}
               isPaymentReady={
                 isCustomerInfoComplete() && isPaymentInfoComplete()

@@ -1,6 +1,7 @@
 'use client'
 import { useAuth } from '@/hooks/use-auth'
 import { useCoupons } from '@/hooks/use-coupons'
+import { useCart } from '@/hooks/use-cart'
 import { useEffect, useMemo, useState } from 'react'
 import { Modal, Button, Table, Badge } from 'react-bootstrap'
 
@@ -8,11 +9,11 @@ export default function CouponModal({ show, onHide, userId }) {
   const [coupons, setCoupons] = useState([])
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('unused')
-  const [selectedId, setSelectedId] = useState(-1) // 受控初值
+  const [selectedId, setSelectedId] = useState(0) // 受控初值
 
   const { user } = useAuth()
-  const { loading, authLoading, getMyCoupons, formatDiscount, isExpired } =
-    useCoupons()
+  const { cartData } = useCart()
+  const { loading, authLoading } = useCoupons()
 
   const uid = useMemo(() => Number(userId || user?.id || 0), [userId, user])
   const canQuery = useMemo(
@@ -52,7 +53,7 @@ export default function CouponModal({ show, onHide, userId }) {
           headers['Authorization'] = `Bearer ${token}`
         }
 
-        const url = `${API_BASE}/api/coupons/my?status=${filter === 'invalid' ? 'used' : filter}&page=1`
+        const url = `${API_BASE}/api/coupons/my?status=${filter === 'unused' ? 'unused' : 'all'}&page=1`
         const response = await fetch(url, {
           credentials: 'include',
           headers: headers,
@@ -64,7 +65,7 @@ export default function CouponModal({ show, onHide, userId }) {
 
         if (result.status === 'success') {
           setCoupons(result.data || [])
-          setSelectedId(-1) // 每次重抓資料就清空選取
+          setSelectedId('') // 每次重抓資料就清空選取
         } else {
           setError(result.message || '載入優惠券失敗')
           setCoupons([])
@@ -87,29 +88,77 @@ export default function CouponModal({ show, onHide, userId }) {
     }
   }, [canQuery, filter, show, authLoading, user])
 
-  const filteredCoupons = useMemo(() => {
-    if (filter === 'unused') {
-      return coupons.filter((c) => !c.is_used && !c.is_expired)
-    }
-    if (filter === 'invalid') {
-      return coupons.filter((c) => c.is_used || c.is_expired)
-    }
-    return coupons // all
-  }, [coupons, filter])
+  const [filteredCoupons, setFilteredCoupons] = useState([])
 
-  const selectedCoupon = useMemo(
-    () =>
+  // 過濾優惠券的 useEffect
+  useEffect(() => {
+    const filterCoupons = () => {
+      let baseCoupons = coupons
+
+      if (filter === 'unused') {
+        baseCoupons = coupons.filter((c) => !c.is_used && !c.is_expired)
+        // 在「可使用」分類中，進一步過濾掉不適用的優惠券
+        baseCoupons = baseCoupons.filter((c) => {
+          const validation = validateCouponApplicability(
+            c,
+            cartData?.items || []
+          )
+          return validation.isValid
+        })
+      } else if (filter === 'invalid') {
+        baseCoupons = coupons.filter((c) => c.is_used || c.is_expired)
+        // 在「已失效」分類中，也包含不適用的優惠券
+        const unusedButNotApplicable = coupons.filter((c) => {
+          if (c.is_used || c.is_expired) return false
+          const validation = validateCouponApplicability(
+            c,
+            cartData?.items || []
+          )
+          return !validation.isValid
+        })
+        baseCoupons = [...baseCoupons, ...unusedButNotApplicable]
+      }
+
+      setFilteredCoupons(baseCoupons)
+    }
+
+    filterCoupons()
+  }, [coupons, filter, cartData?.items])
+
+  const [selectedCoupon, setSelectedCoupon] = useState(null)
+
+  // 更新選中的優惠券
+  useEffect(() => {
+    const coupon =
       filteredCoupons.find((c) => Number(c.user_coupon_id) === selectedId) ||
-      null,
-    [filteredCoupons, selectedId]
-  )
+      null
+    setSelectedCoupon(coupon)
+  }, [filteredCoupons, selectedId])
 
-  // 判斷優惠券是否可用
-  const isUsable = (coupon) => {
-    return !coupon.is_used && !coupon.is_expired
+  // 檢查優惠券是否適用於購物車商品
+  const validateCouponApplicability = (coupon, cartItems) => {
+    if (!coupon || !cartItems || cartItems.length === 0) {
+      return { isValid: false, reason: '無效的優惠券或購物車' }
+    }
+
+    const couponType = coupon.applicable_to // 1=僅行程, 2=僅票券
+    const hasTrip = cartItems.some((item) => item.type === 'trip')
+    const hasTicket = cartItems.some((item) => item.type === 'ticket')
+
+    if (couponType === 1 && !hasTrip) {
+      return { isValid: false, reason: '此優惠券僅適用於行程商品' }
+    }
+
+    if (couponType === 2 && !hasTicket) {
+      return { isValid: false, reason: '此優惠券僅適用於票券商品' }
+    }
+
+    return { isValid: true }
   }
 
-  const canUse = !!selectedCoupon && isUsable(selectedCoupon)
+  // 判斷優惠券是否可用（簡化版，因為已經在過濾階段處理適用性）
+  const canUse =
+    !!selectedCoupon && !selectedCoupon.is_used && !selectedCoupon.is_expired
 
   const handleApplySelected = () => {
     try {
@@ -136,13 +185,13 @@ export default function CouponModal({ show, onHide, userId }) {
             variant={filter === 'unused' ? 'success' : 'outline-success'}
             onClick={() => setFilter('unused')}
           >
-            可使用
+            適用優惠券
           </Button>
           <Button
             variant={filter === 'invalid' ? 'secondary' : 'outline-secondary'}
             onClick={() => setFilter('invalid')}
           >
-            已失效
+            不可用優惠券
           </Button>
         </div>
 
@@ -206,6 +255,11 @@ export default function CouponModal({ show, onHide, userId }) {
                     </td>
                     <td className={isExpiredTab ? 'text-muted' : ''}>
                       {c.name}
+                      {c.applicable_to && (
+                        <small className="d-block text-muted">
+                          {c.applicable_to === 1 ? '適用於行程' : '適用於票券'}
+                        </small>
+                      )}
                     </td>
                     <td className={isExpiredTab ? 'text-muted' : ''}>
                       {c.valid_until
@@ -221,17 +275,14 @@ export default function CouponModal({ show, onHide, userId }) {
                     </td>
                     <td>
                       {c.is_used ? (
-                        <Badge bg={isExpiredTab ? 'secondary' : 'secondary'}>
-                          已使用
-                        </Badge>
+                        <Badge bg="secondary">已使用</Badge>
                       ) : c.is_expired ? (
-                        <Badge bg={isExpiredTab ? 'secondary' : 'danger'}>
-                          已過期
-                        </Badge>
+                        <Badge bg="danger">已過期</Badge>
+                      ) : isExpiredTab ? (
+                        // 在「已失效」分類中的未使用未過期優惠券 = 不適用
+                        <Badge bg="warning">不適用</Badge>
                       ) : (
-                        <Badge bg={isExpiredTab ? 'secondary' : 'success'}>
-                          可使用
-                        </Badge>
+                        <Badge bg="success">可使用</Badge>
                       )}
                     </td>
                   </tr>
@@ -244,11 +295,8 @@ export default function CouponModal({ show, onHide, userId }) {
       <Modal.Footer>
         {/* Modal Footer 左側區塊 */}
         {!isExpiredTab && (
-          <div className="me-auto">已選擇：{selectedId ?? '—'}</div>
+          <div className="me-auto">已選擇：{selectedCoupon?.name ?? '—'}</div>
         )}
-        <Button variant="secondary" onClick={onHide}>
-          關閉
-        </Button>
         {!isExpiredTab && (
           <Button
             variant="primary"
@@ -258,6 +306,9 @@ export default function CouponModal({ show, onHide, userId }) {
             使用所選
           </Button>
         )}
+        <Button variant="secondary" onClick={onHide}>
+          關閉
+        </Button>
       </Modal.Footer>
     </Modal>
   )

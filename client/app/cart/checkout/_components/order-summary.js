@@ -6,12 +6,24 @@ import styles from './order-summary.module.scss'
 export default function OrderSummary({
   items,
   total,
+  discountAmount = 0,
+  selectedCoupon,
   onPayment,
   isPaymentReady = false,
   isCustomerComplete = false,
   isPaymentComplete = false,
   useEcpay = false,
 }) {
+  const finalAmount = total - discountAmount
+
+  // // 測試用
+  // console.log('📊 OrderSummary 資料:', {
+  //   originalTotal: total,
+  //   discountAmount,
+  //   finalAmount,
+  //   selectedCoupon,
+  // })
+
   return (
     <div className={styles.summary}>
       <div className={styles.header}>
@@ -24,10 +36,27 @@ export default function OrderSummary({
           <span>${total.toLocaleString()}</span>
         </div>
 
+        {/* 優惠券折扣 */}
+        {selectedCoupon && discountAmount > 0 && (
+          <div className={styles.row}>
+            <span className="text-success">
+              優惠券折扣 ({selectedCoupon.name})
+              <small className="d-block text-muted">
+                {selectedCoupon.applicable_to === 1
+                  ? '適用於行程商品'
+                  : '適用於票券商品'}
+              </small>
+            </span>
+            <span className="text-success">
+              -${discountAmount.toLocaleString()}
+            </span>
+          </div>
+        )}
+
         <div className={`${styles.row} ${styles.total}`}>
           <span>估算金額</span>
           <span className={styles.totalAmount}>
-            NT${total.toLocaleString()}
+            NT${finalAmount.toLocaleString()}
           </span>
         </div>
 

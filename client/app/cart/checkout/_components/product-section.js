@@ -7,7 +7,7 @@ import {
   faChevronRight,
   faCalendarAlt,
   faUsers,
-  faTicketAlt,
+  faTicket,
   faRoute,
 } from '@fortawesome/free-solid-svg-icons'
 import styles from './product-section.module.scss'
@@ -147,7 +147,7 @@ export default function ProductSection({ items, isExpanded, onToggle }) {
   return (
     <div className={styles.productSections}>
       {/* 票券商品區塊 */}
-      {renderProductCard(ticketItems, '票券商品', faTicketAlt, 'ticket')}
+      {renderProductCard(ticketItems, '票券商品', faTicket, 'ticket')}
 
       {/* 行程商品區塊 */}
       {renderProductCard(tripItems, '旅遊行程', faRoute, 'trip')}

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { Badge, Button, Alert, Spinner } from 'react-bootstrap'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faTag, faCalendarAlt } from '@fortawesome/free-solid-svg-icons'
 import styles from './member-orders-form.module.scss'
 import Image from 'next/image'
 
@@ -169,7 +171,22 @@ export default function MemberOrdersForm({ user }) {
                       {order.contact_name}
                     </span>
                     <span className={styles.amount}>
-                      NT$ {Math.round(order.final_amount)?.toLocaleString()}
+                      {order.discount_amount > 0 ? (
+                        <span>
+                          <span className="text-decoration-line-through text-muted">
+                            NT${' '}
+                            {Math.round(order.total_amount)?.toLocaleString()}
+                          </span>{' '}
+                          <span className="text-success">
+                            NT${' '}
+                            {Math.round(order.final_amount)?.toLocaleString()}
+                          </span>
+                        </span>
+                      ) : (
+                        <span>
+                          NT$ {Math.round(order.final_amount)?.toLocaleString()}
+                        </span>
+                      )}
                     </span>
                     {getStatusBadge(order.status)}
                     <span className={styles.orderDate}>
@@ -220,13 +237,19 @@ export default function MemberOrdersForm({ user }) {
                             </Badge>
                             {item.spec_text && (
                               <span className={styles.itemSpec}>
-                                <i className="fas fa-tag me-1"></i>
+                                <FontAwesomeIcon
+                                  icon={faTag}
+                                  className="me-1"
+                                />
                                 {item.spec_text}
                               </span>
                             )}
                             {item.selected_date && (
                               <span className={styles.itemDate}>
-                                <i className="fas fa-calendar me-1"></i>
+                                <FontAwesomeIcon
+                                  icon={faCalendarAlt}
+                                  className="me-1"
+                                />
                                 {new Date(
                                   item.selected_date
                                 ).toLocaleDateString('zh-TW')}
@@ -235,7 +258,10 @@ export default function MemberOrdersForm({ user }) {
                           </div>
                           <div className={styles.itemPricing}>
                             <span className={styles.unitPrice}>
-                              NT$ {Math.round(parseFloat(item.unit_price)).toLocaleString()}
+                              NT${' '}
+                              {Math.round(
+                                parseFloat(item.unit_price)
+                              ).toLocaleString()}
                             </span>
                             <span className={styles.quantity}>
                               × {item.quantity}
@@ -250,6 +276,37 @@ export default function MemberOrdersForm({ user }) {
                         </div>
                       </div>
                     ))}
+                  </div>
+
+                  {/* 訂單金額總結 */}
+                  <div className={styles.orderSummary}>
+                    <div className={styles.summaryRow}>
+                      <span>訂單金額（折扣前）：</span>
+                      <span>
+                        NT$ {Math.round(order.total_amount)?.toLocaleString()}
+                      </span>
+                    </div>
+                    {order.discount_amount > 0 && (
+                      <div className={`${styles.summaryRow} text-success`}>
+                        <span>優惠券折扣：</span>
+                        <span>
+                          -NT${' '}
+                          {Math.round(order.discount_amount)?.toLocaleString()}
+                        </span>
+                      </div>
+                    )}
+                    <div
+                      className={`${styles.summaryRow} ${styles.finalAmount}`}
+                    >
+                      <span>
+                        <strong>實付金額：</strong>
+                      </span>
+                      <span>
+                        <strong>
+                          NT$ {Math.round(order.final_amount)?.toLocaleString()}
+                        </strong>
+                      </span>
+                    </div>
                   </div>
                 </div>
               )}
