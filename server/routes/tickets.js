@@ -150,16 +150,16 @@ router.get("/", async (req, res) => {
     let orderBy = "t.id ASC";
     const cityIds = city
       ? city
-        .split(",")
-        .map((id) => parseInt(id))
-        .filter(Boolean)
+          .split(",")
+          .map((id) => parseInt(id))
+          .filter(Boolean)
       : [];
 
     const actIds = act
       ? act
-        .split(",")
-        .map((id) => parseInt(id))
-        .filter(Boolean)
+          .split(",")
+          .map((id) => parseInt(id))
+          .filter(Boolean)
       : [];
 
     let conditions = [];
@@ -362,8 +362,9 @@ async function validateCartItem(item) {
         image: ticket.image_path
           ? `/ticket_img/${ticket.image_path}`
           : "/cart_img/cart_01.jpg",
-        location: `${ticket.region_name || ""} ${ticket.city_name || ""
-          }`.trim(),
+        location: `${ticket.region_name || ""} ${
+          ticket.city_name || ""
+        }`.trim(),
         type: "ticket", // 確保類型正確
       },
     };
@@ -548,7 +549,7 @@ router.get("/:id", async (req, res) => {
 });
 
 //-----------------------------------------------------
-// 新增票券(後台新增商品)
+// 新增票券(admin)
 //-----------------------------------------------------
 router.post("/", upload.array("images", 15), async (req, res) => {
   try {
@@ -574,7 +575,15 @@ router.post("/", upload.array("images", 15), async (req, res) => {
     const files = req.files;
 
     // 檢查必填欄位
-    if (!name || !stock || !region_id || !city_id || !type_id || !act_id || !intro) {
+    if (
+      !name ||
+      !stock ||
+      !region_id ||
+      !city_id ||
+      !type_id ||
+      !act_id ||
+      !intro
+    ) {
       const err = new Error("請填寫完整票券資訊");
       err.code = 400;
       err.status = "fail";
@@ -582,8 +591,7 @@ router.post("/", upload.array("images", 15), async (req, res) => {
     }
 
     // INSERT 'tickets'資料
-    const sqlTickets =
-      "INSERT INTO `tickets` (name, stock, region_id, city_id, type_id, act_id, published_at, unpublished_at, intro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+    const sqlTickets = `INSERT INTO tickets (name, stock, region_id, city_id, type_id, act_id, published_at, unpublished_at, intro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`;
 
     const [ticketResult] = await connection.execute(sqlTickets, [
       name,
@@ -601,32 +609,28 @@ router.post("/", upload.array("images", 15), async (req, res) => {
 
     //INSERT 亮點
     if (points && points.length > 0) {
-      const sqlPoints =
-        "INSERT INTO `ticket_points` (text, ticket_id) VALUES ?";
+      const sqlPoints = `INSERT INTO ticket_points (text, ticket_id) VALUES ?`;
       const pointValues = points.map((point) => [point.text, ticketId]);
       await connection.query(sqlPoints, [pointValues]);
     }
 
     //INSERT 規格
     if (specs && specs.length > 0) {
-      const sqlSpecs =
-        "INSERT INTO `ticket_specs` (text, price, ticket_id) VALUES ?";
+      const sqlSpecs = `INSERT INTO ticket_specs (text, price, ticket_id) VALUES ?`;
       const specValues = specs.map((spec) => [spec.text, spec.price, ticketId]);
       await connection.query(sqlSpecs, [specValues]);
     }
 
     //INSERT 注意事項
     if (notices && notices.length > 0) {
-      const sqlNotices =
-        "INSERT INTO `ticket_notices` (text, ticket_id) VALUES ?";
+      const sqlNotices = `INSERT INTO ticket_notices (text, ticket_id) VALUES ?`;
       const noticeValues = notices.map((notice) => [notice.text, ticketId]);
       await connection.query(sqlNotices, [noticeValues]);
     }
 
     //INSERT 圖片
     if (files && files.length > 0) {
-      const sqlImgs =
-        "INSERT INTO ticket_images (path, text, ticket_id) VALUES ?";
+      const sqlImgs = `INSERT INTO ticket_images (path, text, ticket_id) VALUES ?`;
       const imageValues = files.map((file, i) => {
         // 從 imageText 取對應的圖片描述，沒有則為 null
         const text = imageText[i]?.text || null;
@@ -634,7 +638,6 @@ router.post("/", upload.array("images", 15), async (req, res) => {
       });
       await connection.query(sqlImgs, [imageValues]);
     }
-
 
     res.status(201).json({
       // 201代表「已建立新資料」
@@ -653,6 +656,215 @@ router.post("/", upload.array("images", 15), async (req, res) => {
     res.status(statusCode).json({
       status: statusText,
       message,
+    });
+  }
+});
+
+//-----------------------------------------------------
+// 編輯票券(admin)
+//-----------------------------------------------------
+router.put("/:id", upload.array("images", 15), async (req, res) => {
+  const ticketId = req.params.id;
+  const newConnection = await connection.getConnection();
+  // 因多個資料表要delete insert，為了避免其中一個失敗，導致只有更新到某部分資料
+  // 所以另外建立一條連線，多個操作處理完一起更新，若其中有一個失敗，會整個一起不更新
+  // 最後要release()，不然連線會卡住
+
+  try {
+    await newConnection.beginTransaction(); //將操作暫存於transaction
+    // 從admin表單中取得新增的票券資料
+    const {
+      name,
+      stock,
+      region_id,
+      city_id,
+      type_id,
+      act_id,
+      intro,
+      published_at,
+      unpublished_at,
+    } = req.body;
+    // console.log({  });  // 驗證
+
+    // JSON陣列的資料傳換成物件
+    const points = JSON.parse(req.body.points || "[]");
+    const specs = JSON.parse(req.body.specs || "[]");
+    const notices = JSON.parse(req.body.notices || "[]");
+    const imageText = JSON.parse(req.body.images || "[]"); // 新圖片的文字
+    const existingImages = JSON.parse(req.body.existingImages || "[]"); // 現有圖片
+    const files = req.files;
+
+    // 檢查必填欄位
+    if (
+      !name ||
+      !stock ||
+      !region_id ||
+      !city_id ||
+      !type_id ||
+      !act_id ||
+      !intro
+    ) {
+      const err = new Error("請填寫完整票券資訊");
+      err.code = 400;
+      err.status = "fail";
+      throw err;
+    }
+
+    // UPDATE 'tickets'資料
+    const sqlTickets = `UPDATE tickets SET name=?, stock=?, region_id=?, city_id=?, type_id=?, act_id=?, published_at=?, unpublished_at=?, intro=? WHERE id=?`;
+
+    await newConnection.execute(sqlTickets, [
+      name,
+      stock,
+      region_id,
+      city_id,
+      type_id,
+      act_id,
+      published_at || null,
+      unpublished_at || null,
+      intro,
+      ticketId,
+    ]);
+    // 一對多表單:先刪除全部舊的，再新增新的(亮點、規格、注意事項、圖片)
+    // 處理邏輯: 若是舊的原本有3個只要刪除1個，增加新的2個;會將資料庫裡舊的全部刪除，原本不刪除 舊的2個當成新的，與新增加的一起當成新的INSERT
+
+    // UPDATE 亮點
+    await newConnection.execute(
+      "DELETE FROM ticket_points WHERE ticket_id = ?",
+      [ticketId]
+    );
+    if (points && points.length > 0) {
+      const sqlPoints = `INSERT INTO ticket_points (text, ticket_id) VALUES ?`;
+      const pointValues = points.map((point) => [point.text, ticketId]);
+      if (pointValues.length > 0) {
+        await newConnection.query(sqlPoints, [pointValues]);
+      }
+    }
+
+    // UPDATE 規格
+    await newConnection.execute(
+      "DELETE FROM ticket_specs WHERE ticket_id = ?",
+      [ticketId]
+    );
+    if (specs && specs.length > 0) {
+      const sqlSpecs = `INSERT INTO ticket_specs (text, price, ticket_id) VALUES ?`;
+      const specValues = specs.map((spec) => [spec.text, spec.price, ticketId]);
+      await newConnection.query(sqlSpecs, [specValues]);
+    }
+
+    // UPDATE 注意事項
+    await newConnection.execute(
+      "DELETE FROM ticket_notices WHERE ticket_id = ?",
+      [ticketId]
+    );
+    if (notices && notices.length > 0) {
+      const sqlNotices = `INSERT INTO ticket_notices (text, ticket_id) VALUES ?`;
+      const noticeValues = notices.map((notice) => [notice.text, ticketId]);
+      await newConnection.query(sqlNotices, [noticeValues]);
+    }
+
+    // UPDATE 圖片檔名與文字
+    await newConnection.execute(
+      "DELETE FROM ticket_images WHERE ticket_id = ?",
+      [ticketId]
+    );
+    // 重新加入 原本的圖片
+    if (existingImages.length > 0) {
+      const sqlExistingImgs = `INSERT INTO ticket_images (path, text, ticket_id) VALUES ?`;
+      const existingImageValues = existingImages.map((img) => [
+        img.path,
+        img.text || null,
+        ticketId,
+      ]);
+      await newConnection.query(sqlExistingImgs, [existingImageValues]);
+    }
+
+    // 加入 "新上傳的" 圖片
+    if (files && files.length > 0) {
+      const sqlNewImgs = `INSERT INTO ticket_images (path, text, ticket_id) VALUES ?`;
+      const imageValues = files.map((file, i) => {
+        // 從 imageText 取對應的圖片描述，沒有則為 null
+        const text = imageText[i]?.text || null;
+        return [file.filename, text, ticketId];
+      });
+      await newConnection.query(sqlNewImgs, [imageValues]);
+    }
+    await newConnection.commit();
+
+    res.status(200).json({
+      status: "success",
+      data: { ticketId: ticketId },
+      message: "更新票券成功",
+    });
+  } catch (error) {
+    console.log(error);
+    await newConnection.rollback(); // 中間有步驟失敗，就全部取消更新
+    // 設定預設值，防止系統崩潰
+    const statusCode = error.code ?? 500; // 如果沒有错誤碼就用500（伺服器內部錯誤）
+    const statusText = error.status ?? "error";
+    const message = error.message ?? "更新失敗，請洽管理人員";
+
+    res.status(statusCode).json({
+      status: statusText,
+      message,
+    });
+  } finally {
+    newConnection.release(); // 
+  }
+});
+
+//-----------------------------------------------------
+// 刪除票券(admin)
+//-----------------------------------------------------
+router.delete("/:id", async (req, res) => {
+  const ticketId = req.params.id;
+
+  try{
+    //券認有無此票券
+    const [rows] = await connection.execute(
+      "SELECT id FROM tickets WHERE id = ?",
+      [ticketId]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ 
+        status: "error", 
+        message: "無此票券" 
+      });
+    }
+
+    // 刪除規格
+    await connection.execute("DELETE FROM ticket_specs WHERE ticket_id = ?", [
+      ticketId,
+    ]);
+    // 刪除亮點
+    await connection.execute("DELETE FROM ticket_points WHERE ticket_id = ?", [
+      ticketId,
+    ]);
+    // 刪除注意事項
+    await connection.execute("DELETE FROM ticket_notices WHERE ticket_id = ?", [
+      ticketId,
+    ]);
+    // 刪除圖片
+    await connection.execute("DELETE FROM ticket_images WHERE ticket_id = ?", [
+      ticketId,
+    ]);
+    // 刪除tickets
+    await connection.execute("DELETE FROM tickets WHERE id = ?", [
+      ticketId,
+    ]);
+
+    res.status(200).json({
+      status: "success",
+      message: "刪除票券成功",
+    });
+
+  }catch (error) {
+    console.log(error);
+
+    return res.status(500).json({
+      status: "error",
+      message: error.code || "刪除票券失敗，請洽管理人員",
     });
   }
 });

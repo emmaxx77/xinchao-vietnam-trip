@@ -244,10 +244,6 @@ export default function CouponsPage() {
       <Header variant="dark" />
       <main>
         <div className={styles.sec}>
-          {/* <Image src="/couponbk.png" alt="" width={1760} height={400}></Image> */}
-          {/* <div className={styles.title}>
-            <div className={styles['text-wrapper']}>優惠券領取專區</div>
-          </div> */}
           <div className={styles['text-wrapper']}>
             <Image
               src="/couponbk.png"

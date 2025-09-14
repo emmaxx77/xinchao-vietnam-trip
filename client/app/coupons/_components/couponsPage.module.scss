@@ -1,15 +1,11 @@
 :root {
-  --main-warning: #d06224;
   --main-font: #50402c;
   --color-info200: #f4e2c6;
   --color-primary800: #5a2310;
   --container-container: 1320px;
-  --JP-serif-h4-font-family: 'Noto Serif JP', serif;
   --JP-serif-h4-font-size: 24px;
   --JP-serif-h4-line-height: 40px;
-  --JP-sans-h6-font-family: 'Noto Sans JP', sans-serif;
   --JP-sans-h6-font-size: 16px;
-  --body-text-font-family: 'Inter', sans-serif;
 }
 
 .sec {
@@ -17,7 +13,7 @@
   flex-direction: column;
   align-items: center;
   gap: 50px;
-  background: #fffcf6;
+  background: var(--background-main);
   padding: 80px;
   background-image: radial-gradient(circle, #F1DAB4 2px, transparent 2px);
   background-size: 20px 20px; /* 每個小圓點的間距 */
@@ -54,8 +50,9 @@
   align-items: center;
   padding: 0 140px;
   height: 74px;
-  background: #fffcfc;
-  box-shadow: 0 4px 10px rgba(51, 13, 0, 0.25);
+  background: var(--background-main);
+  border: 2px solid var(--primary-900);
+  box-shadow: 0 0 0 4px white, 0 0 0 8px var(--primary-900);
 }
 
 .frame {
@@ -68,15 +65,15 @@
 .tab {
   background: transparent;
   border: 0;
-  padding: 8px 0;
+  padding: 4px 0;
   font-size: 24px;
   color: var(--warning-900);
   cursor: pointer;
 }
 
 .is-active {
-  color: var(--main-warning);
-  border-bottom: 1px solid var(--main-warning);
+  color: var(--warning-500);
+  border-bottom: 2px solid var(--warning-500);
 }
 
 .tab:focus-visible {
@@ -120,7 +117,6 @@
 }
 
 .text {
-  font-family: var(--JP-sans-h6-font-family);
   font-size: var(--JP-sans-h6-font-size);
   color: #fff;
 }
@@ -132,7 +128,6 @@
   height: 29px;
   padding: 0 15px;
   background: var(--color-info200);
-  font-family: var(--JP-sans-h6-font-family);
   font-size: var(--JP-sans-h6-font-size);
 }
 
@@ -167,7 +162,7 @@
 }
 
 .stub--orange {
-  background: var(--main-warning);
+  background: var(--warning-500);
 }
 
 .stub--deepgreen {
@@ -223,7 +218,7 @@
   justify-content: center;
   height: 46px;
   width: 100%;
-  border-bottom: 1px dashed var(--main-warning);
+  border-bottom: 1px dashed var(--warning-500);
 }
 
 .head--dark {
@@ -235,7 +230,7 @@
   text-align: center;
   font: 700 32px/1 'Noto Serif JP';
   letter-spacing: 6.4px;
-  color: var(--main-warning);
+  color: var(--warning-500);
 }
 
 .off--dark {
@@ -246,9 +241,9 @@
   flex: 1;
   display: grid;
   place-items: center;
-  border-left: 1px dashed var(--main-warning);
+  border-left: 1px dashed var(--warning-500);
   font: 700 16px/1 'Noto Sans JP';
-  color: var(--main-warning);
+  color: var(--warning-500);
 }
 
 .type--dark {
@@ -260,7 +255,7 @@
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 2.4px;
-  color: var(--main-warning);
+  color: var(--warning-500);
   text-align: center;
   width: 100%;
 }
@@ -271,10 +266,10 @@
 
 .btn-ghost {
   padding: 8px 15px;
-  border: 1px solid var(--main-warning);
+  border: 1px solid var(--warning-500);
   background: transparent;
   font: 500 12px/1 'Noto Sans JP';
-  color: var(--main-warning);
+  color: var(--warning-500);
   border-radius: 4px;
 }
 
@@ -300,7 +295,6 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-family: var(--body-text-font-family);
   font-size: 16px;
   color: #6c3312;
 }
