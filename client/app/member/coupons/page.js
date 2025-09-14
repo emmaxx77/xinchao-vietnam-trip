@@ -54,7 +54,7 @@ export default function MemberCouponsPage() {
                 </Card.Header>
                 <Card.Body className="p-4">
                   {/* 表單內容（有資料/無資料都在裡面） */}
-                  <MemberCouponsForm userId={user.id} page={page} />
+                  <MemberCouponsForm page={page} />
                 </Card.Body>
               </Card>
             </Col>

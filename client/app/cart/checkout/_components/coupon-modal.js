@@ -2,7 +2,7 @@
 import { useAuth } from '@/hooks/use-auth'
 import { useCoupons } from '@/hooks/use-coupons'
 import { useCart } from '@/hooks/use-cart'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Modal, Button, Table, Badge } from 'react-bootstrap'
 
 export default function CouponModal({ show, onHide, userId }) {
@@ -15,11 +15,8 @@ export default function CouponModal({ show, onHide, userId }) {
   const { cartData } = useCart()
   const { loading, authLoading } = useCoupons()
 
-  const uid = useMemo(() => Number(userId || user?.id || 0), [userId, user])
-  const canQuery = useMemo(
-    () => show && uid > 0 && !authLoading,
-    [show, uid, authLoading]
-  )
+  const uid = Number(userId || user?.id || 0)
+  const canQuery = show && uid > 0 && !authLoading
 
   const isExpiredTab = filter === 'invalid' // 「已失效」頁籤
 
@@ -236,14 +233,6 @@ export default function CouponModal({ show, onHide, userId }) {
                           checked={selectedId === rowId}
                           onChange={() => {
                             setSelectedId(rowId)
-                            try {
-                              localStorage.setItem(
-                                'selectedCoupon',
-                                JSON.stringify(c)
-                              )
-                            } catch (e) {
-                              console.warn('localStorage error:', e)
-                            }
                           }}
                           style={{
                             transform: 'scale(1.6)',

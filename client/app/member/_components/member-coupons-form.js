@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Table, Badge, Dropdown } from 'react-bootstrap'
 import styles from './member-coupons-form.module.scss'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -8,22 +8,17 @@ import { faTicket } from '@fortawesome/free-solid-svg-icons'
 import BsPagination from '@/app/_components/pagination'
 import { useCoupons } from '@/hooks/use-coupons'
 
-export default function MemberCouponsForm({ userId, page }) {
+export default function MemberCouponsForm({ page }) {
   const [coupons, setCoupons] = useState([])
   const [filter, setFilter] = useState('all')
   const [error, setError] = useState('')
-  const [totalCount, setTotalCount] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
+
+  // 分頁設定
+  const itemsPerPage = 5
+  const currentPage = parseInt(page) || 1
 
   // 使用新的 useCoupons hook
-  const {
-    loading,
-    authLoading,
-    user,
-    isExpired,
-    formatDiscount,
-    getMyCoupons,
-  } = useCoupons()
+  const { loading, authLoading, user } = useCoupons()
 
   useEffect(() => {
     let dead = false
@@ -35,8 +30,6 @@ export default function MemberCouponsForm({ userId, page }) {
       // 如果沒有登入，清空資料
       if (!user) {
         setCoupons([])
-        setTotalPages(1)
-        setTotalCount(0)
         setError('')
         return
       }
@@ -58,7 +51,7 @@ export default function MemberCouponsForm({ userId, page }) {
           headers['Authorization'] = `Bearer ${token}`
         }
 
-        const url = `${API_BASE}/api/coupons/my?status=${filter === 'all' ? 'all' : filter}&page=${page}`
+        const url = `${API_BASE}/api/coupons/my?status=${filter === 'all' ? 'all' : filter}`
         const response = await fetch(url, {
           credentials: 'include',
           headers: headers,
@@ -70,21 +63,15 @@ export default function MemberCouponsForm({ userId, page }) {
 
         if (result.status === 'success') {
           setCoupons(result.data || [])
-          setTotalCount(result.data?.length || 0)
-          setTotalPages(1) // 新 API 目前沒有分頁，先設為 1
         } else {
           setError(result.message || '載入優惠券失敗')
           setCoupons([])
-          setTotalPages(1)
-          setTotalCount(0)
         }
       } catch (e) {
         console.error('載入會員優惠券錯誤:', e)
         if (!dead) {
           setError('載入優惠券時發生錯誤')
           setCoupons([])
-          setTotalPages(1)
-          setTotalCount(0)
         }
       }
     }
@@ -93,25 +80,26 @@ export default function MemberCouponsForm({ userId, page }) {
     return () => {
       dead = true
     }
-  }, [authLoading, user, page, filter])
-  // 下拉顯示文字
-  const filterLabel = useMemo(() => {
-    return filter === 'all'
-      ? '請選擇'
-      : filter === 'unused'
-        ? '可使用'
-        : '已失效'
-  }, [filter])
+  }, [authLoading, user, filter])
 
-  const filteredCoupons = useMemo(() => {
-    if (filter === 'unused') {
-      return coupons.filter((c) => !c.is_used && !c.is_expired)
-    }
-    if (filter === 'used') {
-      return coupons.filter((c) => c.is_used || c.is_expired)
-    }
-    return coupons // all
-  }, [coupons, filter])
+  // 下拉顯示文字 - 直接計算
+  const filterLabel =
+    filter === 'all' ? '請選擇' : filter === 'unused' ? '可使用' : '已失效'
+
+  // 過濾優惠券 - 直接計算
+  const allFilteredCoupons =
+    filter === 'unused'
+      ? coupons.filter((c) => !c.is_used && !c.is_expired)
+      : filter === 'used'
+        ? coupons.filter((c) => c.is_used || c.is_expired)
+        : coupons // all
+
+  // 計算分頁
+  const totalCount = allFilteredCoupons.length
+  const totalPages = Math.ceil(totalCount / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const filteredCoupons = allFilteredCoupons.slice(startIndex, endIndex)
   return (
     <>
       {/* 篩選工具列 */}
@@ -231,7 +219,7 @@ export default function MemberCouponsForm({ userId, page }) {
 
       {/* 分頁 */}
       <div className="mt-3 d-flex justify-content-center">
-        <BsPagination page={page} totalPages={totalPages} />
+        <BsPagination page={currentPage} totalPages={totalPages} />
       </div>
     </>
   )
