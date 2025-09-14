@@ -1,4 +1,5 @@
 .topItem {
+  position: relative;
   display: flex;
   width: 100%;
   margin: 12px 0;
@@ -9,10 +10,14 @@
   border-radius: 10px;
   background: #fff;
   user-select: none;
+  transition: all 0.2s ease;
+
   .itemImg {
     position: relative;
     border-radius: 10px;
     overflow: hidden;
+    transition: all 0.2s ease;
+
     &::after {
       content: '';
       position: absolute;
@@ -20,7 +25,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0); // 預設透明
+      background: rgba(0, 0, 0, 0.2); // 預設透明
       transition: all 0.2s ease; // 漸變效果
     }
   }
@@ -43,11 +48,17 @@
   &:hover {
     cursor: pointer;
     .itemImg::after {
-      background: rgba(0, 0, 0, 0.1);
+      background: rgba(0, 0, 0, 0);
     }
     .itemInfo h5 {
       color: var(--primary-500);
       transition: all 0.2s ease;
+    }
+
+    .hoverInfo {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
   }
 }
@@ -94,6 +105,37 @@
       &::before {
         content: 'NTD';
       }
+    }
+  }
+}
+
+.hoverInfo {
+  position: absolute;
+  top: 45%; 
+  left: 37%;
+  transform: translate(-20%, 5px); 
+  width: 220px;
+  padding: 10px;
+  background: #fcfbcb;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  opacity: 0;
+  pointer-events: none; 
+  transition: all 0.25s ease;
+  z-index: 99;
+
+  p {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin: 4px 0;
+    font-size: 0.9rem;
+    color: var(--primary-800);
+    font-weight: 500;
+    .icon {
+      color: #ee930a;
     }
   }
 }

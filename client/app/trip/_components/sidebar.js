@@ -33,6 +33,8 @@ export default function Sidebar() {
     subcate: [],
   })
 
+  const [search, setSearch] = useState('')
+
   useEffect(() => {
     getRegions()
     getCategories()
@@ -46,7 +48,6 @@ export default function Sidebar() {
       city: [],
       maincate: [],
       subcate: [],
-      search: [],
     }
 
     params.forEach((value, key) => {
@@ -56,6 +57,11 @@ export default function Sidebar() {
     })
 
     setFilters(initFilters)
+
+    const searchParams = params.get('search')
+    if (searchParams) {
+      setSearch(searchParams) // 只取第一個
+    }
   }, [])
 
   useEffect(() => {

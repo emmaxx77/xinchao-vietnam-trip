@@ -16,7 +16,21 @@
       rgba(0, 0, 0, 0) 55%
     );
     pointer-events: none;
+    transition: all 0.2s ease;
   }
+}
+
+.categoryCard:hover .img {
+  filter: brightness(1.1);
+  transform: scale(1.05); // 微放大
+}
+
+.categoryCard:hover::after {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.2),
+    rgba(0, 0, 0, 0) 55%
+  );
 }
 
 /* 尺寸款式：混合設計 */
@@ -51,6 +65,7 @@
 
 .img {
   object-fit: cover;
+  transition: all 0.2s ease;
 }
 
 .titleBox {

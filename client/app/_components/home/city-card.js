@@ -11,7 +11,7 @@ export default function CityCard({ href, title, img }) {
         alt={title}
         width={256}
         height={256}
-        className="object-fit-cover"
+        className={style.img}
       />
       <div className={style.cityTitle}>{title}</div>
     </Link>
