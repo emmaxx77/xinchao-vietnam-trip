@@ -329,7 +329,7 @@ export default function CartPage() {
         )}
 
         {/* 顯示驗證中狀態 */}
-        {isValidating && (
+        {/* {isValidating && (
           <Row className="mb-3">
             <Col>
               <Alert variant="info">
@@ -345,7 +345,7 @@ export default function CartPage() {
               </Alert>
             </Col>
           </Row>
-        )}
+        )} */}
 
         {cartItems.length === 0 ? (
           <EmptyCart />

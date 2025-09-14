@@ -330,6 +330,33 @@
   margin-left: auto;
 }
 
+.orderSummary {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid var(--info-200);
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--primary-700);
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--info-100);
+  }
+
+  &.finalAmount {
+    padding-top: 12px;
+    font-size: 16px;
+    color: var(--primary-900);
+  }
+}
+
 @keyframes slideDown {
   from {
     opacity: 0;

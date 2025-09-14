@@ -1,24 +1,22 @@
 'use client'
 
-import { useState } from 'react'
-import { Card, Form, Button, Row, Col } from 'react-bootstrap'
+import { Card, Button } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faChevronDown,
   faChevronRight,
 } from '@fortawesome/free-solid-svg-icons'
-import CouponModal from './coupon-modal'
 import styles from './coupon-section.module.scss'
 
 export default function CouponSection({
-  couponCode,
-  onCouponCodeChange,
   isExpanded,
   onToggle,
-  onApplyCoupon,
   onContinue,
+  selectedCoupon,
+  discountAmount = 0,
+  onClearCoupon,
+  onShowCouponChange,
 }) {
-  const [showCouponModal, setShowCouponModal] = useState(false)
   return (
     <Card className={styles.section} data-section="coupon">
       <Card.Header className={styles.header} onClick={onToggle}>
@@ -51,42 +49,42 @@ export default function CouponSection({
 
       {isExpanded && (
         <Card.Body>
+          {/* 顯示選中的優惠券 */}
+          {selectedCoupon && (
+            <div className="mb-3 p-3 border rounded bg-light">
+              <div className="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 className="mb-1 text-success">✓ 已選擇優惠券</h6>
+                  <p className="mb-1 fw-bold">{selectedCoupon.name}</p>
+                  <p className="mb-1 text-muted small">
+                    適用:{' '}
+                    {selectedCoupon.applicable_to === 1
+                      ? '僅行程商品'
+                      : '僅票券商品'}
+                  </p>
+                  <p className="mb-0 text-muted small">
+                    折扣:{' '}
+                    {selectedCoupon.discount_type === 'percentage'
+                      ? `${selectedCoupon.value}%`
+                      : `$${selectedCoupon.value}`}
+                    {discountAmount > 0 &&
+                      ` (省下 $${discountAmount.toLocaleString()})`}
+                  </p>
+                </div>
+                <Button variant="warning" size="sm" onClick={onClearCoupon}>
+                  移除
+                </Button>
+              </div>
+            </div>
+          )}
+
           <Button
             variant="success"
             className={`mb-3 d-flex align-items-center ${styles.couponBtn}`}
-            onClick={() => setShowCouponModal(true)}
+            onClick={() => onShowCouponChange(true)}
           >
             使用優惠券折扣碼
           </Button>
-
-          <CouponModal
-            show={showCouponModal}
-            onHide={() => setShowCouponModal(false)}
-            code={couponCode}
-            onCodeChange={onCouponCodeChange}
-            onApply={onApplyCoupon}
-          />
-
-          <Row>
-            <Col md={8}>
-              <Form.Control
-                type="text"
-                placeholder="請輸入優惠券代碼"
-                value={couponCode}
-                onChange={(e) => onCouponCodeChange(e.target.value)}
-                className={styles.input}
-              />
-            </Col>
-            <Col md={4}>
-              <Button
-                variant="outline-primary"
-                onClick={onApplyCoupon}
-                className={`w-100 ${styles.applyBtn}`}
-              >
-                套用
-              </Button>
-            </Col>
-          </Row>
 
           <Button
             variant="warning"
