@@ -150,16 +150,16 @@ router.get("/", async (req, res) => {
     let orderBy = "t.id ASC";
     const cityIds = city
       ? city
-        .split(",")
-        .map((id) => parseInt(id))
-        .filter(Boolean)
+          .split(",")
+          .map((id) => parseInt(id))
+          .filter(Boolean)
       : [];
 
     const actIds = act
       ? act
-        .split(",")
-        .map((id) => parseInt(id))
-        .filter(Boolean)
+          .split(",")
+          .map((id) => parseInt(id))
+          .filter(Boolean)
       : [];
 
     let conditions = [];
@@ -362,8 +362,9 @@ async function validateCartItem(item) {
         image: ticket.image_path
           ? `/ticket_img/${ticket.image_path}`
           : "/cart_img/cart_01.jpg",
-        location: `${ticket.region_name || ""} ${ticket.city_name || ""
-          }`.trim(),
+        location: `${ticket.region_name || ""} ${
+          ticket.city_name || ""
+        }`.trim(),
         type: "ticket", // 確保類型正確
       },
     };
@@ -425,7 +426,10 @@ router.get("/hot", async (req, res) => {
     const sqlHot = `
     SELECT
       t.id,
-      t.name,
+      t.name as name,
+      r.name as region,
+      c.name as city,
+      a.name as act,
       t.intro,
       ts.price,
       (
@@ -434,11 +438,14 @@ router.get("/hot", async (req, res) => {
         WHERE ti.ticket_id = t.id
         LIMIT 1
       ) AS path,
-      COUNT(r.id) AS review_count,
-      IFNULL(AVG(r.rating), 0) AS avg_rating
+      COUNT(re.id) AS review_count,
+      IFNULL(AVG(re.rating), 0) AS avg_rating
     FROM tickets AS t
+      LEFT JOIN cities AS c ON t.city_id = c.id
+      LEFT JOIN regions AS r ON t.region_id = r.id
+      LEFT JOIN acts AS a ON t.act_id = a.id
       LEFT JOIN ticket_specs AS ts ON ts.ticket_id = t.id
-      LEFT JOIN reviews AS r ON r.ticket_id = t.id
+      LEFT JOIN reviews AS re ON re.ticket_id = t.id
       GROUP BY t.id
       ORDER BY avg_rating DESC
       LIMIT 10`;
@@ -574,7 +581,15 @@ router.post("/", upload.array("images", 15), async (req, res) => {
     const files = req.files;
 
     // 檢查必填欄位
-    if (!name || !stock || !region_id || !city_id || !type_id || !act_id || !intro) {
+    if (
+      !name ||
+      !stock ||
+      !region_id ||
+      !city_id ||
+      !type_id ||
+      !act_id ||
+      !intro
+    ) {
       const err = new Error("請填寫完整票券資訊");
       err.code = 400;
       err.status = "fail";
@@ -636,7 +651,6 @@ router.post("/", upload.array("images", 15), async (req, res) => {
       });
       await connection.query(sqlImgs, [imageValues]);
     }
-
 
     res.status(201).json({
       // 201代表「已建立新資料」

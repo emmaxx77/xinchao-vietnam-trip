@@ -18,7 +18,17 @@
       rgba(0, 0, 0, 0) 70%
     );
     pointer-events: none;
+    transition: all 0.2s ease;
   }
+
+  &:hover::after {
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.2),
+      rgba(0, 0, 0, 0) 55%
+    );
+  }
+
   .cityTitle {
     position: absolute;
     top: 50%;
@@ -27,5 +37,15 @@
     color: #fff;
     font-weight: 600;
     font-size: 32px;
+  }
+  
+  .img {
+    object-fit: cover;
+    transition: all 0.2s ease;
+  }
+
+  &:hover .img {
+    filter: brightness(1.1);
+    transform: scale(1.05); // 微放大
   }
 }

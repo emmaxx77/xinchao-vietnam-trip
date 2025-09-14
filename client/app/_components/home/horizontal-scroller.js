@@ -38,6 +38,9 @@ export default function HorizontalScroller({
     const element = ref.current
     if (!element) return
 
+    updateEdge()
+    setTimeout(updateEdge, 100)
+
     // 每次的渲染都要重新確認位置(updateEdge)
     // 監聽滾動位置和視窗改變後的位置
     element.addEventListener('scroll', updateEdge, { passive: true })

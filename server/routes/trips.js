@@ -376,15 +376,22 @@ router.get("/hot", async (req, res) => {
     const sqlHot = `
     SELECT
       t.id,
-      t.name,
+      t.name as name,
+      r.name as region,
+      c.name as city,
+      s.name as subCate,
       t.info,
       t.price,
+      t.duration,
       i.file_name,
-      COUNT(r.id) AS review_count,
-      IFNULL(AVG(r.rating), 0) AS avg_rating
+      COUNT(re.id) AS review_count,
+      IFNULL(AVG(re.rating), 0) AS avg_rating
     FROM trips AS t
+      LEFT JOIN cities AS c ON t.city_id = c.id
+      LEFT JOIN regions AS r ON t.region_id = r.id
+      LEFT JOIN sub_cate AS s ON s.id = t.sub_cate_id
       LEFT JOIN trip_images AS i ON t.id = i.trip_id
-      LEFT JOIN reviews AS r ON r.trip_id = t.id
+      LEFT JOIN reviews AS re ON re.trip_id = t.id
       AND i.sort_order = 1
       GROUP BY t.id
       ORDER BY avg_rating DESC

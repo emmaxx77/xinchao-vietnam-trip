@@ -1,7 +1,7 @@
 'use client'
 
 import styles from './searchBar.module.scss'
-import { use, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Dropdown, Form, InputGroup, Button } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -97,6 +97,15 @@ export default function SearchBar({
     setKeyword(keyword)
   }
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      const basePath = category === 'trip' ? '/trip' : '/ticket'
+      const query = keyword.trim() || placeholder
+      console.log('搜尋關鍵字：', query)
+      router.push(`${basePath}?search=${query}`)
+    }
+  }
+
   // 刪一個搜尋紀錄
   const delOneQuery = () => {
     setTimeout(() => {
@@ -140,6 +149,7 @@ export default function SearchBar({
             placeholder={placeholder}
             value={keyword}
             className={styles.input}
+            onKeyDown={handleKeyDown}
             onChange={(e) => setKeyword(e.target.value)}
             onFocus={() => setShowSuggest(true)}
             // 延遲，避免影響button輸入key值
