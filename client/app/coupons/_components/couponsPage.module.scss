@@ -51,8 +51,8 @@
   padding: 0 140px;
   height: 74px;
   background: var(--background-main);
-  border: 2px solid var(--primary-900);
-  box-shadow: 0 0 0 4px white, 0 0 0 8px var(--primary-900);
+  border: 2px solid var(--primary-800);
+  box-shadow: 0 0 0 4px white, 0 0 0 8px var(--primary-800);
 }
 
 .frame {
@@ -148,6 +148,11 @@
 .coupon {
   display: flex;
   gap: 0px;
+}
+//已領取樣式
+.received {
+  background-color: #fff;
+  opacity: 0.6;
 }
 
 .stub {
@@ -271,11 +276,24 @@
   font: 500 12px/1 'Noto Sans JP';
   color: var(--warning-500);
   border-radius: 4px;
+
+  &:disabled {
+    color: #adb5bd; // 使用較淺的灰色文字，確保可見
+    border-color: #dee2e6; // 使用較淺的灰色邊框
+    background-color: transparent; // 維持透明背景
+    cursor: not-allowed;
+  }
 }
 
 .btn-ghost--dark {
   border-color: #3a5635;
   color: #3a5635;
+
+  &:disabled {
+    color: #999; // 使用較淺的灰色文字
+    border-color: #ccc; // 使用較淺的灰色邊框
+    background-color: transparent; // 維持透明背景
+  }
 }
 
 .pager {
