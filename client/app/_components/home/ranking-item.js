@@ -40,7 +40,7 @@ export default function RankItem({
         />
       </div>
       <div className={style.itemInfo}>
-        <h5>{name}</h5>
+        <h5>{name.substring(0, 18)} ...</h5>
         <p>{text.substring(0, 40)} ...</p>
         <div className={style.other}>
           <div className={style.score}>
