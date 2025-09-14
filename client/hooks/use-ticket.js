@@ -264,9 +264,8 @@ export function TicketProvider({
   const addTicket = async (formData) => {
     const API = 'http://localhost:3005/api/tickets'
 
-    let res
     try {
-      res = await fetch(API, {
+      const res = await fetch(API, {
         method: 'POST',
         body: formData,
       })
@@ -283,6 +282,55 @@ export function TicketProvider({
       return result
     } catch (error) {
       console.log(`新增票券失敗: ${error.message}`)
+      setError(error)
+      return { success: false, message: error.message }
+    }
+  }
+
+  //admin編輯票券
+  const updateTicket = async (id, formData) => {
+    const API = `http://localhost:3005/api/tickets/${id}`
+
+    try {
+      const res = await fetch(API, {
+        method: 'PUT',
+        body: formData,
+      })
+
+      // 如果回應不成功就拋出錯誤
+      if (!res.ok) {
+        const errorText = await res.text()
+        // 在瀏覽器 console 中印出後端回傳的 HTML 錯誤頁面內容
+        console.error('Server Error Response:', errorText)
+        throw new Error(`伺服器錯誤: ${res.status} ${res.statusText}`)
+      }
+
+      const result = await res.json()
+      return result
+    } catch (error) {
+      console.log(`更新票券失敗: ${error.message}`)
+      setError(error)
+      return { success: false, message: error.message }
+    }
+  }
+
+  //admin刪除票券
+  const deleteTicket = async (id) => {
+    const API = `http://localhost:3005/api/tickets/${id}`
+    try {
+      const res = await fetch(API, {
+        method: 'DELETE',
+      })
+
+      const result = await res.json()
+
+      if (result.status === 'success') {
+        return { success: true, message: result.message }
+      } else {
+        throw new Error(result.message || '刪除時發生未知錯誤')
+      }
+    } catch (error) {
+      console.log(`刪除票券失敗: ${error.message}`)
       setError(error)
       return { success: false, message: error.message }
     }
@@ -308,6 +356,8 @@ export function TicketProvider({
         addToCart, // API 呼叫方法
         // removeFromCart, // API 呼叫方法
         addTicket, // API 呼叫方法
+        updateTicket, // API 呼叫方法
+        deleteTicket, // API 呼叫方法
       }}
     >
       {children}

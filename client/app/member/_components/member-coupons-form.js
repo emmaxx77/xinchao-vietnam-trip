@@ -202,9 +202,7 @@ export default function MemberCouponsForm({ userId, page }) {
             filteredCoupons.map((c) => (
               <tr key={c.user_coupon_id} className={styles.rowBg}>
                 <td>{c.name}</td>
-                <td className={styles.off}>
-                  {formatDiscount(c.discount_type, c.value)}
-                </td>
+                <td className={styles.off}>{c.title}</td>
                 <td>
                   {c.valid_until
                     ? new Date(c.valid_until)

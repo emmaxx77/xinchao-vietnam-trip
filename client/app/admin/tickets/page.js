@@ -14,16 +14,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 
 export default function TicketsPage() {
-  const { tickets, setTickets, getAllTickets, isLoading, pagination } =
+  const { tickets, isLoadingList, pagination, setTickets, deleteTicket } =
     useTicket()
+
   const searchParams = useSearchParams()
   const search = searchParams.get('search') || ''
   const sort = searchParams.get('sort') || ''
   const page = parseInt(searchParams.get('page') || '1', 10)
-  const region = searchParams.getAll('region')
-  const city = searchParams.getAll('city')
-  const type = searchParams.getAll('maincate')
-  const act = searchParams.getAll('subcate')
 
   const [keyword, setKeyword] = useState('')
   const [selectedSort, setSelectedSort] = useState('排序')
@@ -35,27 +32,6 @@ export default function TicketsPage() {
   useEffect(() => {
     setKeyword(search)
   }, [search])
-
-  useEffect(() => {
-    if (!page) return // 確保 page 有值再執行
-    getAllTickets({
-      search,
-      sort,
-      page,
-      region,
-      city,
-      type,
-      act,
-    })
-  }, [
-    search,
-    sort,
-    page,
-    region.join(','),
-    city.join(','),
-    type.join(','),
-    act.join(','),
-  ])
 
   // 搜尋
   const doSearch = () => {
@@ -74,8 +50,19 @@ export default function TicketsPage() {
     router.push(`/admin/tickets?${params.toString()}`)
   }
 
+  // 刪除票券
+  const handleDelete = async (id) => {
+    if (!confirm('確定要刪除嗎？')) return
+    const res = await deleteTicket(id)
+
+    alert(res.message)
+    if (res.success) {
+      setTickets(tickets.filter((t) => t.id !== id))
+    }
+  }
+
   // 載入中畫面
-  if (isLoading)
+  if (isLoadingList)
     return (
       <>
         <div className="d-flex gap-3 justify-content-center align-items-center p-3">
@@ -86,7 +73,7 @@ export default function TicketsPage() {
     )
 
   // 搜尋不到後的畫面
-  if (!isLoading && tickets.length == 0)
+  if (!isLoadingList && tickets.length == 0)
     return (
       <>
         {/* 標題+新增按鈕 */}
@@ -289,7 +276,12 @@ export default function TicketsPage() {
                       <button>編輯</button>
                     </Link>
 
-                    <button className={styles.delBtn}>刪除</button>
+                    <button
+                      className={styles.delBtn}
+                      onClick={() => handleDelete(ticket.id)}
+                    >
+                      刪除
+                    </button>
                   </td>
                 </tr>
               ))
