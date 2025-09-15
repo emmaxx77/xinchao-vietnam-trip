@@ -270,7 +270,8 @@ router.get("/user/:userId", async (req, res) => {
     // 查詢訂單列表
     const [orderRows] = await db.execute(
       `
-      SELECT id, contact_name, total_amount, final_amount, status, created_at, order_number
+      SELECT id, contact_name, total_amount, discount_amount, final_amount, 
+             status, created_at, order_number, payment_method, coupon_code, coupon_user_id
       FROM orders 
       ${whereClause}
       ORDER BY created_at DESC 

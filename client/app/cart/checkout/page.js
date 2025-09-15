@@ -387,7 +387,6 @@ export default function CheckoutPage() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('token')}`,
       },
       body: JSON.stringify(paymentData),
     })
@@ -395,21 +394,6 @@ export default function CheckoutPage() {
     const result = await response.json()
 
     if (result.status === 'success') {
-      // 先建立訂單（狀態為 pending）
-      const orderResponse = await fetch('http://localhost:3005/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          ...paymentData.orderData,
-          merchant_trade_no: result.data.merchantTradeNo,
-        }),
-      })
-
-      // const orderResult = await orderResponse.json()
-
       // 建立隱藏表單，導向綠界付款頁面
       const form = document.createElement('form')
       form.method = 'POST'
@@ -474,7 +458,6 @@ export default function CheckoutPage() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('token')}`,
       },
       body: JSON.stringify(orderData),
     })

@@ -169,13 +169,13 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
           ? `歡迎回來，管理員 ${displayName}! 即將導向後台管理...`
           : `歡迎回來，${displayName}! 即將導向會員中心...`
 
-        showAlert('success', welcomeMessage, 2500)
+        showAlert('success', welcomeMessage, 1000)
 
         setTimeout(() => {
           setUser(result.user)
           handleClose()
           redirectAfterLogin(result.user)
-        }, 2000)
+        }, 1000)
       } else {
         showAlert('danger', result.message)
         setIsSubmitting(false)
@@ -210,35 +210,21 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
       // 呼叫API
       const result = await login(loginData.email, loginData.password)
 
-      // bug 待解決
       if (result.success) {
-        console.log('登入成功，準備顯示訊息')
-        // 根據用戶角色顯示不同歡迎訊息
-        const tk = result.token || result.data?.token
-        if (tk) localStorage.setItem('token', tk)
         const displayName = getDisplayName(result.user)
         const isAdminUser = isAdmin(result.user)
         const welcomeMessage = isAdminUser
           ? `歡迎回來，管理員 ${displayName}!即將導向後台管理...`
           : `歡迎回來，${displayName}!即將導向會員中心...`
 
-        showAlert('success', welcomeMessage, 2500) // 訊息顯示 2.5 秒
-        // showAlert('success', result.message, 2000)
-
-        // 登入後，在登出會直接開啟modal，是否就代表在之前送出表單之前的狀態就還存在(開啟modal)
-        // 這就代表我對react背後的機制我不是很明瞭
-        // handleClose()
+        showAlert('success', welcomeMessage, 1000)
 
         setTimeout(() => {
+          // setUser 就是搞我3~4 小時的bug -> 之前是在Context做的，後來拉出來到modal這邊處理
           setUser(result.user)
           handleClose()
           redirectAfterLogin(result.user)
-        }, 2000)
-
-        // 3秒後自動關閉Modal（確保訊息顯示完成後再關閉）
-        // setTimeout(() => {
-        //   // handleClose()
-        // }, 2000)
+        }, 1000)
       } else {
         showAlert('danger', result.message)
         setIsSubmitting(false)
