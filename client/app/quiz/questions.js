@@ -54,10 +54,10 @@ const questions = [
     id: 6,
     text: '旅行中遇到「一直拖累大家」的隊友，你會怎麼辦？',
     options: [
-      { label: '帶他去吃飯安撫', type: 'food' },
-      { label: '拖他去參觀歷史景點學知識', type: 'culture' },
-      { label: '把他丟去刺激行程訓練膽量', type: 'adventure' },
-      { label: '建議他去休息不要擋路）', type: 'relax' },
+      { label: '帶他去吃飯安撫 嘻嘻', type: 'food' },
+      { label: '拖他去參觀歷史景點學知識 嘻嘻', type: 'culture' },
+      { label: '把他丟去刺激行程訓練膽量 嘻嘻', type: 'adventure' },
+      { label: '建議他去休息不要擋路 嘻嘻', type: 'relax' },
     ],
   },
 ]

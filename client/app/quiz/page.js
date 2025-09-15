@@ -15,14 +15,18 @@ import styles from './quiz.module.scss'
 import questions from './questions.js'
 import results from './results.js'
 import Link from 'next/link.js'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation.js'
+import Image from 'next/image.js'
 
 export default function QuizPage() {
   const [started, setStarted] = useState(false)
   const [current, setCurrent] = useState(0)
   const [answers, setAnswers] = useState([])
   const [result, setResult] = useState(null)
+
+  const [trip, setTrip] = useState(null)
+  const [ticket, setTicket] = useState(null)
 
   const router = useRouter()
 
@@ -47,6 +51,41 @@ export default function QuizPage() {
     )
     setResult(topType)
   }
+
+  useEffect(() => {
+    if (!result) return
+
+    const fetchData = async () => {
+      const { tripApi, ticketApi } = results[result]
+
+      try {
+        // 抓取旅遊商品
+        const tripRes = await fetch(tripApi)
+        const tripData = await tripRes.json()
+        console.log(tripData)
+
+        if (tripData.data.length > 0) {
+          const randomTrip =
+            tripData.data[Math.floor(Math.random() * tripData.data.length)]
+          console.log('randomTrip', randomTrip)
+          setTrip(randomTrip)
+        }
+
+        // 抓取票券商品
+        const ticketRes = await fetch(ticketApi)
+        const ticketData = await ticketRes.json()
+        if (ticketData.data.length > 0) {
+          const randomTicket =
+            ticketData.data[Math.floor(Math.random() * ticketData.data.length)]
+          setTicket(randomTicket)
+        }
+      } catch (err) {
+        console.error('API 錯誤:', err)
+      }
+    }
+
+    fetchData()
+  }, [result])
 
   const again = () => {
     window.location.reload()
@@ -91,18 +130,100 @@ export default function QuizPage() {
     return (
       <>
         <Header variant="dark" />
-        <div className={styles.backGround}>
+        <div className={styles.ResultbackGround}>
           <Container className={styles.section}>
-            <div className={`${styles.quiz} ${styles.result}`}>
-              <h2>{r.title} </h2>
-              <p>{r.desc}(會直接放對應的圖片)</p>
+            <div className={styles.result}>
+              <div className={styles.img}>
+                <Image src={r.img} alt="結果圖" width={400} height={644} />
+                <p>＊長按/對上方按右鍵下載圖片</p>
+              </div>
+              <div className={styles.recommend}>
+                <h4 style={{ marginBottom: '20px' }}>心橋建議旅遊風格</h4>
+                <p
+                  className={styles.resultText}
+                  style={{ marginBottom: '30px' }}
+                >
+                  {r.text}
+                </p>
 
-              <p>長按/對上方按右鍵下載圖片</p>
-              <p>待加入fetch後的行程&票券</p>
-              <div className={styles.resultBtn}>
-                <button>領取專屬優惠券</button>
-                <button onClick={again}>再測一次</button>
-                <button>分享結果</button>
+                <div className={styles.recommendSec}>
+                  <div>
+                    {trip && (
+                      <Link href={`http://localhost:3000/trip/${trip.id}`}>
+                        <div className={styles.recommendCard}>
+                          <Image
+                            src={`/trip_img/cover_images/${trip.file_name}`}
+                            alt="推薦行程圖"
+                            width={270}
+                            height={150}
+                          />
+                          <div className={styles.text}>
+                            <h6>{trip.name}</h6>
+                            <div
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                              }}
+                            >
+                              <p>
+                                {trip.city} - {trip.sub_cate}
+                              </p>
+                              <p style={{ marginBottom: '5px' }}>
+                                NTD <span>{trip.price}</span>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    )}
+                  </div>
+                  <div>
+                    {ticket && (
+                      <Link href={`http://localhost:3000/ticket/${trip.id}`}>
+                        <div className={styles.recommendCard}>
+                          <Image
+                            src={`/ticket_img/${ticket.img_path}`}
+                            alt="推薦行程圖"
+                            width={270}
+                            height={150}
+                          />
+                          <div className={styles.text}>
+                            <h6>{ticket.name}</h6>
+                            <div
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                              }}
+                            >
+                              <p>
+                                {ticket.city_name} - {ticket.act_name}
+                              </p>
+                              <p style={{ marginBottom: '5px' }}>
+                                NTD <span>{ticket.price}</span>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
+                <div className={styles.resultBtn}>
+                  <button>領取專屬優惠券</button>
+                  <button onClick={again}>再測一次</button>
+                  <button
+                    onClick={() => {
+                      const quizUrl = 'http://localhost:3000/quiz' // 你的測驗首頁網址
+                      navigator.clipboard.writeText(quizUrl)
+                      alert('測驗連結已複製！快分享給朋友吧～')
+                    }}
+                  >
+                    分享測驗
+                  </button>
+                </div>
               </div>
             </div>
           </Container>
@@ -111,6 +232,7 @@ export default function QuizPage() {
     )
   }
 
+  // 題目頁
   return (
     <>
       <Header variant="dark" />

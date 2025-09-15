@@ -22,7 +22,7 @@ import NorthMap from './_components/region_icon/north-map.js'
 import Intro from './_components/home/intro.js'
 
 export default function HomePage() {
-  const [showIntro, setShowIntro] = useState(true)
+  const [showIntro, setShowIntro] = useState(false)
 
   const [trips, setTrips] = useState([])
   const [tickets, setTickets] = useState([])
@@ -60,6 +60,16 @@ export default function HomePage() {
     }, 3000)
 
     return () => clearInterval(intervql)
+  }, [])
+
+  // 第一次進瀏覽器才有動畫
+  useEffect(() => {
+    // 判斷 sessionStorage 裡有沒有記錄
+    const hasPlayed = sessionStorage.getItem('introPlayed')
+    if (!hasPlayed) {
+      setShowIntro(true)
+      sessionStorage.setItem('introPlayed', 'true')
+    }
   }, [])
 
   useEffect(() => {
