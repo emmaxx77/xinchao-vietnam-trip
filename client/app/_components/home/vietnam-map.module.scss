@@ -1,0 +1,118 @@
+.region-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 150px;
+
+  .hover path {
+    fill: #923819;
+    stroke: #f7ebd7;
+    stroke-width: 0.5;
+    transition: all 0.2s ease;
+  }
+
+  .active path {
+    fill: #923819;
+    stroke: #f7ebd7;
+    stroke-width: 0.8;
+    transition: all 0.2s ease;
+  }
+
+  .hover .island,
+  .active .island {
+    fill: var(--info-500);
+    stroke: #f9f0e0;
+    stroke-width: 2;
+    transition: all 0.2s ease;
+  }
+
+  .hover {
+    filter: drop-shadow(2px 2px 4px rgba(41, 13, 0, 0.5));
+  }
+  .active {
+    filter: drop-shadow(2px 2px 4px rgba(41, 13, 0, 0.7));
+  }
+
+  .region-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    flex-grow: 1;
+    width: 612px;
+
+    .title {
+      display: flex;
+      color: var(--info-200);
+      gap: 25px;
+      h2 {
+        font-size: 32px;
+        font-weight: 500;
+      }
+      h3 {
+        font-size: 24px;
+        margin-top: 3px;
+        font-weight: 400;
+      }
+    }
+    p {
+      color: var(--primary-50);
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .city {
+      width: 88%;
+      padding: 12px 16px;
+      background-color: var(--info-300);
+      border-radius: 10px;
+      border: 1px solid var(--warning-800);
+      p {
+        font-size: 16px;
+        color: var(--primary-700);
+        margin-bottom: 6px;
+        span {
+          margin-left: 6px;
+        }
+      }
+    }
+  }
+
+  .p-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    button {
+      display: flex;
+      border: none;
+      background-color: transparent;
+      color: var(--info-50);
+      .arrow {
+        border-radius: 15.5px;
+        border: 1px solid var(--info-50);
+        background-color: transparent;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 24px;
+        height: 24px;
+        padding: 10px 8px;
+        margin-left: 10px;
+        .arrow-icon {
+          width: 12px;
+        }
+      }
+      &:hover {
+        color: var(--info-50);
+        transition: all 0.2s ease;
+
+        .arrow {
+          background-color: var(--warning-500);
+          transition: all 0.2s ease;
+        }
+      }
+    }
+  }
+}

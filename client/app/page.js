@@ -18,7 +18,7 @@ import WeatherSection from './_components/home/weather/weather-section.js'
 import QuizModal from './_components/home/quiz-modal.js'
 import SearchBar from './_components/searchBar'
 import Link from 'next/link.js'
-import NorthMap from './_components/region_icon/north-map.js'
+import VietnamMap from './_components/home/vietnam-map.js'
 import Intro from './_components/home/intro.js'
 
 export default function HomePage() {
@@ -287,43 +287,7 @@ export default function HomePage() {
           {/* 地區介紹 */}
           <div className="region-sec">
             <div className="region-container">
-              <div>
-                <NorthMap className="w-64 h-64 text-red-500" />
-              </div>
-              <div className="region-text">
-                <div className="title">
-                  <h2>北越</h2>
-                  <h3>Northern Vietnam</h3>
-                </div>
-                <p>
-                  北越擁有壯麗的山城梯田、寧靜的古老村落與充滿法式風情的河內老城區。無論是搭船遊覽下龍灣的奇岩美景，還是在沙壩感受雲霧繚繞的山間步道，這裡結合了自然壯闊與歷史文化的深度，是感受越南傳統與大地之美的最佳選擇。
-                </p>
-                <div className="p-btn">
-                  <Link href="/">
-                    <button>
-                      查看北越行程
-                      <div className="arrow">
-                        <FontAwesomeIcon
-                          icon={faArrowRight}
-                          className="arrow-icon"
-                        />
-                      </div>
-                    </button>
-                  </Link>
-
-                  <Link href="/">
-                    <button>
-                      查看北越票券
-                      <div className="arrow">
-                        <FontAwesomeIcon
-                          icon={faArrowRight}
-                          className="arrow-icon"
-                        />
-                      </div>
-                    </button>
-                  </Link>
-                </div>
-              </div>
+              <VietnamMap />
             </div>
           </div>
         </div>
