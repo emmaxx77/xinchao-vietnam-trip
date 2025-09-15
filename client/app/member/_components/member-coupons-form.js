@@ -14,7 +14,7 @@ export default function MemberCouponsForm({ page }) {
   const [error, setError] = useState('')
 
   // 分頁設定
-  const itemsPerPage = 5
+  const itemsPerPage = 10
   const currentPage = parseInt(page) || 1
 
   // 使用新的 useCoupons hook
@@ -102,124 +102,130 @@ export default function MemberCouponsForm({ page }) {
   const filteredCoupons = allFilteredCoupons.slice(startIndex, endIndex)
   return (
     <>
-      {/* 篩選工具列 */}
-      <div
-        className="d-flex align-items-center justify-content-between mb-3"
-        style={{ marginTop: -8 }}
-      >
-        <div className="small text-muted">
-          <FontAwesomeIcon icon={faTicket} className="me-2" />
-          總數量：{totalCount}
+      <div className={styles.container}>
+        {/* 篩選工具列 */}
+        <div className="mb-3">
+          <div className={styles.head}>
+            <h4 className={styles.title}>我的優惠券</h4>
+          </div>
+          <div className={styles.navbar}>
+            <div className="small text-muted">
+              <FontAwesomeIcon icon={faTicket} className="me-2" />
+              總數量：{totalCount}
+            </div>
+
+            <Dropdown align="end">
+              <Dropdown.Toggle
+                id="coupon-filter"
+                variant="light"
+                className="border rounded-pill px-3"
+                style={{ backgroundColor: '#f8f1e1' }}
+              >
+                {filterLabel}
+              </Dropdown.Toggle>
+              <Dropdown.Menu>
+                <Dropdown.Item
+                  active={filter === 'all'}
+                  onClick={() => setFilter('all')}
+                >
+                  全部
+                </Dropdown.Item>
+                <Dropdown.Item
+                  active={filter === 'unused'}
+                  onClick={() => setFilter('unused')}
+                >
+                  可使用
+                </Dropdown.Item>
+                <Dropdown.Item
+                  active={filter === 'used'}
+                  onClick={() => setFilter('used')}
+                >
+                  已失效
+                </Dropdown.Item>
+              </Dropdown.Menu>
+            </Dropdown>
+          </div>
         </div>
 
-        <Dropdown align="end">
-          <Dropdown.Toggle
-            id="coupon-filter"
-            variant="light"
-            className="border rounded-pill px-3"
-            style={{ backgroundColor: '#f8f1e1' }}
+        {/* 表格 */}
+        <div className="d-flex flex-column justify-content-between flex-grow-1">
+          <Table
+            hover
+            responsive
+            className={`align-middle ${styles['table-coupons']}`}
           >
-            {filterLabel}
-          </Dropdown.Toggle>
-          <Dropdown.Menu>
-            <Dropdown.Item
-              active={filter === 'all'}
-              onClick={() => setFilter('all')}
-            >
-              全部
-            </Dropdown.Item>
-            <Dropdown.Item
-              active={filter === 'unused'}
-              onClick={() => setFilter('unused')}
-            >
-              可使用
-            </Dropdown.Item>
-            <Dropdown.Item
-              active={filter === 'used'}
-              onClick={() => setFilter('used')}
-            >
-              已失效
-            </Dropdown.Item>
-          </Dropdown.Menu>
-        </Dropdown>
-      </div>
-
-      {/* 表格 */}
-      <Table
-        hover
-        responsive
-        className={`align-middle ${styles['table-coupons']}`}
-      >
-        <thead>
-          <tr>
-            <th>名稱</th>
-            <th>折扣</th>
-            <th>使用期限</th>
-            <th>狀態</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(loading || authLoading) && (
-            <tr>
-              <td colSpan={4}>載入中…</td>
-            </tr>
-          )}
-          {!loading && !authLoading && error && (
-            <tr>
-              <td colSpan={4}>錯誤：{error}</td>
-            </tr>
-          )}
-          {!loading && !authLoading && !user && (
-            <tr>
-              <td colSpan={4}>請先登入查看優惠券</td>
-            </tr>
-          )}
-          {!loading &&
-            !authLoading &&
-            !error &&
-            filteredCoupons.length === 0 &&
-            user && (
+            <thead>
               <tr>
-                <td colSpan={4}>目前沒有優惠券</td>
+                <th>名稱</th>
+                <th>折扣</th>
+                <th>使用期限</th>
+                <th>狀態</th>
               </tr>
-            )}
-          {!loading &&
-            !authLoading &&
-            !error &&
-            filteredCoupons.length > 0 &&
-            filteredCoupons.map((c) => (
-              <tr key={c.user_coupon_id} className={styles.rowBg}>
-                <td>{c.name}</td>
-                <td className={styles.off}>{c.title}</td>
-                <td>
-                  {c.valid_until
-                    ? new Date(c.valid_until)
-                        .toLocaleDateString('zh-TW', {
-                          timeZone: 'Asia/Taipei',
-                          year: 'numeric',
-                          month: '2-digit',
-                          day: '2-digit',
-                        })
-                        .replace(/\//g, '/')
-                    : '-'}
-                </td>
-                <td>
-                  {c.is_used ? (
-                    <Badge bg="secondary">已使用</Badge>
-                  ) : c.is_expired ? (
-                    <Badge bg="danger">已過期</Badge>
-                  ) : (
-                    <Badge bg="success">可使用</Badge>
-                  )}
-                </td>
-              </tr>
-            ))}
-        </tbody>
-      </Table>
+            </thead>
+            <tbody>
+              {(loading || authLoading) && (
+                <tr>
+                  <td colSpan={4}>載入中…</td>
+                </tr>
+              )}
+              {!loading && !authLoading && error && (
+                <tr>
+                  <td colSpan={4}>錯誤：{error}</td>
+                </tr>
+              )}
+              {!loading && !authLoading && !user && (
+                <tr>
+                  <td colSpan={4}>請先登入查看優惠券</td>
+                </tr>
+              )}
+              {!loading &&
+                !authLoading &&
+                !error &&
+                filteredCoupons.length === 0 &&
+                user && (
+                  <tr>
+                    <td colSpan={4}>目前沒有優惠券</td>
+                  </tr>
+                )}
+              {!loading &&
+                !authLoading &&
+                !error &&
+                filteredCoupons.length > 0 &&
+                filteredCoupons.map((c) => (
+                  <tr key={c.user_coupon_id} className={styles.rowBg}>
+                    <td>{c.name}</td>
+                    <td className={styles.off}>{c.title}</td>
+                    <td>
+                      {c.valid_until
+                        ? new Date(c.valid_until)
+                            .toLocaleDateString('zh-TW', {
+                              timeZone: 'Asia/Taipei',
+                              year: 'numeric',
+                              month: '2-digit',
+                              day: '2-digit',
+                            })
+                            .replace(/\//g, '/')
+                        : '-'}
+                    </td>
+                    <td>
+                      {c.is_used ? (
+                        <Badge bg="secondary">已使用</Badge>
+                      ) : c.is_expired ? (
+                        <Badge bg="danger">已過期</Badge>
+                      ) : (
+                        <Badge bg="success">可使用</Badge>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </Table>
 
-      {/* 分頁 */}
-      <div className="mt-3 d-flex justify-content-center">
-        <BsPagination page={currentPage} totalPages={totalPages} />
+          {/* 分頁 */}
+          <div className="d-flex justify-content-center">
+            <BsPagination page={currentPage} totalPages={totalPages} />
+          </div>
+        </div>
       </div>
     </>
   )

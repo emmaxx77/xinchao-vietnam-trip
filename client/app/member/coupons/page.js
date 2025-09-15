@@ -46,16 +46,11 @@ export default function MemberCouponsPage() {
             <Col lg={3} md={4} className="mb-4">
               <MemberSidebar user={user} activeKey="coupons" />
             </Col>
+
             {/* 右側內容：優惠券清單外框固定 */}
             <Col lg={9} md={8}>
               <Card className={styles.cardCoupons}>
-                <Card.Header className={styles.cardCouponsHeader}>
-                  <h4 className="mb-0">我的優惠券</h4>
-                </Card.Header>
-                <Card.Body className="p-4">
-                  {/* 表單內容（有資料/無資料都在裡面） */}
-                  <MemberCouponsForm page={page} />
-                </Card.Body>
+                <MemberCouponsForm page={page} />
               </Card>
             </Col>
           </Row>

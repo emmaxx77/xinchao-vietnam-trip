@@ -153,7 +153,7 @@ export default function CouponsPage() {
             .filter((r) => !r.ok)
             .map((r) => r.msg || r.code)
             .join('、')
-          alert(`部分領取失敗：${failedMessages}`)
+          // alert(`部分領取失敗：${failedMessages}`)
         }
 
         if (success === 0) {
