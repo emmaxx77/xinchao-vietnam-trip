@@ -2,13 +2,16 @@
 
 import { Container, Row, Col, Spinner } from 'react-bootstrap'
 import { useAuth } from '@/hooks/use-auth'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 import MemberSidebar from '../_components/member-sidebar'
 import MemberOrdersForm from '../_components/member-orders-form'
 import Header from '@/app/_components/header'
 
 export default function MemberOrdersPage() {
+  const searchParams = useSearchParams()
+  const page = Number(searchParams.get('page') ?? '1')
+
   const { user, isLoading } = useAuth()
   const router = useRouter()
 
@@ -57,7 +60,7 @@ export default function MemberOrdersPage() {
 
             {/* 右側主內容 */}
             <Col lg={9} md={8}>
-              <MemberOrdersForm user={user} />
+              <MemberOrdersForm user={user} page={page} />
             </Col>
           </Row>
         </Container>

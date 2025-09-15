@@ -4,14 +4,26 @@ import { useState, useEffect } from 'react'
 import { Badge, Button, Alert, Spinner } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faTag, faCalendarAlt } from '@fortawesome/free-solid-svg-icons'
+import BsPagination from '@/app/_components/pagination'
 import styles from './member-orders-form.module.scss'
 import Image from 'next/image'
 
-export default function MemberOrdersForm({ user }) {
+export default function MemberOrdersForm({ user, page }) {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [expandedOrders, setExpandedOrders] = useState(new Set())
+
+  // 分頁設定
+  const itemsPerPage = 5
+  const currentPage = parseInt(page) || 1
+
+  // 計算分頁
+  const totalCount = orders.length
+  const totalPages = Math.ceil(totalCount / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const paginatedOrders = orders.slice(startIndex, endIndex)
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -131,7 +143,7 @@ export default function MemberOrdersForm({ user }) {
     <div className={styles.container}>
       <h4 className={styles.title}>我的訂單</h4>
 
-      {orders.length === 0 ? (
+      {paginatedOrders.length === 0 ? (
         <div className="text-center py-5">
           <p className="text-muted mb-4">您還沒有任何訂單</p>
           <Button variant="primary" href="/trip">
@@ -140,7 +152,7 @@ export default function MemberOrdersForm({ user }) {
         </div>
       ) : (
         <div className={styles.ordersContainer}>
-          {orders.map((order) => (
+          {paginatedOrders.map((order) => (
             <div key={order.id} className={styles.orderCard}>
               {/* 主要訂單資訊 */}
               <div
@@ -314,6 +326,10 @@ export default function MemberOrdersForm({ user }) {
           ))}
         </div>
       )}
+      {/* 分頁 */}
+      <div className="mt-3 d-flex justify-content-center">
+        <BsPagination page={currentPage} totalPages={totalPages} />
+      </div>
     </div>
   )
 }
