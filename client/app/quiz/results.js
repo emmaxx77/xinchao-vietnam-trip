@@ -1,23 +1,25 @@
 const results = {
   food: {
-    title: '🍜 你是美食旅人！',
-    desc: '你最期待的是各種美味佳餚，推薦你參加美食導向的行程或夜市市集！',
-    tripLink: '/products/details/trip-details/77', // 假設票券ID 77
+    img: '/quiz-img/quiz_result_01.png',
+    tripApi: 'http://localhost:3005/api/trips?subcate=5',
+    ticketApi: 'http://localhost:3005/api/tickets?search=美食',
+    text: '充滿當地小吃與特色料理的「在地美食之旅」，邊走邊吃才是你最幸福的旅行方式！'
   },
   relax: {
-    title: '💆 你是療癒旅人！',
-    desc: '你喜歡放鬆與休息，推薦你溫泉、海邊度假村或動物園水族館。',
-    tripLink: '/products/list/trips-list?search=relax',
+    img: '/quiz-img/quiz_result_02.png',
+    tripApi:
+      'http://localhost:3005/api/trips?subcate=6&subcate=7&subcate=8&subcate=9&subcate=10',
+    ticketApi: 'http://localhost:3005/api/tickets?act=5%2C1',
   },
   adventure: {
-    title: '🤠 你是冒險旅人！',
-    desc: '你追求刺激與挑戰，推薦你富國島、樂園主題行程或極限活動！',
-    tripLink: '/products/list/trips-list?search=adventure',
+    img: '/quiz-img/quiz_result_03.png',
+    tripApi: 'http://localhost:3005/api/trips?search=富國島',
+    ticketApi: 'http://localhost:3005/api/tickets?act=2%2C3',
   },
   culture: {
-    title: '📚 你是文藝旅人！',
-    desc: '你喜歡文化與歷史，推薦你參觀博物館、美術館或古蹟導覽！',
-    tripLink: '/products/list/trips-list?search=culture',
+    img: '/quiz-img/quiz_result_04.png',
+    tripApi: 'http://localhost:3005/api/trips?search=歷史',
+    ticketApi: 'http://localhost:3005/api/tickets?act=8%2C6',
   },
 }
 
