@@ -127,9 +127,13 @@
         h4 {
           color: var(--info-50);
           font-size: 30px;
+          letter-spacing: 2px;
+          padding: 8px 20px;
+          border-radius: 10px;
+          border: 1px solid var(--info-50);
         }
         .resultText {
-          color: var(--info-50);
+          color: #fff;
         }
 
         .recommendSec {
@@ -181,7 +185,7 @@
 
         .resultBtn {
           display: flex;
-          flex-direction: column;
+          // flex-direction: column;
           justify-content: center;
           gap: 20px;
           margin-top: 20px;

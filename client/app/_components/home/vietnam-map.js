@@ -28,6 +28,7 @@ export default function VietnamMap() {
     if (active === 'phuquoc') return r.region === '富國島'
   })
 
+  // 文字區塊動畫
   useEffect(() => {
     if (regionData) {
       const el = textRef.current
@@ -69,27 +70,90 @@ export default function VietnamMap() {
     }
   }, [regionData])
 
-  // useEffect(() => {
-  //   // 足跡動畫 (點擊時重播)
-  //   gsap.fromTo(
-  //     '.plane',
-  //     {
-  //       opacity: 1,
-  //       motionPath: { path: '#route', align: '#route', start: 0, end: 0 },
-  //     },
-  //     {
-  //       duration: 4,
-  //       motionPath: {
-  //         path: '#route',
-  //         align: '#route',
-  //         autoRotate: true,
-  //         start: 0,
-  //         end: 1,
-  //       },
-  //       ease: 'power1.inOut',
-  //     }
-  //   )
-  // }, [active])
+  // 飛機路徑動畫
+  useEffect(() => {
+    if (!active) return
+
+    let route = null
+    if (active === 'north') route = '#route-north'
+
+    if (active === 'central') route = '#route-central'
+    if (active === 'south') route = '#route-south'
+    if (active === 'phuquoc') return
+
+    if (route) {
+      requestAnimationFrame(() => {
+        const path = document.querySelector(route)
+        const plane = document.querySelector('.plane')
+        if (!path || !plane) return
+
+        const length = path.getTotalLength()
+
+        // 初始化設定
+        // 線條一開始隱藏
+        gsap.set(path, {
+          stroke: 'transparent',
+        })
+
+        // 飛機回到起點
+        gsap.set(plane, {
+          opacity: 0,
+          motionPath: {
+            path: path,
+            align: path,
+            alignOrigin: [0.5, 0.5],
+            autoRotate: true,
+            start: 0,
+            end: 0,
+          },
+        })
+
+        // 建立 timeline
+        const tl = gsap.timeline()
+        tl.set(path, {
+          strokeDasharray: length,
+          strokeDashoffset: length - 0.5,
+          stroke: '#F5B586',
+        })
+        tl.to(
+          path,
+          {
+            opacity: 1,
+            duration: 0.01,
+          },
+          0
+        )
+        tl.to(path, {
+          strokeDashoffset: 0,
+          duration: 2,
+          ease: 'power1.inOut',
+        })
+        tl.to(
+          plane,
+          {
+            opacity: 1,
+          },
+          0.05
+        ) // 在 path 開始動之後才顯示
+        tl.to(
+          plane,
+          {
+            duration: 2,
+            motionPath: {
+              path: path,
+              align: path,
+              alignOrigin: [0.5, 0.5],
+              autoRotate: true,
+              start: 0,
+              end: 1,
+            },
+            ease: 'power1.inOut',
+          },
+          0.1
+        )
+      })
+    }
+  }, [active])
 
   return (
     <div className={styles['region-container']}>
@@ -442,16 +506,54 @@ export default function VietnamMap() {
             />
           </g>
 
-          {/* 足跡路線 (示範) */}
-          {/* <path
-            id="route"
-            d="M100,300 C200,200 400,200 500,300"
-            stroke="#f66"
-            strokeWidth="2"
-            fill="none"
-          /> */}
+          {/* 足跡路線*/}
+          {active === 'north' && (
+            <path
+              id="route-north"
+              d="M104 49C110.167 65.6801 137.5 103.5 169 111.5C200.5 119.5 214 117 224.5 114.5"
+              stroke="#F5B586"
+              strokeLinecap="round"
+              strokeWidth="5"
+              fill="none"
+            />
+          )}
+
+          {active === 'central' && (
+            <path
+              id="route-central"
+              d="M261.5 343.5C261.5 343.5 275 350.5 288 363C291.5 366.389 294.5 371.5 294.5 371.5"
+              stroke="#F5B586"
+              strokeLinecap="round"
+              strokeWidth="5"
+              fill="none"
+            />
+          )}
+
+          {active === 'south' && (
+            <path
+              id="route-south"
+              d="M286.998 554.5C284.498 567 279.998 613.5 247.498 626.5C234 631.899 219 621 216.5 609.5"
+              stroke="#F5B586"
+              strokeLinecap="round"
+              strokeWidth="5"
+              fill="none"
+            />
+          )}
+
           {/* 足跡 icon (小飛機/圓點) */}
-          {/* <circle className="plane" r="8" fill="blue" /> */}
+          {/* <path
+            className="plane"
+            d="M17.9158 8.34216C19.0989 8.44487 21.0689 9.63928 20.9625 10.8651C20.853 12.126 18.7096 12.928 17.5266 12.8253L13.4932 12.4751L9.48177 18.3341C9.25418 18.6672 8.86896 18.849 8.47115 18.8145L6.52707 18.6457C6.1604 18.6139 5.92505 18.2335 6.05639 17.8849L8.27322 12.0219L4.71715 11.7132L3.04762 13.6008C2.93168 13.7319 2.75834 13.8016 2.58538 13.7865L1.13251 13.6604C0.862689 13.637 0.667376 13.3977 0.690791 13.128C0.694744 13.0825 0.705615 13.0375 0.719946 12.9929L2.1444 9.23132L1.38955 5.28052C1.37967 5.23379 1.38016 5.18795 1.38411 5.14242C1.40783 4.86923 1.64461 4.671 1.91097 4.69413L3.36384 4.82027C3.5368 4.83528 3.69555 4.93376 3.78716 5.08287L5.10638 7.23002L8.66591 7.53907L7.49271 1.3817C7.41995 1.01544 7.71733 0.681316 8.084 0.713151L10.0281 0.881939C10.4259 0.916477 10.7737 1.16546 10.9408 1.52933L13.8824 7.99197L17.9158 8.34216Z"
+            fill="white"
+          /> */}
+
+          {active !== 'phuquoc' && (
+            <path
+              className="plane"
+              d="M26.4853 12.2598C28.2599 12.4139 31.215 14.2055 31.0553 16.0443C30.8911 17.9356 27.676 19.1386 25.9015 18.9845L19.8513 18.4592L13.8342 27.2477C13.4928 27.7474 12.915 28.0201 12.3183 27.9683L9.40218 27.7151C8.85217 27.6674 8.49915 27.0968 8.69615 26.574L12.0214 17.7794L6.6873 17.3163L4.183 20.1478C4.00909 20.3444 3.74908 20.4489 3.48964 20.4264L1.31033 20.2372C0.905606 20.202 0.612636 19.8431 0.647758 19.4386C0.653688 19.3703 0.669995 19.3029 0.691491 19.236L2.82817 13.5936L1.6959 7.66736C1.68107 7.59726 1.68181 7.52851 1.68774 7.46022C1.72332 7.05043 2.07849 6.75308 2.47803 6.78777L4.65733 6.97698C4.91678 6.99951 5.15489 7.14722 5.29231 7.37088L7.27115 10.5916L12.6104 11.0552L10.8506 1.81913C10.7415 1.26974 11.1876 0.768555 11.7376 0.816309L14.6537 1.06949C15.2504 1.1213 15.7721 1.49478 16.0227 2.04057L20.4352 11.7345L26.4853 12.2598Z"
+              fill="white"
+            />
+          )}
         </svg>
       </div>
 

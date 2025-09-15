@@ -34,6 +34,20 @@
     filter: drop-shadow(2px 2px 4px rgba(41, 13, 0, 0.7));
   }
 
+  .city-names {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .cities {
+    font-size: 14px;
+    color: #f05a28;
+    font-weight: bold;
+    opacity: 0; /* 預設隱藏 */
+    transition: opacity 0.3s ease;
+  }
+
   .region-text {
     display: flex;
     flex-direction: column;
