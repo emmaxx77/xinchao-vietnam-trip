@@ -214,7 +214,15 @@ export default function QuizPage() {
                 <div className={styles.resultBtn}>
                   <button>領取專屬優惠券</button>
                   <button onClick={again}>再測一次</button>
-                  <button>分享結果</button>
+                  <button
+                    onClick={() => {
+                      const quizUrl = 'http://localhost:3000/quiz' // 你的測驗首頁網址
+                      navigator.clipboard.writeText(quizUrl)
+                      alert('測驗連結已複製！快分享給朋友吧～')
+                    }}
+                  >
+                    分享測驗
+                  </button>
                 </div>
               </div>
             </div>
