@@ -55,17 +55,18 @@ router.get("/", async (req, res) => {
     let params = [...applicableTypes];
 
     // 如果用戶已登入，排除已領取的優惠券
-    if (userId) {
-      whereConditions.push(`
-        NOT EXISTS (
-          SELECT 1 FROM user_coupons uc 
-          WHERE uc.user_id = ? AND uc.coupon_id = c.id
-        )
-      `);
-      params.push(userId);
-    }
+    // if (userId) {
+    //   whereConditions.push(
+    //     NOT EXISTS (
+    //       SELECT 1 FROM user_coupons uc 
+    //       WHERE uc.user_id = ? AND uc.coupon_id = c.id
+    //     )
+    //   );
+    //   params.push(userId);
+    // }
 
-    const whereClause = `WHERE ${whereConditions.join(" AND ")}`;
+    // const whereClause = WHERE ${whereConditions.join(" AND ")};
+    const whereClause = whereConditions.length ? "WHERE " + whereConditions.join(" AND ") : "";
 
     // 計算總數：先看看總共有多少張優惠券
     const [countResult] = await connection.execute(
@@ -80,8 +81,8 @@ router.get("/", async (req, res) => {
     const totalPages = Math.ceil(total / limit);
 
     // 取得優惠券列表：從資料庫中取得優惠券資料
-    const [coupons] = await connection.execute(
-      `SELECT 
+    let couponsQuery = `
+      SELECT 
         c.id,
         c.code,
         c.name,
@@ -91,14 +92,20 @@ router.get("/", async (req, res) => {
         c.valid_until,
         c.intro,
         c.type_id,
-        ct.name as type_name
+        ct.name as type_name,
+        ${userId ? "uc.id AS user_coupon_id" : "NULL AS user_coupon_id"}
       FROM coupons c
       LEFT JOIN coupon_types ct ON c.type_id = ct.id
+      ${userId ? "LEFT JOIN user_coupons uc ON uc.coupon_id = c.id AND uc.user_id = ?" : ""}
       ${whereClause}
       ORDER BY c.id DESC
-      LIMIT ? OFFSET ?`,
-      [...params, limit, offset]
-    );
+      LIMIT ? OFFSET ?`;
+
+    const queryParams = userId
+      ? [userId, ...params, limit, offset]
+      : [...params, limit, offset];
+
+    const [coupons] = await connection.execute(couponsQuery, queryParams);
 
     // 格式化回傳資料：整理資料格式給前端使用
     const formattedCoupons = coupons.map((coupon) => ({
@@ -116,6 +123,8 @@ router.get("/", async (req, res) => {
       type: coupon.value < 1 ? 1 : 2, // 1=百分比, 2=固定金額
       // 根據值判斷是百分比還是固定金額
       discount_type: coupon.value < 1 ? "percentage" : "fixed",
+      //帶出 uc_id 給前端判斷是否為已領取
+      is_received: coupon.user_coupon_id !== null, // true=已領取, false=未領取
     }));
 
     // 成功訊息

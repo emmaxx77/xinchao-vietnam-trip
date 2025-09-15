@@ -72,14 +72,16 @@ export default function MemberWishlistForm() {
                     <Col sm={8} className={styles.content}>
                       <div className="d-flex flex-column justify-content-between h-100 w-100">
                         <div>
-                          <div className="d-flex justify-content-between align-items-start">
+                          <div className="d-flex justify-content-between align-items-start w-100">
                             <h5 className={styles.pdName}>{fa.name}</h5>
-                            <FavoriteButton
-                              ticketId={fa.ticket_id}
-                              tripId={fa.trip_id}
-                              width={22}
-                              height="100%"
-                            />
+                            <div style={{ zIndex: 2 }}>
+                              <FavoriteButton
+                                ticketId={fa.ticket_id}
+                                tripId={fa.trip_id}
+                                width={22}
+                                height="100%"
+                              />
+                            </div>
                           </div>
                           <p className={styles.pdDesc}>{fa.desc}</p>
                           <div className="text-muted small mb-1">

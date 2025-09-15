@@ -15,7 +15,7 @@
   gap: 50px;
   background: var(--background-main);
   padding: 80px;
-  background-image: radial-gradient(circle, #F1DAB4 2px, transparent 2px);
+  background-image: radial-gradient(circle, #f1dab4 2px, transparent 2px);
   background-size: 20px 20px; /* 每個小圓點的間距 */
 }
 
@@ -52,7 +52,9 @@
   height: 74px;
   background: var(--background-main);
   border: 2px solid var(--primary-800);
-  box-shadow: 0 0 0 4px white, 0 0 0 8px var(--primary-800);
+  box-shadow:
+    0 0 0 4px white,
+    0 0 0 8px var(--primary-800);
 }
 
 .frame {
@@ -149,11 +151,44 @@
   display: flex;
   gap: 0px;
 }
-//已領取樣式
-.received {
-  background-color: #fff;
-  opacity: 0.6;
+// *****已領取樣式*****
+.coupon-received {
+  position: relative;
+  pointer-events: none;
 }
+// 已領取蓋上一層白色透明，並插入印章圖案
+.coupon-received::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.322);
+  z-index: 2;
+  border-radius: 15px;
+  //一開始是透明
+  opacity: 0;
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  //圖片位置大小設定
+  background-repeat: no-repeat;
+  background-size: 92px 83px;
+  background-position: calc(100% - 10px) calc(100% - 10px);
+}
+// 依據不同類型-行程-加上橘色印章
+.coupon-received.skin-trip::after {
+  background-image: url('/stamp-orange.png');
+}
+// 依據不同類型-票券-加上綠色印章
+.coupon-received.skin-ticket::after {
+  background-image: url('/stamp-green.png');
+}
+// 浮現動畫
+.coupon-received.show::after {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
 
 .stub {
   display: flex;
@@ -290,8 +325,8 @@
   color: #3a5635;
 
   &:disabled {
-    color: #999; // 使用較淺的灰色文字
-    border-color: #ccc; // 使用較淺的灰色邊框
+    border-color: #3a5635;
+    color: #3a5635;
     background-color: transparent; // 維持透明背景
   }
 }
