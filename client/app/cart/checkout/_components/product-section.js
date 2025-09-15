@@ -49,6 +49,30 @@ export default function ProductSection({ items, isExpanded, onToggle }) {
     return '未指定'
   }
 
+  // 區分前後台照片位置
+  const imageConfig = {
+    trip: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+    ticket: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+  }
+
+  const getImageUrl = (path) => {
+    if (!path) return '/ticket_img/default.png' // 預設圖片
+
+    // 目前設長度 50 大小需客製化調整
+    const isNew = path.length > 50
+
+    // 判斷類型：看 path 內容
+    const type = path.includes('trip') ? 'trip' : 'ticket'
+
+    return isNew ? imageConfig[type].new(path) : imageConfig[type].old(path)
+  }
+
   // 單個商品區塊渲染函數
   const renderProductCard = (productItems, title, icon, sectionKey) => {
     if (productItems.length === 0) return null
@@ -99,7 +123,7 @@ export default function ProductSection({ items, isExpanded, onToggle }) {
                 <Row className="align-items-center">
                   <Col md={3}>
                     <Image
-                      src={item.image || '/ticket_img/tk_2_01.jpg'}
+                      src={getImageUrl(item.image)}
                       alt={item.name}
                       fluid
                       rounded
@@ -144,6 +168,7 @@ export default function ProductSection({ items, isExpanded, onToggle }) {
       </Card>
     )
   }
+
   return (
     <div className={styles.productSections}>
       {/* 票券商品區塊 */}
