@@ -70,7 +70,7 @@ export default function EmptyCart() {
                         熱門景點門票、交通票券優惠價
                       </p>
                       <Link href="/ticket" passHref>
-                        <Button variant="success" size="sm">
+                        <Button variant="success text-white" size="sm">
                           立即選購
                         </Button>
                       </Link>

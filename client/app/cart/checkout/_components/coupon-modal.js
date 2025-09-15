@@ -224,7 +224,12 @@ export default function CouponModal({ show, onHide, userId }) {
                 const rowId = Number(c.user_coupon_id)
 
                 return (
-                  <tr key={rowId}>
+                  <tr
+                    key={rowId}
+                    onClick={() => {
+                      setSelectedId(rowId)
+                    }}
+                  >
                     <td>
                       {!isExpiredTab && (
                         <input
