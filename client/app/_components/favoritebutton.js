@@ -11,6 +11,7 @@ export default function FavoriteButton({
   tripId,
   width = 28,
   height = 26,
+  style, // 允許外部傳入 style
 }) {
   const { favorites, addFavorite, removeFavorite } = useFavorites()
   const [isFavorited, setIsFavorited] = useState(false)
@@ -24,8 +25,12 @@ export default function FavoriteButton({
     }
   }, [favorites, ticketId, tripId])
 
-  const toggleFavorite = async () => {
+  const toggleFavorite = async (e) => {
     let result
+
+    // 阻止事件冒泡，避免觸發外層 Link 的點擊事件
+    e.stopPropagation()
+    e.preventDefault()
 
     if (isFavorited) {
       // 取消收藏
@@ -56,13 +61,25 @@ export default function FavoriteButton({
   }
 
   return (
-    <Image
+    <button
+      type="button"
       onClick={toggleFavorite}
-      src={isFavorited ? HeartSolid : HeartOutline}
-      alt={isFavorited ? '已收藏' : '取消收藏'}
-      width={width}
-      height={height}
-      style={{ cursor: 'pointer' }}
-    />
+      // 移除按鈕預設樣式，使其看起來像原本的圖片
+      style={{
+        background: 'none',
+        border: 'none',
+        padding: 0,
+        cursor: 'pointer',
+        ...style, // 合併外部傳入的 style
+      }}
+      aria-label={isFavorited ? '取消收藏' : '加入收藏'}
+    >
+      <Image
+        src={isFavorited ? HeartSolid : HeartOutline}
+        alt="" // alt 設為空，因為按鈕已有 aria-label，避免重複讀取
+        width={width}
+        height={height}
+      />
+    </button>
   )
 }

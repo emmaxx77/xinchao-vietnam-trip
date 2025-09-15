@@ -68,13 +68,18 @@ export default function CouponsPage() {
           const filtered =
             scope === 'all'
               ? raw.filter(
-                  (x) => x.applicable_to === 1 || x.applicable_to === 2
-                )
+                (x) => x.applicable_to === 1 || x.applicable_to === 2
+              )
               : scope === 'trip'
                 ? raw.filter((x) => x.applicable_to === 1)
                 : raw.filter((x) => x.applicable_to === 2)
+          // 進入頁面，判斷已領取的樣式 就直接顯示 show=true
+          const formatted = filtered.map(c => ({
+            ...c,
+            show: c.is_received,
+          }))
 
-          setItems(filtered)
+          setItems(formatted)
           setTotalCount(result.pagination?.total ?? filtered.length)
           setTotalPages(result.pagination?.totalPages || 1)
         } else {
@@ -120,12 +125,25 @@ export default function CouponsPage() {
         const { success, failed, results } = result.data
 
         if (success > 0) {
-          // 移除成功領取的優惠券
+          // 把成功領取的優惠券標記為已領取
           const successIds = new Set(
             results.filter((r) => r.ok).map((r) => r.coupon_id)
           )
-          setItems((items) => items.filter((c) => !successIds.has(c.id)))
-          setTotalCount((count) => Math.max(0, count - success))
+          setItems((prevItems) =>
+            prevItems.map((item) =>
+              successIds.has(item.id) ? { ...item, is_received: true, show: false } : item
+            )
+          )
+          // 已領取樣式動畫
+          setTimeout(() => {
+            setItems(prevItems =>
+              prevItems.map(item =>
+                successIds.has(item.id) ? { ...item, show: true } : item
+              )
+            );
+          }, 50);
+          // 同步更新 totalCount
+          setTotalCount(prevCount => Math.max(prevCount - success, 0))
           setOpen(true) // 顯示成功彈窗
         }
 
@@ -135,7 +153,7 @@ export default function CouponsPage() {
             .filter((r) => !r.ok)
             .map((r) => r.msg || r.code)
             .join('、')
-          alert(`部分領取失敗：${failedMessages}`)
+          // alert(`部分領取失敗：${failedMessages}`)
         }
 
         if (success === 0) {
@@ -160,10 +178,21 @@ export default function CouponsPage() {
       const result = await claimCoupon(couponId)
 
       if (result.success) {
-        // 移除已領取的優惠券
-        setItems((ls) => ls.filter((c) => c.id !== couponId))
-        setTotalCount((n) => Math.max(0, n - 1))
-        setOpen(true)
+        // 把對應優惠券標記為已領取
+        setItems((prevItems) =>
+          prevItems.map((item) =>
+            item.id === couponId ? { ...item, is_received: true, show: false } : item
+          )
+        )
+        // 已領取樣式 浮現動畫
+        setTimeout(() => {
+          setItems((prevItems) =>
+            prevItems.map((c) => (c.id === couponId ? { ...c, show: true } : c))
+          )
+        }, 50)
+
+        // 同步更新 totalCount
+        setTotalCount(prevCount => Math.max(prevCount - 1, 0))
         // alert(result.message || '優惠券領取成功！')
       } else {
         alert(result.message || '領取失敗')
@@ -293,7 +322,8 @@ export default function CouponsPage() {
               <div className={styles.view}>
                 <FontAwesomeIcon icon={faTicket} className="pt-1" />
                 <div className={styles['text-wrapper-3']}>
-                  可領取張數: {totalCount} {/* ★ 修改：顯示該分類總張數 */}
+                  可領取張數: {items.filter((c) => !c.is_received).length}{' '}
+                  {/* ★ 修改：顯示該分類總張數 */}
                 </div>
               </div>
               <button
@@ -316,8 +346,16 @@ export default function CouponsPage() {
                   {pair.map((c) => {
                     const skin = skinOf(c.applicable_to)
                     const isDark = skin.headDark
+                    const isReceived = c.is_received //// 加上已領取樣式判斷
                     return (
-                      <article className={styles.coupon} key={c.id}>
+                      <article
+                        //加上已領取樣式判斷
+                        className={`${styles.coupon} 
+                                    ${c.is_received ? `${styles['coupon-received']}` : ''}
+                                    ${c.show ? styles.show : ''}
+                                    ${c.applicable_to === 1 ? styles['skin-trip'] : styles['skin-ticket']}`}
+                        key={c.id}
+                      >
                         <aside className={`${styles.stub} ${skin.stub}`}>
                           {/* 條碼 */}
                           <div className={styles.iconWrapper}>
@@ -358,9 +396,10 @@ export default function CouponsPage() {
 
                           <button
                             className={`${styles['btn-ghost']} ${isDark ? styles['btn-ghost--dark'] : ''}`}
-                            onClick={() => handleClaim(c.id)}
+                            onClick={() => !c.is_received && handleClaim(c.id)}
+                          // disabled={c.is_received} // 已領取不可再點
                           >
-                            點擊領取
+                            {c.is_received ? '已領取' : '點擊領取'}
                           </button>
                         </section>
                       </article>

@@ -4,16 +4,13 @@ import { Pagination } from 'react-bootstrap'
 import { useRouter, usePathname } from 'next/navigation' // 導入next提供的路由勾子來進行導航
 import styles from './pagination.module.scss'
 
-export default function BsPagination({ page = 1, totalPages = 1 }) {
+export default function BsPagination({ page = 1, totalPages = 0 }) {
   // 定義路由器
   const router = useRouter()
   // 獲得目前的路徑
   const pathname = usePathname()
-  // 代表有下一頁
-  const hasNextPage = page < totalPages
-  // 代表有上一頁
-  const hasPreviousPage = page > 1
-
+  // 確保總頁數至少為 1，即使沒有商品也顯示第 1 頁
+  const displayTotalPages = totalPages > 0 ? totalPages : 1
   // 導航到特定頁碼
   const handleChangePage = (newPage) => {
     // 獲得目前的搜尋字串
@@ -37,7 +34,7 @@ export default function BsPagination({ page = 1, totalPages = 1 }) {
             handleChangePage(newPage)
           }}
         />
-        {Array(totalPages)
+        {Array(displayTotalPages)
           .fill(1)
           .map((v, i) => {
             const pageNum = i + 1
@@ -56,13 +53,13 @@ export default function BsPagination({ page = 1, totalPages = 1 }) {
 
         <Pagination.Next
           onClick={() => {
-            const newPage = page < totalPages ? page + 1 : totalPages
+            const newPage = page < displayTotalPages ? page + 1 : displayTotalPages
             handleChangePage(newPage)
           }}
         />
         <Pagination.Last
           onClick={() => {
-            handleChangePage(totalPages)
+            handleChangePage(displayTotalPages)
           }}
         />
       </Pagination>
