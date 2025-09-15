@@ -20,6 +20,30 @@ export default function Header({ variant = 'dynamic' }) {
   const { cartData, getCartStats } = useCart()
   const cartStats = getCartStats()
 
+  // 區分前後台照片位置
+  const imageConfig = {
+    trip: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+    ticket: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+  }
+
+  const getImageUrl = (path) => {
+    if (!path) return '/ticket_img/default.png' // 預設圖片
+
+    // 目前設長度 50 大小需客製化調整
+    const isNew = path.length > 50
+
+    // 判斷類型：看 path 內容
+    const type = path.includes('trip') ? 'trip' : 'ticket'
+
+    return isNew ? imageConfig[type].new(path) : imageConfig[type].old(path)
+  }
+
   useEffect(() => {
     // 如果 variant 是 'dark'，直接設定為 navDark 並返回，不需監聽滾動
     if (variant === 'dark') {
@@ -123,7 +147,8 @@ export default function Header({ variant = 'dynamic' }) {
                             >
                               <div style={{ display: 'flex', gap: '10px' }}>
                                 <Image
-                                  src={item.image || '/default-product.jpg'}
+                                  // src={item.image || '/default-product.jpg'}
+                                  src={getImageUrl(item.image)}
                                   alt={item.name}
                                   width={119}
                                   height={147}

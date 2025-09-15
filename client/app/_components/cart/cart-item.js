@@ -36,11 +36,36 @@ export default function CartItem({
     return new Date(dateString).toLocaleDateString('zh-TW')
   }
 
+  // 區分前後台照片位置
+  const imageConfig = {
+    trip: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+    ticket: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+  }
+
+  const getImageUrl = (path) => {
+    if (!path) return '/ticket_img/default.png' // 預設圖片
+
+    // 目前設長度 50 大小需客製化調整
+    // 判斷是否新圖片（可以改規則，例如檔名帶時間戳）
+    const isNew = path.length > 50
+
+    // 判斷類型：看 path 內容
+    const type = path.includes('trip') ? 'trip' : 'ticket'
+
+    return isNew ? imageConfig[type].new(path) : imageConfig[type].old(path)
+  }
+
   // 根據商品類型獲取圖片路徑
   const getItemImage = (item) => {
     // 優先使用商品自帶的圖片路徑
     if (item.image) {
-      return item.image
+      return getImageUrl(item.image)
     }
     // 預設圖片
     return '/cart_img/cart_01.jpg'
