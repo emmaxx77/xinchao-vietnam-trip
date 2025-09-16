@@ -8,6 +8,13 @@
   overflow: hidden;
   position: relative;
   background: #ddd;
+  /* 小卡：方形 */
+  width: 255px;
+  aspect-ratio: 1 / 1;
+  @media (max-width: 768px) {
+    width: 220px;
+  }
+
   &::after {
     content: '';
     position: absolute;
@@ -36,9 +43,12 @@
     transform: translate(-50%, -50%);
     color: #fff;
     font-weight: 600;
-    font-size: 32px;
+    font-size: 28px;
+    @media (max-width: 768px) {
+      font-size: 24px;
+    }
   }
-  
+
   .img {
     object-fit: cover;
     transition: all 0.2s ease;

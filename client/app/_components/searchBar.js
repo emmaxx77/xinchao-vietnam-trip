@@ -10,7 +10,6 @@ import { faTrashCan } from '@fortawesome/free-regular-svg-icons'
 
 export default function SearchBar({
   placeholder = '',
-  width = '330px',
   height = '32px',
   iconTop = '50%',
   iconRight = '12px',
@@ -126,7 +125,7 @@ export default function SearchBar({
       <form
         onSubmit={handleSubmit}
         className={styles.searchbar}
-        style={{ height, width }}
+        style={{ height }}
       >
         <InputGroup>
           {/* 下拉式選單 */}

@@ -34,8 +34,7 @@ export default function RankItem({
         <Image
           src={img}
           alt="熱門商品圖片"
-          width={200}
-          height={140}
+          fill
           style={{ objectFit: 'cover' }}
         />
       </div>

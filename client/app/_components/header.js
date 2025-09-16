@@ -91,19 +91,9 @@ export default function Header({ variant = 'dynamic' }) {
             />
           </Link>
           <div className={styles.headerRight}>
-            {/* searchbar */}
-            {/* <div
-              className={`${styles.searchbar} position-relative w200px me-2 ms-2`}
-            >
-              <input
-                type="text"
-                className={`${styles.input} rounded-pill`}
-                // value=""
-              />
-              <FontAwesomeIcon icon={faMagnifyingGlass} />
-            </div> */}
-            {/* 差RWD一起調整手機版 */}
-            <SearchBar className="me-2 ms-2" />
+            <div className={styles.searchbarWrapper}>
+              <SearchBar className="me-2 ms-2" />
+            </div>
             <div className={styles.item}>
               <div>
                 <Link href="/trip">越南探索</Link>

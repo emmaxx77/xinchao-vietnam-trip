@@ -1,0 +1,85 @@
+[
+  {
+    "id": 1,
+    "region": "北越",
+    "english": "Northern Vietnam",
+    "intro": "山河壯闊與人文底蘊兼具，既有世界自然遺產，也保留傳統文化的深度魅力。",
+    "cities": [
+      {
+        "name": "沙壩",
+        "desc": "雲霧山谷、層層梯田，少數民族村落風情濃厚。"
+      },
+      {
+        "name": "河內",
+        "desc": "法式老城與湖畔風光，傳統與現代交織的首都。"
+      },
+      {
+        "name": "下龍灣",
+        "desc": "搭船遊奇岩怪石，欣賞絕美海上石林。"
+      }
+    ],
+    "tripBtn": "查看北越行程",
+    "tripLink": "http://localhost:3000/trip?city=1&city=2&city=3&city=4&city=5&city=6",
+    "ticketBtn": "查看北越票券",
+    "ticketLink": "http://localhost:3000/ticket?page=1&city=1%2C2%2C3%2C4%2C5%2C6"
+  },
+  {
+    "id": 2,
+    "region": "中越",
+    "english": "Central Vietnam",
+    "intro": "融合歷史古都與海濱風情，浪漫與文化並存，旅行節奏恰到好處。",
+    "cities": [
+      {
+        "name": "順化",
+        "desc": "皇城遺跡見證王朝輝煌。"
+      },
+      {
+        "name": "峴港",
+        "desc": "細白沙灘與現代都市氛圍的結合。"
+      },
+      {
+        "name": "會安",
+        "desc": "燈籠河畔與古街巷弄，夜色溫暖迷人。"
+      }
+    ],
+    "tripBtn": "查看中越行程",
+    "tripLink": "http://localhost:3000/trip?city=7&city=8&city=9&city=10",
+    "ticketBtn": "查看中越票券",
+    "ticketLink": "http://localhost:3000/ticket?page=1&city=7%2C8%2C9%2C10"
+  },
+  {
+    "id": 3,
+    "region": "南越",
+    "english": "Southern Vietnam",
+    "intro": "活力四射、熱情洋溢，既是商業核心，也能展現多元的自然與文化樣貌。",
+    "cities": [
+      {
+        "name": "胡志明市",
+        "desc": "繁華都會，法式建築與熱鬧夜市。"
+      },
+      {
+        "name": "頭頓",
+        "desc": "臨海度假勝地，享受新鮮海鮮與無敵海景。"
+      },
+      {
+        "name": "大叻",
+        "desc": "以浪漫的湖泊、松林、花園和法式別墅聞名。"
+      }
+    ],
+    "tripBtn": "查看南越行程",
+    "tripLink": "http://localhost:3000/trip?city=11&city=12&city=13&city=14&city=15",
+    "ticketBtn": "查看南越票券",
+    "ticketLink": "http://localhost:3000/ticket?page=1&city=11%2C12%2C13%2C14%2C15"
+  },
+  {
+    "id": 4,
+    "region": "富國島",
+    "english": "Phu Quoc Island",
+    "intro": "富國島擁有令人驚嘆的碧藍海水與潔白沙灘，是越南最受歡迎的度假勝地。無論是浮潛看珊瑚、搭乘世界最長的跨海纜車，還是在沙灘上享受夕陽與椰子水，富國島總能帶來療癒與放鬆，是夢想中的南洋天堂。",
+    "cities": [],
+    "tripBtn": "查看富國島行程",
+    "tripLink": "http://localhost:3000/trip?city=16",
+    "ticketBtn": "查看富國島票券",
+    "ticketLink": "http://localhost:3000/ticket?page=1&city=16"
+  }
+]

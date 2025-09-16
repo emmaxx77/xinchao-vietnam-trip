@@ -12,11 +12,23 @@
   user-select: none;
   transition: all 0.2s ease;
 
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+
   .itemImg {
     position: relative;
+    width: 200px;
+    height: 140px;
     border-radius: 10px;
     overflow: hidden;
     transition: all 0.2s ease;
+
+    @media (max-width: 768px) {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/9;
+    }
 
     &::after {
       content: '';
@@ -29,6 +41,7 @@
       transition: all 0.2s ease; // 漸變效果
     }
   }
+
   .itemNumber {
     position: absolute;
     left: 0;
@@ -65,11 +78,12 @@
 
 .itemInfo {
   display: flex;
-  width: 365px;
+  width: 100%;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
   padding-right: 10px;
+
   h5 {
     color: var(--primary-800);
     font-size: 18px;
@@ -80,6 +94,15 @@
     font-size: 14px;
     font-weight: 400;
   }
+  @media (max-width: 768px) {
+    h5 {
+      font-size: 16px;
+    }
+    p {
+      font-size: 12px;
+    }
+  }
+
   .other {
     display: flex;
     justify-content: space-between;
@@ -87,7 +110,7 @@
     align-self: stretch;
     .score {
       color: var(--success-800);
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 400;
       .starIcon {
         font-weight: 900;
@@ -100,10 +123,27 @@
     .price {
       color: var(--warning-500);
       text-align: right;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 500;
       &::before {
         content: 'NTD';
+      }
+    }
+
+    @media (max-width: 768px) {
+      .score {
+        font-size: 16px;
+      }
+      .price {
+        font-size: 22px;
+      }
+    }
+    @media (max-width: 576px) {
+      .score {
+        font-size: 14px;
+      }
+      .price {
+        font-size: 18px;
       }
     }
   }
@@ -111,9 +151,9 @@
 
 .hoverInfo {
   position: absolute;
-  top: 45%; 
+  top: 45%;
   left: 37%;
-  transform: translate(-20%, 5px); 
+  transform: translate(-20%, 5px);
   width: 220px;
   padding: 10px;
   background: #fcfbcb;
@@ -122,7 +162,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 
   opacity: 0;
-  pointer-events: none; 
+  pointer-events: none;
   transition: all 0.25s ease;
   z-index: 99;
 
