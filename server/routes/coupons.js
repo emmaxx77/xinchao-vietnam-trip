@@ -58,7 +58,7 @@ router.get("/", async (req, res) => {
     // if (userId) {
     //   whereConditions.push(
     //     NOT EXISTS (
-    //       SELECT 1 FROM user_coupons uc 
+    //       SELECT 1 FROM user_coupons uc
     //       WHERE uc.user_id = ? AND uc.coupon_id = c.id
     //     )
     //   );
@@ -66,7 +66,9 @@ router.get("/", async (req, res) => {
     // }
 
     // const whereClause = WHERE ${whereConditions.join(" AND ")};
-    const whereClause = whereConditions.length ? "WHERE " + whereConditions.join(" AND ") : "";
+    const whereClause = whereConditions.length
+      ? "WHERE " + whereConditions.join(" AND ")
+      : "";
 
     // 計算總數：先看看總共有多少張優惠券
     const [countResult] = await connection.execute(
@@ -96,7 +98,11 @@ router.get("/", async (req, res) => {
         ${userId ? "uc.id AS user_coupon_id" : "NULL AS user_coupon_id"}
       FROM coupons c
       LEFT JOIN coupon_types ct ON c.type_id = ct.id
-      ${userId ? "LEFT JOIN user_coupons uc ON uc.coupon_id = c.id AND uc.user_id = ?" : ""}
+      ${
+        userId
+          ? "LEFT JOIN user_coupons uc ON uc.coupon_id = c.id AND uc.user_id = ?"
+          : ""
+      }
       ${whereClause}
       ORDER BY c.id DESC
       LIMIT ? OFFSET ?`;
@@ -803,6 +809,98 @@ router.post("/claim-bulk", async (req, res) => {
     if (connection_instance) {
       connection_instance.release();
     }
+  }
+});
+
+// 心理測驗的優惠券領取
+router.post("/claim-psych", async (req, res) => {
+  const connection_instance = await connection.getConnection();
+  try {
+    // 檢查登入狀態
+    let token = req.get("Authorization");
+    if (!token || !token.includes("Bearer ")) {
+      return res.status(401).json({
+        status: "error",
+        message: "需要登入才能領取心理測驗優惠券",
+      });
+    }
+
+    token = token.slice(7);
+    const decoded = jwt.verify(token, secretKey);
+    const userId = decoded.userId || decoded.id;
+
+    // 定義心理測驗專屬優惠券 ID (要等sql確定其id)
+    const psychCouponIds = [18, 19]; // 假設 TEST_TRIP01=101, TEST_TICKET01=102
+
+    const results = [];
+
+    await connection_instance.beginTransaction();
+
+    for (const coupon_id of psychCouponIds) {
+      // 查詢優惠券是否存在
+      const [couponResult] = await connection_instance.execute(
+        `SELECT id, code, name, is_active, valid_from, valid_until
+         FROM coupons 
+         WHERE id = ?`,
+        [coupon_id]
+      );
+
+      if (couponResult.length === 0) continue;
+
+      const coupon = couponResult[0];
+      const currentDate = new Date();
+      const validFrom = new Date(coupon.valid_from);
+      const validUntil = new Date(coupon.valid_until);
+
+      // 檢查狀態與期間
+      if (!coupon.is_active) continue;
+      if (currentDate < validFrom || currentDate > validUntil) continue;
+
+      // 檢查是否已領取過
+      const [existingResult] = await connection_instance.execute(
+        `SELECT id FROM user_coupons 
+         WHERE user_id = ? AND coupon_id = ?`,
+        [userId, coupon_id]
+      );
+      if (existingResult.length > 0) continue;
+
+      // 插入 user_coupons
+      const [insertResult] = await connection_instance.execute(
+        `INSERT INTO user_coupons (user_id, coupon_id, used_at)
+         VALUES (?, ?, NULL)`,
+        [userId, coupon_id]
+      );
+
+      results.push({
+        user_coupon_id: insertResult.insertId,
+        coupon_code: coupon.code,
+      });
+    }
+
+    await connection_instance.commit();
+
+    if (results.length === 0) {
+      return res.status(200).json({
+        status: "fail",
+        message: "已領取過心理測驗優惠券",
+      });
+    }
+
+    res.status(201).json({
+      status: "success",
+      message: "心理測驗優惠券領取成功",
+      data: results,
+    });
+  } catch (error) {
+    await connection_instance.rollback();
+    console.error("領取心理測驗優惠券錯誤:", error);
+
+    res.status(500).json({
+      status: "error",
+      message: "領取心理測驗優惠券失敗",
+    });
+  } finally {
+    connection_instance.release();
   }
 });
 

@@ -204,6 +204,62 @@ export function useCoupons() {
     }
   }
 
+  // ========== 領取心理測驗專屬優惠券 ==========
+  const claimPsychCoupon = async (resultType) => {
+    console.log('領取心理測驗優惠券:', resultType)
+
+    // 檢查登入狀態
+    if (!user && !authLoading) {
+      return {
+        success: false,
+        message: '請先登入才能領取專屬優惠券',
+      }
+    }
+
+    if (!resultType) {
+      return {
+        success: false,
+        message: '缺少測驗結果',
+      }
+    }
+
+    const url = `${API_BASE}/api/coupons/claim-psych`
+
+    try {
+      setLoading(true)
+
+      const result = await makeAuthenticatedRequest(url, {
+        method: 'POST',
+        body: JSON.stringify({
+          result_type: resultType,
+        }),
+      })
+
+      console.log('心理測驗領券回應:', result)
+
+      if (result.status === 'success') {
+        return {
+          success: true,
+          message: result.message || '心理測驗優惠券領取成功！',
+          data: result.data,
+        }
+      } else {
+        return {
+          success: false,
+          message: result.message || '心理測驗優惠券領取失敗',
+        }
+      }
+    } catch (error) {
+      console.error('心理測驗領券錯誤:', error)
+      return {
+        success: false,
+        message: '網路錯誤，請稍後再試',
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
   // ========== 驗證優惠券 ==========
   const validateCoupon = async (options = {}) => {
     console.log('驗證優惠券:', options)
@@ -395,6 +451,7 @@ export function useCoupons() {
     claimBulkCoupons,
     validateCoupon,
     useCoupon,
+    claimPsychCoupon,
   }
 }
 

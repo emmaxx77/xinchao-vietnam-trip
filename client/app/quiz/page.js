@@ -18,6 +18,7 @@ import Link from 'next/link.js'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation.js'
 import Image from 'next/image.js'
+import useCoupons from '@/hooks/use-coupons.js'
 
 export default function QuizPage() {
   const [started, setStarted] = useState(false)
@@ -27,6 +28,8 @@ export default function QuizPage() {
 
   const [trip, setTrip] = useState(null)
   const [ticket, setTicket] = useState(null)
+
+  const { claimPsychCoupon } = useCoupons()
 
   const router = useRouter()
 
@@ -66,6 +69,16 @@ export default function QuizPage() {
       return `http://localhost:3005/uploads/ticket_img/${path}`
     } else {
       return `/ticket_img/${path}`
+    }
+  }
+
+  const handleClaim = async () => {
+    const couponResult = await claimPsychCoupon(result)
+
+    if (couponResult.success) {
+      alert('成功領取心理測驗專屬優惠券！')
+    } else {
+      alert(couponResult.message)
     }
   }
 
@@ -229,7 +242,7 @@ export default function QuizPage() {
                 </div>
 
                 <div className={styles.resultBtn}>
-                  <button>領取專屬優惠券</button>
+                  <button onClick={handleClaim}>領取專屬優惠券</button>
                   <button onClick={again}>再測一次</button>
                   <button
                     onClick={() => {
