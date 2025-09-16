@@ -103,7 +103,7 @@ export default function Header({ variant = 'dynamic' }) {
           </Link>
           <div className={styles.headerRight}>
             {/* searchbar */}
-            <div className={styles.searchbar}>
+            <div className={styles.searchbarWrapper}>
               <SearchBar className="me-2 ms-2" />
             </div>
             <div className={styles.item}>
