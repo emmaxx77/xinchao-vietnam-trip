@@ -7,10 +7,10 @@ import {
   faMinus,
   faPlus,
   faTrash,
-  faHeart,
   faMapMarkerAlt,
   faCalendarAlt,
 } from '@fortawesome/free-solid-svg-icons'
+import FavoriteButton from '@/app/_components/favoritebutton'
 import Image from 'next/image'
 import styles from './cart-item.module.scss'
 
@@ -177,13 +177,19 @@ export default function CartItem({
         {/* 操作按鈕 */}
         <Col xs={2} lg={1}>
           <div className={styles.actionButtons}>
-            <Button
-              variant="link"
-              className={`${styles.actionButton} ${styles.favoriteButton}`}
-              title="加入收藏"
-            >
-              <FontAwesomeIcon icon={faHeart} />
-            </Button>
+            <FavoriteButton
+              ticketId={item.type === 'ticket' ? item.id : null}
+              tripId={item.type === 'trip' ? item.id : null}
+              width={18}
+              height={16}
+              style={{
+                padding: '0.25rem',
+                color: 'var(--warning-500)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            />
             <Button
               variant="link"
               className={`${styles.actionButton} ${styles.deleteButton}`}
