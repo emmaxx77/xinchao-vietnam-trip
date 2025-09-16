@@ -3,7 +3,14 @@
 import { useState, useEffect } from 'react'
 import { Badge, Button, Alert, Spinner } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faTag, faCalendarAlt } from '@fortawesome/free-solid-svg-icons'
+import {
+  faTag,
+  faCalendarAlt,
+  faReceipt,
+  faUser,
+  faDollarSign,
+  faCalendar,
+} from '@fortawesome/free-solid-svg-icons'
 import BsPagination from '@/app/_components/pagination'
 import styles from './member-orders-form.module.scss'
 import Image from 'next/image'
@@ -13,6 +20,7 @@ export default function MemberOrdersForm({ user, page }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [expandedOrders, setExpandedOrders] = useState(new Set())
+  const [isMobile, setIsMobile] = useState(false)
 
   // 分頁設定
   const itemsPerPage = 5
@@ -24,6 +32,20 @@ export default function MemberOrdersForm({ user, page }) {
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
   const paginatedOrders = orders.slice(startIndex, endIndex)
+
+  // 檢測螢幕尺寸
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    checkIsMobile()
+    window.addEventListener('resize', checkIsMobile)
+
+    return () => {
+      window.removeEventListener('resize', checkIsMobile)
+    }
+  }, [])
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -37,7 +59,7 @@ export default function MemberOrdersForm({ user, page }) {
           `http://localhost:3005/api/orders/user/${user.id}`,
           {
             headers: {
-              Authorization: `Bearer ${localStorage.getItem('token')}`,
+              Authorization: `Bearer ${localStorage.getItem('reactLoginToken')}`,
             },
           }
         )
@@ -171,50 +193,81 @@ export default function MemberOrdersForm({ user, page }) {
               >
                 <div className={styles.orderInfo}>
                   <div className={styles.orderNumber}>
-                    <strong>{order.order_number}</strong>
+                    <div className="d-flex align-items-center mb-1">
+                      <FontAwesomeIcon
+                        icon={faReceipt}
+                        className="me-2 text-primary"
+                      />
+                      <span className="fw-semibold text-muted">訂單編號：</span>
+                      <strong className="ms-1">{order.order_number}</strong>
+                    </div>
                     {order.items?.length > 0 && (
                       <small className={styles.itemCount}>
-                        {order.items.length} 個商品
+                        包含 {order.items.length} 個商品項目
                       </small>
                     )}
                   </div>
                   <div className={styles.orderMeta}>
-                    <span className={styles.contactName}>
-                      {order.contact_name}
-                    </span>
-                    <span className={styles.amount}>
-                      {order.discount_amount > 0 ? (
-                        <span>
-                          <span className="text-decoration-line-through text-muted">
-                            NT${' '}
-                            {Math.round(order.total_amount)?.toLocaleString()}
-                          </span>{' '}
-                          <span className="text-success">
+                    <div className="d-flex align-items-center mb-2">
+                      <FontAwesomeIcon
+                        icon={faUser}
+                        className="me-2 text-secondary"
+                      />
+                      <span className="text-muted">聯絡人：</span>
+                      <span className={`${styles.contactName} ms-1`}>
+                        {order.contact_name}
+                      </span>
+                    </div>
+                    <div className="d-flex align-items-center mb-2">
+                      <FontAwesomeIcon
+                        icon={faDollarSign}
+                        className="me-2 text-success"
+                      />
+                      <span className="text-muted">訂單金額：</span>
+                      <span className={`${styles.amount} ms-1`}>
+                        {order.discount_amount > 0 ? (
+                          <span>
+                            <span className="text-decoration-line-through text-muted me-2">
+                              NT${' '}
+                              {Math.round(order.total_amount)?.toLocaleString()}
+                            </span>
+                            <span className="text-success fw-semibold">
+                              NT${' '}
+                              {Math.round(order.final_amount)?.toLocaleString()}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="fw-semibold">
                             NT${' '}
                             {Math.round(order.final_amount)?.toLocaleString()}
                           </span>
-                        </span>
-                      ) : (
-                        <span>
-                          NT$ {Math.round(order.final_amount)?.toLocaleString()}
-                        </span>
-                      )}
-                    </span>
-                    {getStatusBadge(order.status)}
-                    <span className={styles.orderDate}>
-                      {formatDate(order.created_at)}
-                    </span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="d-flex align-items-center mb-2">
+                      <FontAwesomeIcon
+                        icon={faCalendar}
+                        className="me-2 text-info"
+                      />
+                      <span className="text-muted">下單時間：</span>
+                      <span className={`${styles.orderDate} ms-1`}>
+                        {formatDate(order.created_at)}
+                      </span>
+                      <div className={'ms-2 mb-1'}>
+                        {getStatusBadge(order.status)}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
                 <Button
                   variant="outline-primary"
-                  size="sm"
+                  size={isMobile ? 'sm' : 'sm'}
                   href={`/cart/checkout/success?orderId=${order.id}`}
                   className={styles.detailButton}
                   onClick={(e) => e.stopPropagation()} // 防止觸發展開
                 >
-                  查看詳情
+                  {isMobile ? '詳情' : '查看詳情'}
                 </Button>
               </div>
 
@@ -292,12 +345,36 @@ export default function MemberOrdersForm({ user, page }) {
 
                   {/* 訂單金額總結 */}
                   <div className={styles.orderSummary}>
+                    {/* 支付方式 */}
+                    <div className={styles.summaryRow}>
+                      <span>支付方式：</span>
+                      <span>
+                        {order.payment_method === 'ecpay'
+                          ? '綠界支付'
+                          : order.payment_method === 'credit_card'
+                            ? '信用卡'
+                            : order.payment_method || '未指定'}
+                      </span>
+                    </div>
+
+                    {/* 使用的優惠券 */}
+                    {order.coupon_code && (
+                      <div className={styles.summaryRow}>
+                        <span>使用優惠券：</span>
+                        <span className="text-primary">
+                          {order.coupon_code}
+                        </span>
+                      </div>
+                    )}
+
                     <div className={styles.summaryRow}>
                       <span>訂單金額（折扣前）：</span>
                       <span>
                         NT$ {Math.round(order.total_amount)?.toLocaleString()}
                       </span>
                     </div>
+
+                    {/* 優惠券折扣 */}
                     {order.discount_amount > 0 && (
                       <div className={`${styles.summaryRow} text-success`}>
                         <span>優惠券折扣：</span>
@@ -307,6 +384,7 @@ export default function MemberOrdersForm({ user, page }) {
                         </span>
                       </div>
                     )}
+
                     <div
                       className={`${styles.summaryRow} ${styles.finalAmount}`}
                     >
