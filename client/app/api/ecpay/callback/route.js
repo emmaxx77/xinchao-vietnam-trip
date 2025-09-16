@@ -20,6 +20,28 @@ export async function POST(request) {
       orderId,
     })
 
+    // 如果有真實的 orderId（付款成功後建立的訂單），呼叫後端更新訂單狀態為 paid
+    if (orderId && !orderId.startsWith('temp_')) {
+      try {
+        console.log('付款成功，更新訂單狀態為 paid:', orderId)
+        await fetch(`http://localhost:3005/api/orders/${orderId}/status`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            status: 'paid',
+            payment_info: {
+              payment_method: 'ecpay',
+              payment_date: new Date().toISOString(),
+            },
+          }),
+        })
+      } catch (error) {
+        console.error('更新訂單狀態失敗:', error)
+      }
+    }
+
     // 建立成功頁面 URL
     const baseUrl = new URL(request.url).origin
     const successPageUrl = orderId

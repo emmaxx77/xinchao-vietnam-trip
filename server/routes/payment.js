@@ -213,8 +213,8 @@ router.post("/ecpay", async (req, res) => {
       TotalAmount: totalAmount,
       TradeDesc: "Xincao Trip 旅遊服務",
       ItemName: itemNames,
-      ReturnURL: "http://localhost:3005/api/payment/ecpay/callback", // 後端回調
-      OrderResultURL: `http://localhost:3000/api/ecpay/callback?orderId=${orderId}`, // 前端 API 路由處理回調
+      ReturnURL: "payment-stage.ecpay.com.tw", // 付款結果通知回傳網址(這網址可能需要網路上的真實網址或IP，才能正確接收回傳結果)
+      OrderResultURL: `http://localhost:3000/api/ecpay/callback?orderId=${orderId}`, // 前端 API 路由處理callback
       ChoosePayment: "ALL",
       EncryptType: 1,
     };
