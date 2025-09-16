@@ -466,7 +466,7 @@ export default function CheckoutPage() {
 
     if (orderResult.status === 'success') {
       // 模擬付款成功，直接更新訂單狀態
-      await fetch(
+      const statusResponse = await fetch(
         `http://localhost:3005/api/orders/${orderResult.data.id}/status`,
         {
           method: 'PUT',
@@ -474,7 +474,7 @@ export default function CheckoutPage() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            status: 'paid',
+            status: 'completed',
             payment_info: {
               payment_method: 'credit_card',
               payment_date: new Date().toISOString(),
@@ -482,6 +482,16 @@ export default function CheckoutPage() {
           }),
         }
       )
+
+      const statusResult = await statusResponse.json()
+
+      if (statusResult.status !== 'success') {
+        throw new Error(
+          '更新訂單狀態失敗: ' + (statusResult.message || '未知錯誤')
+        )
+      }
+
+      console.log(`訂單 ${orderResult.data.id} 狀態已成功更新為 paid`)
 
       // 清空購物車和優惠券
       clearCart()
