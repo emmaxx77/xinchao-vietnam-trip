@@ -149,13 +149,14 @@ export default function HomePage() {
             <div className="title">
               <h1>心橋，越南輕旅行的溫暖選擇</h1>
               <h2>為你的下一趟越南旅程，找到靈感！</h2>
-              <SearchBar
-                placeholder={placeholderText}
-                width="550px"
-                height="50px"
-                iconTop="50%"
-                iconRight="16px"
-              />
+              <div className="searchbar-wrapper">
+                <SearchBar
+                  placeholder={placeholderText}
+                  height="50px"
+                  iconTop="50%"
+                  iconRight="16px"
+                />
+              </div>
             </div>
           </div>
           {/* main */}
@@ -227,7 +228,7 @@ export default function HomePage() {
               />
             </div>
             {/* 主題精選 */}
-            <div className="section">
+            <div className="section theme-sec">
               <div className="theme-title">
                 <Subtitle>主題精選：今天想要什麼樣的旅行？</Subtitle>
                 <div
@@ -273,14 +274,14 @@ export default function HomePage() {
             {/* 一週天氣 */}
             <div className="section">
               <div className="weather-block">
-                <div className="weather-text">
+                {/* <div className="weather-text">
                   <Subtitle>越南一週天氣</Subtitle>
                   <p>
                     心橋為你即時更新一週各地氣象資訊，整合天氣預報與旅遊地點，無論晴雨都能安心出遊，盡情享受每一刻旅行時光！
                   </p>
-                </div>
+                </div> */}
                 {/* 天氣元件 */}
-                <WeatherSection />
+                {/* <WeatherSection /> */}
               </div>
             </div>
           </div>

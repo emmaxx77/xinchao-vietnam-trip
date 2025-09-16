@@ -23,6 +23,9 @@
   &:hover {
     background-color: var(--success-500);
   }
+  @media (max-width: 576px) {
+    display: none;
+  }
 }
 
 .scrollContainer {

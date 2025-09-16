@@ -4,7 +4,35 @@
   align-items: center;
   justify-content: center;
   gap: 150px;
+  @media (max-width: 1200px) {
+    gap: 20px; /* 平板 */
+  }
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 40px; /* 平板 */
+  }
 
+  // 左邊地圖寬度RWD
+  .svgMap {
+    width: 100%;
+    min-width: 360px;
+    aspect-ratio: 359 / 729;
+
+    @media (max-width: 1200px) {
+      max-width: 320px;
+      min-width: 280px;
+      margin-left: 20px;
+    }
+    @media (max-width: 768px) {
+      max-width: 260px;
+    }
+    @media (max-width: 576px) {
+      min-width: 140px;
+      max-width: 210px;
+    }
+  }
+
+  // 地圖相關svg樣式
   .hover path {
     fill: #923819;
     stroke: #f7ebd7;
@@ -34,20 +62,7 @@
     filter: drop-shadow(2px 2px 4px rgba(41, 13, 0, 0.7));
   }
 
-  .city-names {
-    margin-top: 16px;
-    display: flex;
-    justify-content: space-around;
-  }
-
-  .cities {
-    font-size: 14px;
-    color: #f05a28;
-    font-weight: bold;
-    opacity: 0; /* 預設隱藏 */
-    transition: opacity 0.3s ease;
-  }
-
+  // 文字區塊
   .region-text {
     display: flex;
     flex-direction: column;
@@ -55,12 +70,17 @@
     align-items: center;
     gap: 40px;
     flex-grow: 1;
-    width: 612px;
+    width: 100%;
+    max-width: 612px;
+    @media (max-width: 992px) {
+      padding: 0 24px;
+    }
 
     .title {
       display: flex;
       color: var(--info-200);
-      gap: 25px;
+      gap: 26px;
+      align-items: center;
       h2 {
         font-size: 32px;
         font-weight: 500;
@@ -69,6 +89,24 @@
         font-size: 24px;
         margin-top: 3px;
         font-weight: 400;
+      }
+      @media (max-width: 992px) {
+        gap: 22px;
+        h2 {
+          font-size: 28px;
+        }
+        h3 {
+          font-size: 24px;
+        }
+      }
+      @media (max-width: 768px) {
+        gap: 18px;
+        h2 {
+          font-size: 24px;
+        }
+        h3 {
+          font-size: 20px;
+        }
       }
     }
     p {
@@ -88,6 +126,32 @@
         margin-bottom: 6px;
         span {
           margin-left: 6px;
+        }
+      }
+    }
+    @media (max-width: 1200px) {
+      gap: 22px;
+    }
+    @media (max-width: 768px) {
+      gap: 20px; /* 平板 */
+      p {
+        font-size: 16px;
+      }
+      .city {
+        p {
+          font-size: 14px;
+        }
+      }
+    }
+    @media (max-width: 576px) {
+      gap: 16px; /* 手機 */
+      p {
+        font-size: 14px;
+      }
+      .city {
+        width: 100%;
+        p {
+          font-size: 12px;
         }
       }
     }
@@ -126,6 +190,14 @@
           background-color: var(--warning-500);
           transition: all 0.2s ease;
         }
+      }
+    }
+
+    @media (max-width: 576px) {
+      gap: 6px;
+      button {
+        font-size: 14px;
+        font-weight: 500;
       }
     }
   }

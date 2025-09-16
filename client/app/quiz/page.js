@@ -52,6 +52,23 @@ export default function QuizPage() {
     setResult(topType)
   }
 
+  const getTripImageUrl = (path) => {
+    if (path.length > 25) {
+      // 新圖片，來源為後端 server
+      return `http://localhost:3005/uploads/trip_img/cover_images/${path}`
+    } else {
+      return `/trip_img/cover_images/${path}`
+    }
+  }
+
+  const getTicketImageUrl = (path) => {
+    if (path.length > 15) {
+      return `http://localhost:3005/uploads/ticket_img/${path}`
+    } else {
+      return `/ticket_img/${path}`
+    }
+  }
+
   useEffect(() => {
     if (!result) return
 
@@ -152,7 +169,7 @@ export default function QuizPage() {
                       <Link href={`http://localhost:3000/trip/${trip.id}`}>
                         <div className={styles.recommendCard}>
                           <Image
-                            src={`/trip_img/cover_images/${trip.file_name}`}
+                            src={getTripImageUrl(trip.file_name)}
                             alt="推薦行程圖"
                             width={270}
                             height={150}
@@ -183,7 +200,7 @@ export default function QuizPage() {
                       <Link href={`http://localhost:3000/ticket/${trip.id}`}>
                         <div className={styles.recommendCard}>
                           <Image
-                            src={`/ticket_img/${ticket.img_path}`}
+                            src={getTicketImageUrl(ticket.img_path)}
                             alt="推薦行程圖"
                             width={270}
                             height={150}

@@ -158,13 +158,8 @@ export default function VietnamMap() {
   return (
     <div className={styles['region-container']}>
       {/* 左側地圖 */}
-      <div className="w-64 h-64 text-red-500">
-        <svg
-          viewBox="0 0 359 729"
-          className="flex-shrink-0"
-          width={349}
-          height={722}
-        >
+      <div>
+        <svg viewBox="0 0 359 729" className={`${styles.svgMap} flex-shrink-0`}>
           {/* 北越區塊 */}
           <g
             id="north"
@@ -563,7 +558,7 @@ export default function VietnamMap() {
           <h2>{regionData.region}</h2>
           <h3>{regionData.english}</h3>
         </div>
-        <p className="mb-4">{regionData.intro}</p>
+        <p>{regionData.intro}</p>
         {regionData.cities && regionData.cities.length > 0 && (
           <ul className={`${styles['city']} list-disc pl-5 space-y-1`}>
             {regionData.cities.map((c, i) => (

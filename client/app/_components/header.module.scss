@@ -55,6 +55,14 @@
   align-items: center;
 }
 
+.searchbarWrapper {
+  display: flex;
+  justify-content: center;
+  min-width: 280px;
+  max-width: 330px;
+
+}
+
 .item {
   display: flex;
   gap: 1rem;

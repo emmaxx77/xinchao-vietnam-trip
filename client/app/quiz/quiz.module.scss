@@ -134,6 +134,7 @@
         }
         .resultText {
           color: #fff;
+          letter-spacing: 1px;
         }
 
         .recommendSec {
@@ -176,9 +177,9 @@
           }
 
           &:hover {
-            background-color: var(--info-50);
+            background-color: var(--info-200);
             img {
-              filter: brightness(1.2);
+              filter: brightness(1.1);
             }
           }
         }
