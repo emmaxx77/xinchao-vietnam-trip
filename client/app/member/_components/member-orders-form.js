@@ -21,17 +21,17 @@ export default function MemberOrdersForm({ user, page }) {
   const [error, setError] = useState(null)
   const [expandedOrders, setExpandedOrders] = useState(new Set())
   const [isMobile, setIsMobile] = useState(false)
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalCount: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  })
 
   // 分頁設定
-  const itemsPerPage = 5
+  const itemsPerPage = 10
   const currentPage = parseInt(page) || 1
-
-  // 計算分頁
-  const totalCount = orders.length
-  const totalPages = Math.ceil(totalCount / itemsPerPage)
-  const startIndex = (currentPage - 1) * itemsPerPage
-  const endIndex = startIndex + itemsPerPage
-  const paginatedOrders = orders.slice(startIndex, endIndex)
 
   // 檢測螢幕尺寸
   useEffect(() => {
@@ -56,7 +56,7 @@ export default function MemberOrdersForm({ user, page }) {
 
       try {
         const response = await fetch(
-          `http://localhost:3005/api/orders/user/${user.id}`,
+          `http://localhost:3005/api/orders/user/${user.id}?page=${currentPage}&limit=${itemsPerPage}`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('reactLoginToken')}`,
@@ -67,11 +67,17 @@ export default function MemberOrdersForm({ user, page }) {
         const result = await response.json()
 
         if (result.status === 'success') {
-          // 確保 orders 是陣列格式
-          const ordersArray = Array.isArray(result.data)
-            ? result.data
-            : result.data?.orders || []
-          setOrders(ordersArray)
+          // 後端返回的格式：{ orders: [...], pagination: {...} }
+          setOrders(result.data.orders || [])
+          setPagination(
+            result.data.pagination || {
+              currentPage: 1,
+              totalPages: 1,
+              totalCount: 0,
+              hasNextPage: false,
+              hasPrevPage: false,
+            }
+          )
         } else {
           setError(result.message || '獲取訂單資料失敗')
         }
@@ -84,7 +90,7 @@ export default function MemberOrdersForm({ user, page }) {
     }
 
     fetchOrders()
-  }, [user?.id])
+  }, [user?.id, currentPage, itemsPerPage])
 
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleString('zh-TW', {
@@ -165,7 +171,7 @@ export default function MemberOrdersForm({ user, page }) {
     <div className={styles.container}>
       <h4 className={styles.title}>我的訂單</h4>
 
-      {paginatedOrders.length === 0 ? (
+      {orders.length === 0 ? (
         <div className="text-center py-5">
           <p className="text-muted mb-4">您還沒有任何訂單</p>
           <Button variant="primary" href="/trip">
@@ -174,7 +180,7 @@ export default function MemberOrdersForm({ user, page }) {
         </div>
       ) : (
         <div className={styles.ordersContainer}>
-          {paginatedOrders.map((order) => (
+          {orders.map((order) => (
             <div key={order.id} className={styles.orderCard}>
               {/* 主要訂單資訊 */}
               <div
@@ -405,9 +411,14 @@ export default function MemberOrdersForm({ user, page }) {
         </div>
       )}
       {/* 分頁 */}
-      <div className="mt-3 d-flex justify-content-center">
-        <BsPagination page={currentPage} totalPages={totalPages} />
-      </div>
+      {pagination.totalPages > 1 && (
+        <div className="mt-3 d-flex justify-content-center">
+          <BsPagination
+            page={pagination.currentPage}
+            totalPages={pagination.totalPages}
+          />
+        </div>
+      )}
     </div>
   )
 }

@@ -6,15 +6,22 @@ import Link from 'next/link'
 import Image from 'next/image'
 import styles from './header.module.scss'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCartShopping } from '@fortawesome/free-solid-svg-icons'
+// RWD: 導入 faBars icon
+import {
+  faCartShopping,
+  faBars,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
 import UserAuthSection from './auth/user-auth-section'
 import { useCart } from '../../hooks/use-cart'
-
 import SearchBar from './searchBar'
+import { Offcanvas } from 'react-bootstrap'
 
 export default function Header({ variant = 'dynamic' }) {
   // activeTheme 狀態用來控制當前要套用的 class (navLight 或 navDark)
   const [activeTheme, setActiveTheme] = useState('navLight')
+  // RWD: 來控制手機版菜單的開合
+  const [menuOpen, setMenuOpen] = useState(false)
 
   // 使用 Cart Context
   const { cartData, getCartStats } = useCart()
@@ -73,6 +80,10 @@ export default function Header({ variant = 'dynamic' }) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [variant]) // 當 variant 屬性改變時，重新執行此 effect
 
+  // RWD 手機板menu開關
+  const handleClose = () => setMenuOpen(false)
+  const handleShow = () => setMenuOpen(true)
+
   return (
     <>
       <header>
@@ -91,6 +102,7 @@ export default function Header({ variant = 'dynamic' }) {
             />
           </Link>
           <div className={styles.headerRight}>
+            {/* searchbar */}
             <div className={styles.searchbarWrapper}>
               <SearchBar className="me-2 ms-2" />
             </div>
@@ -210,19 +222,69 @@ export default function Header({ variant = 'dynamic' }) {
                 {/* 隱藏的購物車hover小頁面 end*/}
               </div>
               {/* 點擊開啟認證模態框 */}
-              {/* <button className={styles.loginBtn} onClick={openAuthModal}>
-                登入/註冊
-              </button> */}
-
-              {/* 三明治選單 */}
-              {/* <button className={styles.shopCart} aria-label="menu">
-                <FontAwesomeIcon icon={faBars} />
-              </button> */}
 
               {/* ========== 用戶認證區域組件 ========== */}
-              <UserAuthSection styles={styles} theme={activeTheme} />
+              <div>
+                <UserAuthSection
+                  styles={styles}
+                  theme={activeTheme}
+                  mode="auto"
+                />
+              </div>
             </div>
+            {/* RWD: 三明治選單 (漢堡按鈕)，只在手機版顯示 */}
+            <button className={styles.hamburgerMenu} onClick={handleShow}>
+              <FontAwesomeIcon icon={faBars} />
+            </button>
           </div>
+          {/* RWD: 手機版彈出菜單 */}
+          <Offcanvas
+            show={menuOpen}
+            onHide={handleClose}
+            placement="start"
+            fullscreen
+            className={styles.mobileMenu}
+          >
+            <div className={styles.menuHeader}>
+              <Link href="/" onClick={handleClose}>
+                <Image
+                  src="/logo-mobile-dark.png"
+                  alt="xin-chao logo"
+                  width={100}
+                  height={45}
+                  style={{ objectFit: 'contain' }}
+                />
+              </Link>
+
+              <button className={styles.btnClose} onClick={handleClose}>
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            </div>
+
+            <div className={styles.menuItem}>
+              <Link href="/trip" onClick={handleClose}>
+                越南探索
+                <div className={styles.enname}>Trips</div>
+              </Link>
+              <Link href="/ticket" onClick={handleClose}>
+                精選票券
+                <div className={styles.enname}>Tickets</div>
+              </Link>
+              <Link href="/coupons" onClick={handleClose}>
+                優惠專區
+                <div className={styles.enname}>Coupons</div>
+              </Link>
+            </div>
+
+            {/* 手機版菜單的用戶認證區塊 */}
+            <div className={styles.menuLogin}>
+              <UserAuthSection
+                styles={styles}
+                theme={activeTheme}
+                mode="text"
+              />
+            </div>
+          </Offcanvas>
         </nav>
       </header>
     </>

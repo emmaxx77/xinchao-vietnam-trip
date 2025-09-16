@@ -393,16 +393,7 @@ router.put("/:id/status", async (req, res) => {
     let updateQuery = "UPDATE orders SET status = ?, updated_at = NOW()";
     let updateParams = [status];
 
-    // 如果是付款成功，記錄付款時間
-    if (status === "paid") {
-      updateQuery += ", paid_at = NOW()";
-    }
-
-    // 如果有付款資訊，記錄付款詳細資料
-    if (payment_info) {
-      updateQuery += ", payment_info = ?";
-      updateParams.push(JSON.stringify(payment_info));
-    }
+    // 如果需要記錄付款時間，可以使用 updated_at 欄位
 
     updateQuery += " WHERE id = ?";
     updateParams.push(id);

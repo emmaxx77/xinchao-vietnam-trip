@@ -6,6 +6,7 @@ import { useTicket } from '@/hooks/use-ticket'
 import styles from './sidebar.module.scss'
 import Slider from '@mui/material/Slider' //預算拉選元件
 import { type } from 'os'
+import Navbar from './navbar'
 
 export default function Sidebar() {
   const [openSections, setOpenSections] = useState({})
@@ -183,6 +184,7 @@ export default function Sidebar() {
 
   return (
     <>
+      <Navbar />
       {/* (1)Region篩選區 */}
       <div className={styles.secstyle1} id="sidebar">
         {regions.map((region) => (

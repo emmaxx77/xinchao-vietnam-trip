@@ -41,7 +41,7 @@ export default function Navbar() {
 
   return (
     <Row className="mb-4" id="ticket-list-navbar">
-      <Col md={3} className={styles.col}>
+      <Col className={styles.col}>
         <Dropdown onSelect={handleSelect} className={styles.filterWrapper}>
           <Image
             src="/ticket_img/filter-arrow.png"
@@ -60,15 +60,6 @@ export default function Navbar() {
             <Dropdown.Item eventKey="price-desc">價格由高到低</Dropdown.Item>
           </Dropdown.Menu>
         </Dropdown>
-      </Col>
-      <Col md={9} className="d-flex justify-content-between align-items-center">
-        <div className={styles.breadcrumb}>
-          <Link href="/" className={styles.breadcrumbItem}>
-            首頁
-          </Link>
-          <div>&nbsp;/&nbsp;精選票券</div>
-        </div>
-        <div className={styles.total}>共{pagination.total}項商品</div>
       </Col>
     </Row>
   )

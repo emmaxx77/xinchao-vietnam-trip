@@ -32,7 +32,11 @@ import { useAuth } from '@/hooks/use-auth'
  * @param {object} styles - Header的樣式對象
  * @param {string} theme - 主題 ('navLight' 或 'navDark')
  */
-export default function UserAuthSection({ styles, theme = 'navLight' }) {
+export default function UserAuthSection({
+  styles,
+  theme = 'navLight',
+  mode = 'auto',
+}) {
   // 從 AuthContext 獲取用戶狀態和相關函數
   const { user, logout, isLoading, getAvatarUrl } = useAuth()
   // 監看 user 狀態，有登入就存 user_id，沒登入就清掉
@@ -220,7 +224,16 @@ export default function UserAuthSection({ styles, theme = 'navLight' }) {
   return (
     <>
       <button className={styles.loginBtn} onClick={openAuthModal}>
-        登入/註冊
+        {mode === 'text' && <span>登入/註冊</span>}
+        {mode === 'icon' && <FontAwesomeIcon icon={faUser} />}
+        {mode === 'auto' && (
+          <>
+            <span className={styles.loginText}>登入/註冊</span>
+            <span className={styles.loginIcon}>
+              <FontAwesomeIcon icon={faUser} />
+            </span>
+          </>
+        )}
       </button>
 
       {/* 認證模態框 */}
