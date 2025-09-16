@@ -28,8 +28,59 @@ export default function CheckoutSuccessPage() {
       try {
         let response
 
+        // 如果 orderId 是 processing_ 開頭，表示需要先建立訂單
+        if (orderId && orderId.startsWith('processing_')) {
+          const actualMerchantTradeNo = orderId.replace('processing_', '')
+
+          // 從 sessionStorage 取得訂單資料
+          const storedOrderData = sessionStorage.getItem(
+            `orderData_${actualMerchantTradeNo}`
+          )
+
+          if (storedOrderData) {
+            try {
+              const orderDataForCreation = JSON.parse(storedOrderData)
+              console.log(
+                '從 sessionStorage 取得訂單資料:',
+                orderDataForCreation
+              )
+
+              // 呼叫後端建立訂單
+              const createResponse = await fetch(
+                'http://localhost:3005/api/orders',
+                {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(orderDataForCreation),
+                }
+              )
+
+              const createResult = await createResponse.json()
+
+              if (createResult.status === 'success') {
+                console.log('訂單建立成功:', createResult.data)
+                setOrderData(createResult.data)
+
+                // 清理 sessionStorage
+                sessionStorage.removeItem(`orderData_${actualMerchantTradeNo}`)
+                return
+              } else {
+                console.error('建立訂單失敗:', createResult.message)
+              }
+            } catch (parseError) {
+              console.error('解析 sessionStorage 資料失敗:', parseError)
+            }
+          }
+
+          // 如果建立訂單失敗，嘗試查詢現有訂單
+          response = await fetch(
+            `http://localhost:3005/api/orders/merchant/${actualMerchantTradeNo}`
+          )
+        }
         // 優先使用 orderId，如果沒有則使用 merchantTradeNo
-        if (orderId) {
+        else if (orderId && !orderId.startsWith('processing_')) {
           response = await fetch(`http://localhost:3005/api/orders/${orderId}`)
         } else if (merchantTradeNo) {
           response = await fetch(
@@ -38,13 +89,16 @@ export default function CheckoutSuccessPage() {
         } else {
           throw new Error('沒有提供 orderId 或 merchantTradeNo')
         }
-        const result = await response.json()
 
-        if (result.status === 'success') {
-          setOrderData(result.data)
-        } else {
-          console.error('獲取訂單資料失敗:', result.message)
-          setOrderData(null)
+        if (response) {
+          const result = await response.json()
+
+          if (result.status === 'success') {
+            setOrderData(result.data)
+          } else {
+            console.error('獲取訂單資料失敗:', result.message)
+            setOrderData(null)
+          }
         }
       } catch (error) {
         console.error('API 請求失敗:', error)
