@@ -51,6 +51,7 @@ router.get("/", async (req, res) => {
       "c.valid_from <= CURDATE()",
       "c.valid_until >= CURDATE()",
       `c.type_id IN (${applicableTypes.map(() => "?").join(",")})`,
+      "c.id NOT IN (18, 19)",
     ];
     let params = [...applicableTypes];
 
