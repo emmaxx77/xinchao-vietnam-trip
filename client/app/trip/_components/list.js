@@ -13,6 +13,7 @@ import HeartSolid from '@/public/heart-solid.png'
 import HeartOutline from '@/public/heart-outline.png'
 import Pagination from '../../_components/pagination.js'
 import FavoriteButton from '@/app/_components/favoritebutton'
+import styles from './navbar.module.scss'
 
 export default function TripList() {
   const { trips, setTrips, getAllTrips, isLoading, pagination } = useTrip()
@@ -102,88 +103,109 @@ export default function TripList() {
   // 取得資料後畫面
   if (!isLoading)
     return (
-      <Row className="g-4">
-        {trips.map((v) => {
-          return (
-            <Col key={v.id} md={4} className="mb-4">
-              <div style={{ position: 'relative' }}>
-                {/* 收藏愛心按鈕 */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '1rem',
-                    right: '1rem',
-                    zIndex: 1,
-                  }}
-                >
-                  <FavoriteButton tripId={v.id} />
-                </div>
-                <Link href={`/trip/${v.id}`} style={{ textDecoration: 'none' }}>
-                  <Card
-                    className="bg-transparent border-0 rounded-0"
-                    style={{ height: 625 }}
+      <>
+        <Row className={styles.top}>
+          <div className="d-flex justify-content-between align-items-end">
+            <div className={styles.breadcrumb}>
+              <Link href="/" className={styles.breadcrumbItem}>
+                首頁
+              </Link>
+              <div>&nbsp;/&nbsp;越南探索</div>
+            </div>
+            <div className={styles.total}>共{pagination.total}項商品</div>
+          </div>
+        </Row>
+        <Row className="g-4">
+          {trips.map((v) => {
+            return (
+              <Col key={v.id} md={4} className="mb-4">
+                <div style={{ position: 'relative' }}>
+                  {/* 收藏愛心按鈕 */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '1rem',
+                      right: '1rem',
+                      zIndex: 1,
+                    }}
                   >
-                    <Card.Img
-                      as={Image}
-                      variant="top"
-                      className="rounded-0"
-                      src={getImageUrl(v.file_name)}
-                      alt={v.name}
-                      width={330}
-                      height={470}
-                      style={{ objectFit: 'cover' }}
-                    />
-                    <Card.Body className="d-flex flex-column gap-2 ps-0 pe-0">
-                      <Card.Title
-                        style={{ textAlign: 'justify' }}
-                        className="fs-6"
+                    <FavoriteButton tripId={v.id} />
+                  </div>
+                  <Link
+                    href={`/trip/${v.id}`}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <Card className="bg-transparent border-0 rounded-0 h-100">
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '470px',
+                          position: 'relative',
+                        }}
                       >
-                        {v.name}
-                      </Card.Title>
-                      <Card.Text className="text-muted">
-                        {v.region} - {v.city} - {v.sub_cate}
-                      </Card.Text>
-                      <div className="mt-auto d-flex justify-content-between align-items-end">
-                        <div>
-                          <FontAwesomeIcon
-                            icon={faStar}
-                            className="text-warning"
-                          />
-                          <span
-                            className="ms-1"
-                            style={{
-                              color: 'var(--primary-800)',
-                              fontWeight: '600',
-                            }}
-                          >
-                            {v.review_count > 0
-                              ? `${Number(v.avg_rating || 0).toFixed(1)} (${v.review_count})`
-                              : '尚無評分'}
-                          </span>
-                        </div>
-                        <div className="text-end">
-                          <span>NTD </span>
-                          <span
-                            className="h5 fw-bold"
-                            style={{ color: 'var(--warning-500)' }}
-                          >
-                            {v.price.toLocaleString()}
-                          </span>
-                        </div>
+                        <Card.Img
+                          as={Image}
+                          variant="top"
+                          className="rounded-0"
+                          src={getImageUrl(v.file_name)}
+                          alt={v.name}
+                          fill
+                          style={{ objectFit: 'cover' }}
+                        />
                       </div>
-                    </Card.Body>
-                  </Card>
-                </Link>
-              </div>
-            </Col>
-          )
-        })}
-        <div className="d-flex justify-content-end mt-4">
-          <Pagination
-            totalPages={pagination.totalPages}
-            page={pagination.page}
-          />
-        </div>
-      </Row>
+
+                      <Card.Body className="d-flex flex-column gap-2 ps-0 pe-0">
+                        <Card.Title
+                          style={{ textAlign: 'justify' }}
+                          className="fs-6"
+                        >
+                          {v.name}
+                        </Card.Title>
+                        <Card.Text className="text-muted">
+                          {v.region} - {v.city} - {v.sub_cate}
+                        </Card.Text>
+                        <div className="mt-auto d-flex justify-content-between align-items-end">
+                          <div>
+                            <FontAwesomeIcon
+                              icon={faStar}
+                              className="text-warning"
+                            />
+                            <span
+                              className="ms-1"
+                              style={{
+                                color: 'var(--primary-800)',
+                                fontWeight: '600',
+                              }}
+                            >
+                              {v.review_count > 0
+                                ? `${Number(v.avg_rating || 0).toFixed(1)} (${v.review_count})`
+                                : '尚無評分'}
+                            </span>
+                          </div>
+                          <div className="text-end">
+                            <span>NTD </span>
+                            <span
+                              className="h5 fw-bold"
+                              style={{ color: 'var(--warning-500)' }}
+                            >
+                              {v.price.toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Link>
+                </div>
+              </Col>
+            )
+          })}
+          <div className="d-flex justify-content-center justify-content-md-end mt-4">
+            <Pagination
+              totalPages={pagination.totalPages}
+              page={pagination.page}
+            />
+          </div>
+        </Row>
+      </>
     )
 }

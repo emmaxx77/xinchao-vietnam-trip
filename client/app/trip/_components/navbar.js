@@ -52,15 +52,6 @@ export default function Navbar() {
           </Dropdown.Menu>
         </Dropdown>
       </Col>
-      <Col md={9} className="d-flex justify-content-between align-items-center">
-        <div className={styles.breadcrumb}>
-          <Link href="/" className={styles.breadcrumbItem}>
-            首頁
-          </Link>
-          <div>&nbsp;/&nbsp;越南探索</div>
-        </div>
-        <div className={styles.total}>共{pagination.total}項商品</div>
-      </Col>
     </Row>
   )
 }

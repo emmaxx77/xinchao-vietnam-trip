@@ -7,20 +7,18 @@ import Sidebar from './_components/sidebar'
 import Navbar from './_components/navbar'
 import TripList from './_components/list'
 import { Row, Col } from 'react-bootstrap'
-import { useEffect } from "react"
+import { useEffect } from 'react'
 
 export default function TripPage() {
-  
   return (
     <>
       <Header theme="navLight" scrollToDark={true} />
-      <div>
+      <div className={styles.banner}>
         <Image
           src="/trip_img/trip-idx1.png"
           alt="精選行程頁面橫幅"
-          width={1920}
-          height={620}
-          style={{ width: '100%', height: 'auto' }}
+          fill
+          style={{ objectFit: 'cover' }}
         />
       </div>
       <div className={styles.container}>
