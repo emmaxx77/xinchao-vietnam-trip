@@ -574,9 +574,6 @@ export default function CheckoutPage() {
   return (
     <>
       <Header variant="dark" />
-      {/* 進度條 */}
-      <CartProgress currentStep={2} />
-
       <Container
         className="py-4"
         style={{ backgroundColor: 'var(--background-main)' }}
@@ -584,6 +581,8 @@ export default function CheckoutPage() {
         <Row>
           {/* 左側：填寫資料區域 */}
           <Col lg={8} className="mb-4">
+            {/* 進度條 */}
+            <CartProgress currentStep={2} />
             {/* 客戶資料區域 */}
             <CustomerInfoSection
               customerInfo={customerInfo}

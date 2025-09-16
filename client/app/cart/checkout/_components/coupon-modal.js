@@ -195,8 +195,9 @@ export default function CouponModal({ show, onHide, userId }) {
         <Table hover responsive className="align-middle">
           <thead>
             <tr>
-              <th style={{ width: 56 }}></th>
-              <th>名稱</th>
+              <th style={{ width: 25 }}></th>
+              <th style={{ width: 160 }}>名稱</th>
+              <th>折扣</th>
               <th>使用期限</th>
               <th>狀態</th>
             </tr>
@@ -254,6 +255,9 @@ export default function CouponModal({ show, onHide, userId }) {
                           {c.applicable_to === 1 ? '適用於行程' : '適用於票券'}
                         </small>
                       )}
+                    </td>
+                    <td className={isExpiredTab ? 'text-muted' : ''}>
+                      {c.title}
                     </td>
                     <td className={isExpiredTab ? 'text-muted' : ''}>
                       {c.valid_until

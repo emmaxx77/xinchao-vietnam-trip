@@ -64,9 +64,10 @@ export default function CouponSection({
                   </p>
                   <p className="mb-0 text-muted small">
                     折扣:{' '}
-                    {selectedCoupon.discount_type === 'percentage'
+                    {/* {selectedCoupon.discount_type === 'percentage'
                       ? `${selectedCoupon.value}%`
-                      : `$${selectedCoupon.value}`}
+                      : `$${selectedCoupon.value}`} */}
+                    {selectedCoupon.title}
                     {discountAmount > 0 &&
                       ` (省下 $${discountAmount.toLocaleString()})`}
                   </p>
@@ -83,7 +84,7 @@ export default function CouponSection({
             className={`mb-3 d-flex align-items-center ${styles.couponBtn}`}
             onClick={() => onShowCouponChange(true)}
           >
-            使用優惠券折扣碼
+            選擇優惠券
           </Button>
 
           <Button

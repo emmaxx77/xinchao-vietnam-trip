@@ -242,7 +242,6 @@ export default function Header({ variant = 'dynamic' }) {
             show={menuOpen}
             onHide={handleClose}
             placement="start"
-            fullscreen
             className={styles.mobileMenu}
           >
             <div className={styles.menuHeader}>
