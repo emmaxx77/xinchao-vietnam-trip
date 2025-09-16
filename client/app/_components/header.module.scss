@@ -12,11 +12,16 @@
   z-index: 10;
   border-bottom: 1px solid #fff;
   transition: background-color 0.5s ease; //控制變色速度
+
+  @media (max-width: 576px) {
+    padding: 15px 15px;
+  }
 }
 
 .navDark {
   background-color: var(--info-50);
   transition: background-color 0.5s ease; //控制變色速度
+  color: var(--warning-500);
 
   .item a,
   .login a,
@@ -37,7 +42,7 @@
 
 .navLight {
   background-color: transparent;
-  color: var(--primary-800);
+  color: #fff;
 
   .item a,
   .login a,
@@ -53,6 +58,10 @@
   font-size: 16px;
   font-weight: 500;
   align-items: center;
+
+  @media (max-width: 576px) {
+    gap: 0;
+  }
 }
 
 .item {
@@ -68,6 +77,10 @@
       text-decoration: underline;
       color: #f54905;
     }
+  }
+
+  @media (max-width: 576px) {
+    display: none;
   }
 }
 
@@ -314,16 +327,8 @@
 }
 
 .searchbar {
-  width: 247px;
-  position: relative;
-  align-content: center;
-
-  svg {
-    position: absolute;
-    top: 50%;
-    right: 15px;
-    transform: translateY(-50%);
-    color: var(--warning-500);
+  @media (max-width: 576px) {
+    display: none;
   }
 }
 
@@ -338,6 +343,11 @@
     outline: none;
     border-color: transparent;
     background-color: #ffffffb3;
+  }
+}
+.userAuth {
+ @media (max-width: 576px) {
+    display: none;
   }
 }
 
@@ -434,5 +444,88 @@
     &:hover {
       background-color: var(--primary--100);
     }
+  }
+}
+
+// 手機版顯示漢堡選單
+.hamburgerMenu {
+  display: none; // 桌面版預設隱藏
+  background: none;
+  border: none;
+  color: inherit; // 顏色繼承自父層的 .navLight 或 .navDark
+  font-size: 1.5rem;
+  cursor: pointer;
+
+  @media (max-width: 576px) {
+    display: block; // 在手機版顯示
+  }
+}
+
+// 手機版彈出菜單
+.mobileMenu {
+  min-width: 431px;
+  padding: 20px 24px;
+  background-color: var(--info-50);
+}
+
+.menuHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--primary-200);
+}
+
+.btnClose {
+  color: var(--primary-300) !important;
+  background-color: transparent;
+  border: none;
+}
+
+.menuItem {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--primary-600);
+  font-size: 20px;
+  font-family: 'Noto Serif JP', sans-serif;
+  font-weight: 800;
+  margin: 20px 0;
+
+  .enname {
+    color: var(--primary-400);
+    font-size: 14px;
+    display: inline;
+    margin-left: 10px;
+  }
+}
+
+.menuLogin {
+  border-top: 1px solid var(--primary-200);
+
+  .loginBtn {
+    background-color: transparent;
+    color: var(--warning-500);
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Noto Serif JP', sans-serif;
+    padding: 20px 0;
+  }
+}
+
+.loginText {
+  display: inline;
+}
+.loginIcon {
+  display: none;
+}
+
+@media (max-width: 576px) {
+  .loginText {
+    display: none;
+  }
+  .loginIcon {
+    display: inline;
   }
 }
