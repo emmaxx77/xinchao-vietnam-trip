@@ -151,8 +151,8 @@
 
 .hoverInfo {
   position: absolute;
-  top: 45%;
-  left: 37%;
+  top: 58%;
+  left: 27%;
   transform: translate(-20%, 5px);
   width: 220px;
   padding: 10px;
@@ -171,11 +171,21 @@
     gap: 4px;
     align-items: center;
     margin: 4px 0;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     color: var(--primary-800);
     font-weight: 500;
     .icon {
       color: #ee930a;
+    }
+  }
+
+  @media (max-width: 768px) {
+    top: 3%;
+    left: 2%;
+  }
+  @media (max-width: 576px) {
+    p {
+      font-size: 0.6rem;
     }
   }
 }
