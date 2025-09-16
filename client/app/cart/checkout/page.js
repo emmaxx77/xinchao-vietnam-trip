@@ -394,6 +394,15 @@ export default function CheckoutPage() {
     const result = await response.json()
 
     if (result.status === 'success') {
+      // 將訂單資料存到 sessionStorage 供 callback 使用
+      if (result.data.orderData) {
+        sessionStorage.setItem(
+          `orderData_${result.data.merchantTradeNo}`,
+          JSON.stringify(result.data.orderData)
+        )
+        console.log('訂單資料已存到 sessionStorage:', result.data.orderData)
+      }
+
       // 建立隱藏表單，導向綠界付款頁面
       const form = document.createElement('form')
       form.method = 'POST'
@@ -474,7 +483,7 @@ export default function CheckoutPage() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            status: 'completed',
+            status: 'pending',
             payment_info: {
               payment_method: 'credit_card',
               payment_date: new Date().toISOString(),

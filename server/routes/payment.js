@@ -136,79 +136,24 @@ router.post("/ecpay", async (req, res) => {
       hour12: false,
     });
 
-    // 直接建立訂單（避免循環依賴）
-    // 注意：totalAmount 是折扣後金額，orderData.total_amount 才是原價
-    const originalTotal = orderData?.total_amount || totalAmount;
-    const discountAmount = orderData?.discount_amount || 0;
+    // 不預先建立訂單，將訂單資料存到 session 或臨時存儲
+    // 使用 MerchantTradeNo 作為 key 來識別
+    const orderDataForCallback = {
+      user_id: customerInfo.userId || null,
+      contact_name: customerInfo.name || null,
+      contact_phone: customerInfo.phone || null,
+      contact_email: customerInfo.email || null,
+      total_amount: orderData?.total_amount || totalAmount,
+      discount_amount: orderData?.discount_amount || 0,
+      final_amount: totalAmount,
+      coupon_code: orderData?.coupon_code || null,
+      coupon_user_id: orderData?.coupon_user_id || null,
+      items: orderData?.items || [],
+      merchant_trade_no: MerchantTradeNo,
+    };
 
-    const [orderResult] = await db.execute(
-      `
-      INSERT INTO orders (
-        user_id, order_number, contact_name, contact_phone, contact_email,
-        total_amount, discount_amount, final_amount, status, payment_method,
-        coupon_code, coupon_user_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'ecpay', ?, ?)
-    `,
-      [
-        customerInfo.userId || null,
-        MerchantTradeNo,
-        customerInfo.name || null,
-        customerInfo.phone || null,
-        customerInfo.email || null,
-        originalTotal, // 原價（折扣前）
-        discountAmount, // 折扣金額
-        totalAmount, // 最終金額（折扣後）
-        orderData?.coupon_code || null,
-        orderData?.coupon_user_id || null,
-      ]
-    );
-
-    const orderId = orderResult.insertId;
-
-    // 如果使用了優惠券，將其標記為已使用
-    if (orderData?.coupon_user_id && customerInfo.userId) {
-      try {
-        await db.execute(
-          `UPDATE user_coupons SET used_at = NOW() WHERE id = ? AND user_id = ?`,
-          [orderData.coupon_user_id, customerInfo.userId]
-        );
-        if (isDev) {
-          console.log(`優惠券 ${orderData.coupon_user_id} 已標記為已使用`);
-        }
-      } catch (error) {
-        console.error("標記優惠券為已使用時失敗:", error);
-      }
-    }
-
-    // 插入訂單商品明細 - 使用 orderData.items 而不是 items
     if (isDev) {
-      console.log("orderData.items:", orderData.items);
-    }
-
-    for (const item of orderData.items) {
-      if (isDev) {
-        console.log("處理商品項目:", item);
-      }
-      await db.execute(
-        `
-        INSERT INTO order_items (
-          order_id, item_type, quantity, unit_price, item_name,
-          selected_date, trip_id, ticket_id, ticket_spec_id, spec_text
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `,
-        [
-          orderId,
-          item.type || null,
-          item.quantity || 0,
-          item.price || 0,
-          item.name || null,
-          item.selected_date || null,
-          item.type === "trip" ? item.item_id || null : null,
-          item.type === "ticket" ? item.item_id || null : null,
-          item.type === "ticket" ? item.spec_id || null : null,
-          item.type === "ticket" ? item.specText || null : null,
-        ]
-      );
+      console.log("付款參數資料 (不建立訂單):", orderDataForCallback);
     }
 
     // 建立付款參數
@@ -224,7 +169,7 @@ router.post("/ecpay", async (req, res) => {
       TradeDesc: "Xincao Trip 旅遊服務",
       ItemName: itemNames,
       ReturnURL: "payment-stage.ecpay.com.tw", // 付款結果通知回傳網址(這網址可能需要網路上的真實網址或IP，才能正確接收回傳結果)
-      OrderResultURL: `http://localhost:3000/api/ecpay/callback?orderId=${orderId}`, // 前端 API 路由處理callback
+      OrderResultURL: `http://localhost:3000/api/ecpay/callback?merchantTradeNo=${MerchantTradeNo}`, // 前端 API 路由處理callback
       ChoosePayment: "ALL",
       EncryptType: 1,
     };
@@ -242,130 +187,12 @@ router.post("/ecpay", async (req, res) => {
       action: APIURL,
       params: AllParams,
       merchantTradeNo: MerchantTradeNo,
-      message: "綠界支付參數已產生",
+      orderData: orderDataForCallback, // 將訂單資料也回傳給前端，前端可以存到 sessionStorage
+      message: "綠界支付參數已產生（不預先建立訂單）",
     });
   } catch (error) {
     console.error("綠界支付建立失敗:", error);
     return errorResponse(res, error);
-  }
-});
-
-// POST /api/payment/ecpay/callback - 綠界支付callback處理
-router.post("/ecpay/callback", async (req, res) => {
-  try {
-    if (isDev) {
-      console.log("綠界支付回調接收:", req.body);
-    }
-
-    const {
-      MerchantTradeNo, // 商店交易編號
-      TradeNo, // 綠界交易編號
-      RtnCode, // 交易狀態碼
-      RtnMsg, // 交易訊息
-      TradeAmt, // 交易金額
-      PaymentDate, // 付款時間
-      PaymentType, // 付款方式
-      CheckMacValue, // 檢查碼
-    } = req.body;
-
-    // 驗證必要參數
-    if (!MerchantTradeNo || !RtnCode) {
-      console.error("綠界回調缺少必要參數");
-      return res.status(200).send("0|ERROR");
-    }
-
-    // TODO: 驗證 CheckMacValue 確保資料完整性
-    // const HashKey = "pwFHCqoQZGmho4w6"
-    // const HashIV = "EkRm7iFT261dpevs"
-    // 驗證邏輯...
-
-    // 準備付款資訊
-    const paymentInfo = {
-      trade_no: TradeNo,
-      payment_date: PaymentDate,
-      payment_type: PaymentType,
-      trade_amount: TradeAmt,
-      return_message: RtnMsg,
-    };
-
-    // 根據 RtnCode 更新訂單狀態
-    if (RtnCode === "1") {
-      // 付款成功
-      console.log(`訂單 ${MerchantTradeNo} 付款成功`);
-
-      try {
-        // 呼叫訂單更新 API
-        const updateResponse = await fetch(
-          `http://localhost:3005/api/orders/merchant/${MerchantTradeNo}`,
-          {
-            method: "GET",
-          }
-        );
-
-        if (updateResponse.ok) {
-          const orderData = await updateResponse.json();
-          const orderId = orderData.data.id;
-
-          // 更新訂單狀態為已付款
-          await fetch(`http://localhost:3005/api/orders/${orderId}/status`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              status: "paid",
-              payment_info: paymentInfo,
-            }),
-          });
-
-          console.log(`訂單 ${orderId} 狀態已更新為 paid`);
-        } else {
-          console.error(`找不到訂單: ${MerchantTradeNo}`);
-        }
-      } catch (error) {
-        console.error("更新訂單狀態失敗:", error);
-      }
-    } else {
-      // 付款失敗
-      console.log(`訂單 ${MerchantTradeNo} 付款失敗: ${RtnMsg}`);
-
-      try {
-        // 查詢訂單並更新為失敗狀態
-        const updateResponse = await fetch(
-          `http://localhost:3005/api/orders/merchant/${MerchantTradeNo}`,
-          {
-            method: "GET",
-          }
-        );
-
-        if (updateResponse.ok) {
-          const orderData = await updateResponse.json();
-          const orderId = orderData.data.id;
-
-          // 更新訂單狀態為失敗
-          await fetch(`http://localhost:3005/api/orders/${orderId}/status`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              status: "failed",
-              payment_info: paymentInfo,
-            }),
-          });
-
-          console.log(`訂單 ${orderId} 狀態已更新為 failed`);
-        }
-      } catch (error) {
-        console.error("更新訂單狀態失敗:", error);
-      }
-    }
-
-    // 回應綠界（必須回傳 "1|OK" 表示已正確接收）
-    res.status(200).send("1|OK");
-  } catch (error) {
-    console.error("處理綠界回調失敗:", error);
-    res.status(200).send("0|ERROR");
   }
 });
 

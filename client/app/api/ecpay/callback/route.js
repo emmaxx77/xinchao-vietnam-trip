@@ -8,38 +8,24 @@ export async function POST(request) {
     const formData = await request.formData()
     const searchParams = new URL(request.url).searchParams
 
-    // 嘗試從不同來源取得 orderId
-    let orderId =
-      searchParams.get('orderId') ||
-      formData.get('orderId') ||
-      formData.get('CustomField1') // 綠界自定義欄位
+    // 取得 merchantTradeNo
+    const merchantTradeNo =
+      searchParams.get('merchantTradeNo') ||
+      formData.get('MerchantTradeNo') ||
+      formData.get('merchantTradeNo')
 
     console.log('綠界支付回調參數:', {
       searchParams: Object.fromEntries(searchParams),
       formData: Object.fromEntries(formData),
-      orderId,
+      merchantTradeNo,
     })
 
-    // 如果有真實的 orderId（付款成功後建立的訂單），呼叫後端更新訂單狀態為 paid
-    if (orderId && !orderId.startsWith('temp_')) {
-      try {
-        console.log('付款成功，更新訂單狀態為 paid:', orderId)
-        await fetch(`http://localhost:3005/api/orders/${orderId}/status`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            status: 'paid',
-            payment_info: {
-              payment_method: 'ecpay',
-              payment_date: new Date().toISOString(),
-            },
-          }),
-        })
-      } catch (error) {
-        console.error('更新訂單狀態失敗:', error)
-      }
+    let orderId = null
+
+    // 因為這是 server-side route，無法直接存取 sessionStorage
+    // 將 merchantTradeNo 傳遞到客戶端頁面處理訂單建立
+    if (merchantTradeNo) {
+      orderId = `processing_${merchantTradeNo}` // 標記為處理中
     }
 
     // 建立成功頁面 URL
