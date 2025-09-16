@@ -25,13 +25,16 @@ export default function Footer() {
       <footer className={styles.footer}>
         <div className={styles.container}>
           <div className={styles.brand}>
-            <Image
-              src="/logo-pc-dark.png"
-              alt="xin-chao logo"
-              width={100}
-              height={45}
-              style={{ objectFit: 'contain' }}
-            />
+            <div className={styles.logo}>
+              <Image
+                src="/logo-pc-dark.png"
+                alt="xin-chao logo"
+                width={100}
+                height={45}
+              />
+              <div className={styles.copyright}>©2025 心橋旅遊版權所有</div>
+            </div>
+
             <div className={styles.socialIcons}>
               <Link
                 href="https://www.facebook.com"
