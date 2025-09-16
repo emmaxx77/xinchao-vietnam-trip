@@ -21,12 +21,23 @@
         color: var(--info-50);
         text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
         font-size: 50px;
+        @media (max-width: 768px) {
+          font-size: 40px;
+        }
+        @media (max-width: 576px) {
+          font-size: 32px;
+        }
       }
 
       // 測驗題數
       h2 {
         color: var(--info-50);
         text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+        @media (max-width: 768px) {
+          font-size: 24px;
+          display: block;
+          width: 300px;
+        }
       }
       p {
         color: var(--primary-900);
@@ -36,6 +47,12 @@
           color: #fff;
           text-shadow: 0 4px 4px rgba(75, 5, 5, 0.25);
           font-weight: 600;
+        }
+        @media (max-width: 768px) {
+          font-size: 18px;
+        }
+        @media (max-width: 576px) {
+          font-size: 16px;
         }
       }
       .quizBtn {
@@ -58,7 +75,6 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 0.5rem;
         background: #fff7f0;
         border: 2px solid #ffd4a8;
         border-radius: 100px;
@@ -82,29 +98,27 @@
 
 .ResultbackGround {
   background: linear-gradient(103deg, #eac891 12.84%, #d06223 88.36%);
-  height: calc(100vh - 80px);
+  min-height: calc(100vh - 80px);
+  height: auto;
   padding: 0;
   margin-top: 0.8rem;
 
-  @media (width < 1200px) {
-    height: 100vh;
+  @media (max-width: 1200px) {
+    min-height: 100vh;
+    height: auto;
   }
 
   .section {
     margin-top: 5rem;
     margin-bottom: 2rem;
+
     .result {
-      height: calc(100vh - 130px);
+      min-height: calc(100vh - 130px);
       display: flex;
-      // flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 40px;
-
-      // @media (width < 992px) {
-      //   flex-direction: column;
-      // }
-
+      padding: 0 20px;
       .img {
         display: flex;
         flex-direction: column;
@@ -139,9 +153,6 @@
 
         .recommendSec {
           display: flex;
-          // @media (width < 1200px) {
-          //   flex-direction: column;
-          // }
         }
 
         .recommendCard {
@@ -228,4 +239,45 @@
       }
     }
   }
+}
+
+@media (max-width: 1200px) {
+  .ResultbackGround .section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+    margin-bottom: 0;
+  }
+  .ResultbackGround .section .result {
+    flex-direction: column;
+    min-height: auto;
+    height: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .ResultbackGround .section {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .ResultbackGround .section .result .img {
+    width: 100%;
+  }
+  .ResultbackGround .section .result .img img {
+    width: 100%;
+    height: auto;
+  }
+
+  .ResultbackGround .section .result .recommend .recommendSec {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ResultbackGround .section .result .recommend .resultBtn button {
+    font-size: 1rem;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 576px) {
 }

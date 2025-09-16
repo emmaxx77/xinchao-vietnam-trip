@@ -274,7 +274,7 @@ export default function QuizPage() {
               label={`${current + 1}/${questions.length}`}
               variant="warning"
               style={{
-                width: '400px',
+                width: '340px',
                 height: '24px',
                 fontWeight: 'bold',
                 borderRadius: '12px',
