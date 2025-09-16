@@ -85,7 +85,17 @@ router.post("/ecpay", async (req, res) => {
     }
 
     // 產生商品名稱字串（綠界格式，多個商品用 # 分隔）
-    const itemNames = items.map((item) => item.name).join("#");
+    // 過濾掉可能影響 CheckMacValue 計算的特殊字符
+    const itemNames = items
+      .map((item) =>
+        item.name
+          .replace(/&/g, "and") // 替換 & 為 and
+          .replace(/=/g, "-") // 替換 = 為 -
+          .replace(/\?/g, "") // 移除 ?
+          .replace(/\s+/g, " ") // 標準化空格
+          .trim()
+      )
+      .join("#");
 
     // 綠界支付參數設定（測試環境）
     const MerchantID = "3002607";
