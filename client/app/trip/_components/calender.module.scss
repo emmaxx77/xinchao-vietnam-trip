@@ -1,13 +1,20 @@
 .calender {
-  width: 750px;
+  max-width: 750px;
+  width: 100%;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 8px;
   border: 1px solid #591d08;
   background: #fff;
-  box-shadow: 10px 6px 15px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 4px 4px 15px 0 rgba(99, 40, 17, 0.15);
   padding: 32px 46px;
+  user-select: none;
+
+  @media (max-width: 1200px) {
+    padding: 1rem;
+  }
   .cal {
     width: 100%;
     .calHead {
@@ -18,6 +25,9 @@
       .calTitle {
         font-weight: 700;
         font-size: 20px;
+        @media (max-width: 768px) {
+          font-size: 16px;
+        }
       }
       .btnMonth {
         cursor: pointer;
@@ -27,20 +37,22 @@
           color: var(--warning-500);
           font-size: 20px;
           margin-top: 4px;
+          @media (max-width: 768px) {
+            font-size: 16px;
+          }
         }
       }
     }
 
     .calGrid {
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 4px;
     }
 
     .calWd {
       background-color: var(--warning-500);
-      width: 88px;
-      height: 64px;
       color: #fff;
       display: flex;
       align-items: center;
@@ -52,13 +64,17 @@
 
     .calCell {
       min-height: 56px;
+      background-color: var(--info-50);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+      width: 100%;
     }
 
     .calDay {
-      width: 88px;
-      height: 64px;
       border: none;
-      background: var(--info-50);
+      background: transparent;
       cursor: pointer;
       font-weight: 600;
       outline: none;
@@ -66,49 +82,33 @@
         transform 0.05s ease,
         background-color 0.15s ease;
 
-      &.isToday {
-        color: var(--warning-500);
-        background: var(--info-50);
-      }
-
-      &:hover {
-        background: var(--warning-50);
-      }
-      &.isActive {
-        background: var(--warning-300);
-        color: #fff;
-      }
       &.isDisable {
         cursor: default;
-        background: var(--info-50);
+        background: transparent;
         color: #b4b4b4;
       }
 
       &.isToday {
         color: var(--warning-500);
-        background: var(--info-50);
+        background: transparent;
       }
+    }
+
+    .calCell:hover {
+      background: var(--warning-50);
+    }
+    .calCell.isActive {
+      background: var(--warning-300);
+      color: #fff;
+    }
+    .calDay.isActive {
+      background: var(--warning-300);
+      color: #fff;
     }
 
     .calEmpty {
       display: block;
-      width: 88px;
-      height: 64px;
       background: #f9f1e4; /* 你圖中空格的淺色 */
     }
-  }
-}
-
-/* RWD：窄螢幕縮小間距與字級 */
-@media (max-width: 480px) {
-  .cal .calGrid {
-    gap: 6px;
-  }
-  .cal .calDay {
-    font-size: 14px;
-  }
-  .cal .calWd {
-    padding: 8px 0;
-    font-size: 14px;
   }
 }
