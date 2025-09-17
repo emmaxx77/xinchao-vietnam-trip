@@ -28,6 +28,21 @@ body {
   margin-right: 0;
   padding: 2rem 114px;
   background-color: var(--info-50);
+  @media (max-width: 768px) {
+    padding: 2rem 0.5rem;
+  }
+}
+
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 20px;
+  @media (max-width: 992px) {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
 }
 
 .info {
@@ -36,9 +51,14 @@ body {
 }
 
 .title {
+  flex: 7;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  @media (max-width: 992px) {
+    flex: 0 0 100%;
+    width: 100%;
+  }
 }
 
 .titleName {
@@ -59,16 +79,26 @@ body {
 }
 
 .pointLi {
-  text-indent: -1.5em;
-  padding-left: 1.5em;
   line-height: 1.6;
   text-align: justify;
+  @media (max-width: 768px) {
+    margin-left: 1.5em;
+  }
 }
 
 .order {
+  flex: 5;
   border: 1px solid #828282;
   padding: 25px 45px;
   border-radius: 5px;
+  @media (max-width: 992px) {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  @media (max-width: 768px) {
+    padding: 1rem;
+    margin: 0 1rem;
+  }
 }
 
 .specsText {
@@ -149,6 +179,7 @@ input[type='number']::-webkit-outer-spin-button {
   color: #fff;
   padding: 12px 30px;
   border: 1px solid var(--warning-500);
+  margin-top: 5px;
 }
 
 .specsAccount {
@@ -278,4 +309,28 @@ input[type='number']::-webkit-outer-spin-button {
 .recTitle {
   margin-bottom: 13px;
   color: var(--warning-800);
+}
+
+.mobileCart {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  background-color: var(--info-50);
+  padding: 18px;
+  padding-right: 80px;
+  border-top: 1px solid #fff;
+  border-radius: 16px 16px 0 0;
+  .mobileCartBtn {
+    display: flex;
+    gap: 20px;
+    button {
+      border-radius: 4px;
+      padding: 12px 24px;
+    }
+  }
 }

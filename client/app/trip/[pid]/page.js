@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTrip } from '@/hooks/use-trip.js'
 import { useParams } from 'next/navigation'
 import { useRouter } from 'next/navigation'
@@ -66,6 +66,14 @@ export default function TripDetailPage() {
   const [isMobile, setIsMobile] = useState(false)
 
   const router = useRouter()
+  const cartRef = useRef()
+
+  const handleScroll = () => {
+    cartRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
 
   useEffect(() => {
     if (!pid) return // 確保 page 有值再執行
@@ -77,10 +85,8 @@ export default function TripDetailPage() {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 576)
     }
-
     // 初始化判斷
     handleResize()
-
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
@@ -101,6 +107,7 @@ export default function TripDetailPage() {
       addTripToCart(trip, amount, date)
     } else {
       alert('尚未選擇出發日期')
+      if (isMobile) handleScroll()
     }
   }
 
@@ -163,7 +170,7 @@ export default function TripDetailPage() {
         </Container>
         <div className={styles.sec2}>
           <Container>
-            <div className="d-flex flex-column g-5">
+            <div className="d-flex flex-column g-5" ref={cartRef}>
               <div className={styles.title}>
                 <h4 className={styles.titleName}>{trip?.name}</h4>
                 <div className={styles.addInfo}>
@@ -198,10 +205,12 @@ export default function TripDetailPage() {
                 <div
                   className={`d-flex flex-column justify-content-between ${styles.orderContent}`}
                 >
-                  <div className="d-flex gap-2 align-items-center fw-medium mt-3">
-                    <FontAwesomeIcon icon={faClock} />
-                    選擇出發日期：{' '}
-                    <span>{date?.toLocaleDateString('zh-TW')}</span>
+                  <div className={styles.selectDate}>
+                    <div>
+                      <FontAwesomeIcon icon={faClock} className='me-1'/>
+                      選擇出發日期：{' '}
+                      <span>{date?.toLocaleDateString('zh-TW')}</span>
+                    </div>
                     <p style={{ color: 'gray' }}>(NTD: {trip?.price})</p>
                   </div>
 
@@ -371,10 +380,7 @@ export default function TripDetailPage() {
           <div className={styles.mobileCart}>
             <FavoriteButton ticketId={trip?.id} width={24} height="100%" />
             <div className={styles.mobileCartBtn}>
-              <button
-                className={styles.specsCart}
-                onClick={() => addToCart()}
-              >
+              <button className={styles.specsCart} onClick={() => addToCart()}>
                 加入購物車
               </button>
               <button

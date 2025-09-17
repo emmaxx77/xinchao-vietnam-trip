@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
@@ -26,6 +26,7 @@ export default function TicketPidPage() {
   const router = useRouter()
   const [active, setActive] = useState('intro') //商品介紹虛擬元素區塊滑動
   const sections = ['intro', 'notice', 'review']
+  const [isMobile, setIsMobile] = useState(false)
 
   const {
     ticket,
@@ -39,11 +40,30 @@ export default function TicketPidPage() {
   } = useTicket()
   const { pid } = useParams()
 
+  const cartRef = useRef()
+  const handleScroll = () => {
+    cartRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+
   // ===取得單一票券===
   useEffect(() => {
     if (!pid) return
     getOneTicket(pid)
   }, [pid])
+
+  // 手機版寬度判斷(購物按鈕RWD)
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 576)
+    }
+    // 初始化判斷
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   // 預防報錯
   const points = ticket?.points || []
@@ -103,6 +123,7 @@ export default function TicketPidPage() {
 
     if (itemsToAdd.length === 0) {
       alert('請選擇數量')
+      if (isMobile) handleScroll()
       return
     }
 
@@ -198,15 +219,17 @@ export default function TicketPidPage() {
 
       <div className={styles.sec2}>
         <Container>
-          <Row className="g-5 pe-4">
-            <Col md={7} className={styles.title}>
+          <div className={styles.intro} ref={cartRef}>
+            <div className={styles.title}>
               <h4 className={styles.titleName}>{ticket?.name || '無資料'}</h4>
               <div className={styles.location}>
-                <FavoriteButton
-                  ticketId={ticket?.id}
-                  width={24}
-                  height="100%"
-                />
+                {!isMobile && (
+                  <FavoriteButton
+                    ticketId={ticket?.id}
+                    width={24}
+                    height="100%"
+                  />
+                )}
                 &nbsp;&nbsp;{ticket?.region_name || ''} -{' '}
                 {ticket?.city_name || ''} - {ticket?.act_name || ''}
               </div>
@@ -217,10 +240,11 @@ export default function TicketPidPage() {
                   </li>
                 ))}
               </div>
-            </Col>
+            </div>
 
-            <Col md={5} className={styles.order}>
-              <div className="d-flex flex-column gap-3 mb-5">
+            <div className={styles.order}>
+              <div className={styles.orderWrapper}></div>
+              <div className="d-flex flex-column gap-3">
                 <h6>
                   <FontAwesomeIcon icon={faGlobe} />
                   &nbsp;選擇方案
@@ -272,26 +296,28 @@ export default function TicketPidPage() {
                 </div>
               </div>
 
-              <div>
-                <div className="d-flex flex-column gap-2 mt-2">
-                  <button
-                    className={styles.specsCart}
-                    onClick={handleAddToCart}
-                  >
-                    加入購物車
-                  </button>
-                  <button
-                    className={styles.specsAccount}
-                    onClick={() => {
-                      router.push('/cart')
-                    }}
-                  >
-                    立即結帳
-                  </button>
+              {!isMobile && (
+                <div>
+                  <div className="d-flex flex-column gap-2 mt-2">
+                    <button
+                      className={styles.specsCart}
+                      onClick={handleAddToCart}
+                    >
+                      加入購物車
+                    </button>
+                    <button
+                      className={styles.specsAccount}
+                      onClick={() => {
+                        router.push('/cart')
+                      }}
+                    >
+                      立即結帳
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </Col>
-          </Row>
+              )}
+            </div>
+          </div>
         </Container>
       </div>
 
@@ -377,6 +403,26 @@ export default function TicketPidPage() {
           <Recommed products={tickets} type="ticket" imgPath="/ticket_img" />
         </Container>
       </div>
+
+      {/* 手機版下方的按鈕 */}
+      {isMobile && (
+        <div className={styles.mobileCart}>
+          <FavoriteButton ticketId={ticket?.id} width={24} height="100%" />
+          <div className={styles.mobileCartBtn}>
+            <button className={styles.specsCart} onClick={handleAddToCart}>
+              加入購物車
+            </button>
+            <button
+              className={styles.specsAccount}
+              onClick={() => {
+                router.push('/cart')
+              }}
+            >
+              立即結帳
+            </button>
+          </div>
+        </div>
+      )}
     </>
   )
 }
