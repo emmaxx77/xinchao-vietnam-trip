@@ -141,8 +141,23 @@ export default function UserAuthSection({
                 className={`chevron-icon ${theme === 'navDark' ? 'nav-dark' : 'nav-light'}`}
               />
             </div>
+            <div>
+              {mode === 'auto' && (
+                <span>
+                  <FontAwesomeIcon icon={faUser} />
+                </span>
+              )}
+            </div>
           </Dropdown.Toggle>
-
+          {/* 登入時menu為前往會員中心連結 */}
+          <Link href={'/member/profile'}>
+            {mode === 'text' && (
+              <span className={styles.menuMember}>
+                <FontAwesomeIcon icon={faUser} />
+                &nbsp;會員中心
+              </span>
+            )}
+          </Link>
           {/* 用戶下拉選單 */}
           <Dropdown.Menu
             style={{
@@ -225,7 +240,6 @@ export default function UserAuthSection({
     <>
       <button className={styles.loginBtn} onClick={openAuthModal}>
         {mode === 'text' && <span>登入/註冊</span>}
-        {mode === 'icon' && <FontAwesomeIcon icon={faUser} />}
         {mode === 'auto' && (
           <>
             <span className={styles.loginText}>登入/註冊</span>
