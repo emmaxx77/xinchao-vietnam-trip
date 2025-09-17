@@ -269,9 +269,10 @@ export default function MemberOrdersForm({ user, page }) {
                 <Button
                   variant="outline-primary"
                   size={isMobile ? 'sm' : 'sm'}
-                  href={`/cart/checkout/success?orderId=${order.id}`}
-                  className={styles.detailButton}
-                  onClick={(e) => e.stopPropagation()} // 防止觸發展開
+                  // href={`/cart/checkout/success?orderId=${order.id}`}
+                  // 點擊展開訂單詳情時，按鈕會保持高亮狀態 (styles.expanded)
+                  className={`${styles.detailButton} ${expandedOrders.has(order.id) ? styles.expanded : ''}`}
+                  // onClick={(e) => e.stopPropagation()} // 防止觸發展開
                 >
                   {isMobile ? '詳情' : '查看詳情'}
                 </Button>

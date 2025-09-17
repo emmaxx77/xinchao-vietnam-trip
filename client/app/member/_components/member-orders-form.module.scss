@@ -118,6 +118,13 @@
     border-color: var(--primary-500);
     color: white;
   }
+
+  // 展開狀態時保持 hover 樣式
+  &.expanded {
+    background-color: var(--primary-500);
+    border-color: var(--primary-500);
+    color: white;
+  }
 }
 
 .orderDetails {

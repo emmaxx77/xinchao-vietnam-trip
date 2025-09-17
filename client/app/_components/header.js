@@ -119,7 +119,8 @@ export default function Header({ variant = 'dynamic' }) {
             </div>
             <div className={styles.login}>
               <div className={styles.shopCartContainer}>
-                <Link href="/cart" className={styles.shopCart}>
+                {/* 先不放herf(/cart) */}
+                <Link href="" className={styles.shopCart}>
                   <FontAwesomeIcon icon={faCartShopping} />
                   {/* 購物車數量徽章（badge） */}
                   {cartStats.itemCount > 0 && (
@@ -142,7 +143,7 @@ export default function Header({ variant = 'dynamic' }) {
                       {/* 可滾動的商品列表區域 */}
                       <div className={styles.cartItemsContainer}>
                         <div className="card-group">
-                          {cartData.items.map((item, index) => (
+                          {cartData.items.map((item) => (
                             <div
                               key={`${item.type}-${item.id}-${item.selectedDate || item.specId}`}
                               className={styles.card}

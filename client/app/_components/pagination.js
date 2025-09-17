@@ -34,26 +34,51 @@ export default function BsPagination({ page = 1, totalPages = 0 }) {
             handleChangePage(newPage)
           }}
         />
-        {Array(displayTotalPages)
-          .fill(1)
-          .map((v, i) => {
-            const pageNum = i + 1
-            return (
+        {(() => {
+          // 顯示當前頁前後各2頁
+          if (displayTotalPages <= 5) {
+            // 總頁數 ≤ 5，顯示所有頁碼
+            return Array(displayTotalPages)
+              .fill(1)
+              .map((v, i) => {
+                const pageNum = i + 1
+                return (
+                  <Pagination.Item
+                    active={page === pageNum}
+                    key={pageNum}
+                    onClick={() => handleChangePage(pageNum)}
+                  >
+                    {pageNum}
+                  </Pagination.Item>
+                )
+              })
+          }
+
+          // 總頁數 > 5，只顯示當前頁前後各2頁
+          const pages = []
+          const start = Math.max(1, page - 2)
+          const end = Math.min(displayTotalPages, page + 2)
+
+          // 顯示當前範圍的頁碼
+          for (let i = start; i <= end; i++) {
+            pages.push(
               <Pagination.Item
-                active={page === pageNum}
-                key={pageNum}
-                onClick={() => {
-                  handleChangePage(pageNum)
-                }}
+                active={page === i}
+                key={i}
+                onClick={() => handleChangePage(i)}
               >
-                {pageNum}
+                {i}
               </Pagination.Item>
             )
-          })}
+          }
+
+          return pages
+        })()}
 
         <Pagination.Next
           onClick={() => {
-            const newPage = page < displayTotalPages ? page + 1 : displayTotalPages
+            const newPage =
+              page < displayTotalPages ? page + 1 : displayTotalPages
             handleChangePage(newPage)
           }}
         />
