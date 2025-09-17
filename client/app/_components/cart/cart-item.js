@@ -1,7 +1,7 @@
 'use client'
 
 import { Row, Col, Button, Form, Badge } from 'react-bootstrap'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faMinus,
@@ -9,6 +9,7 @@ import {
   faTrash,
   faMapMarkerAlt,
   faCalendarAlt,
+  faTicket,
 } from '@fortawesome/free-solid-svg-icons'
 import FavoriteButton from '@/app/_components/favoritebutton'
 import Image from 'next/image'
@@ -23,6 +24,21 @@ export default function CartItem({
   isSelected = true,
 }) {
   const [quantity, setQuantity] = useState(item.quantity || 1)
+  const [isMobile, setIsMobile] = useState(false)
+
+  // 檢測螢幕尺寸
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth <= 430)
+    }
+
+    checkIsMobile()
+    window.addEventListener('resize', checkIsMobile)
+
+    return () => {
+      window.removeEventListener('resize', checkIsMobile)
+    }
+  }, [])
 
   const handleQuantityChange = (newQuantity) => {
     if (newQuantity < 1) return
@@ -79,65 +95,96 @@ export default function CartItem({
 
   return (
     <div className={styles.cartItem}>
-      <Row className="align-items-center">
-        {/* 選取框 */}
-        <Col xs={1}>
-          <Form.Check
-            type="checkbox"
-            checked={isSelected}
-            onChange={(e) =>
-              onToggleSelect && onToggleSelect(itemKey, e.target.checked)
-            }
-          />
-        </Col>
-
-        {/* 商品圖片 */}
-        <Col xs={3} lg={2}>
-          <Image
-            src={getItemImage(item)}
-            alt={item.name}
-            width={180}
-            height={120}
-            className={`img-fluid ${styles.productImage}`}
-          />
-        </Col>
-
-        {/* 商品資訊 */}
-        <Col xs={8} lg={4}>
-          <div className={styles.productInfo}>
-            <h6 className={styles.title}>{item.name}</h6>
-            {item.location && (
-              <div className={styles.location}>
-                <FontAwesomeIcon icon={faMapMarkerAlt} className="me-1" />
-                {item.location}
+      {isMobile ? (
+        // 手機版佈局
+        <div className={styles.mobileCard}>
+          <div className={styles.cardContent}>
+            {/* 左側：勾選框 + 商品圖片 */}
+            <div className={styles.leftSection}>
+              <Form.Check
+                type="checkbox"
+                checked={isSelected}
+                onChange={(e) =>
+                  onToggleSelect && onToggleSelect(itemKey, e.target.checked)
+                }
+                className={styles.checkbox}
+              />
+              <div className={styles.imageContainer}>
+                <Image
+                  src={getItemImage(item)}
+                  alt={item.name}
+                  width={60}
+                  height={60}
+                  className={styles.productImage}
+                />
               </div>
-            )}
-            {item.type === 'trip' && item.selectedDate && (
-              <div className={styles.date}>
-                <FontAwesomeIcon icon={faCalendarAlt} className="me-1" />
-                {formatDate(item.selectedDate)}
-              </div>
-            )}
-            {item.type === 'ticket' && item.specText && (
-              <div className={styles.date}>
-                <FontAwesomeIcon icon={faCalendarAlt} className="me-1" />
-                {item.specText}
-              </div>
-            )}
-            {item.type && (
-              <Badge bg="warning" className="mt-1">
-                {item.type === 'trip' ? '旅遊行程' : '門票票券'}
-              </Badge>
-            )}
-          </div>
-        </Col>
-
-        {/* 數量調整 */}
-        <Col xs={6} lg={2}>
-          <div className={styles.quantityControls}>
-            <div className={`${styles.quantityLabel} px-3`}>
-              {getQuantityLabel(item, quantity)}
             </div>
+
+            {/* 右側：商品資訊 */}
+            <div className={styles.rightSection}>
+              {/* 商品標題和地點 */}
+              <div className={styles.productInfo}>
+                <h6 className={styles.title}>{item.name}</h6>
+                {item.location && (
+                  <div className={styles.subtitle}>
+                    <FontAwesomeIcon icon={faMapMarkerAlt} className="me-1" />
+                    {item.location}
+                  </div>
+                )}
+                {item.type === 'trip' && item.selectedDate && (
+                  <div className={styles.date}>
+                    <FontAwesomeIcon icon={faCalendarAlt} className="me-1" />
+                    {formatDate(item.selectedDate)}
+                  </div>
+                )}
+                {item.type === 'ticket' && item.specText && (
+                  <div className={styles.date}>
+                    <FontAwesomeIcon icon={faTicket} className="me-1" />
+                    {item.specText}
+                  </div>
+                )}
+                <div className={styles.quantityText}>成人 × {quantity}</div>
+              </div>
+
+              {/* 操作按鈕區域 */}
+              <div className={styles.actionSection}>
+                <div className={styles.actionButtons}>
+                  <FavoriteButton
+                    ticketId={item.type === 'ticket' ? item.id : null}
+                    tripId={item.type === 'trip' ? item.id : null}
+                    width={18}
+                    height={16}
+                    style={{
+                      padding: '0.25rem',
+                      color: 'var(--warning-500)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  />
+                  <Button
+                    variant="link"
+                    className={`${styles.actionButton} ${styles.deleteButton}`}
+                    onClick={() => onRemove(itemKey)}
+                    title="移除商品"
+                  >
+                    <FontAwesomeIcon icon={faTrash} size="lg" />
+                  </Button>
+                  {item.type && (
+                    <Badge bg="warning" className="ms-3 mb-1">
+                      {item.type === 'trip' ? '旅遊行程' : '門票票券'}
+                    </Badge>
+                  )}
+                </div>
+                <div className={styles.price}>
+                  NT${(item.price * quantity).toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 數量調整控制器（放在底部） */}
+          <div className={styles.quantityControl}>
             <Button
               variant="outline-secondary"
               size="sm"
@@ -145,9 +192,9 @@ export default function CartItem({
               disabled={quantity <= 1}
               className={styles.quantityButton}
             >
-              <FontAwesomeIcon icon={faMinus} size="xs" />
+              <FontAwesomeIcon icon={faMinus} />
             </Button>
-            <span className={styles.quantity}>{quantity}</span>
+            <span className={styles.quantityDisplay}>{quantity}</span>
             <Button
               variant="outline-secondary"
               size="sm"
@@ -155,52 +202,135 @@ export default function CartItem({
               disabled={quantity >= 99}
               className={styles.quantityButton}
             >
-              <FontAwesomeIcon icon={faPlus} size="xs" />
+              <FontAwesomeIcon icon={faPlus} />
             </Button>
           </div>
-        </Col>
-
-        {/* 價格 */}
-        <Col xs={4} lg={2}>
-          <div className={styles.priceSection}>
-            <div className={styles.mainPrice}>
-              NT${(item.price * quantity).toLocaleString()}
-            </div>
-            {quantity > 1 && (
-              <div className={styles.unitPrice}>
-                單價 NT${item.price.toLocaleString()}
-              </div>
-            )}
-          </div>
-        </Col>
-
-        {/* 操作按鈕 */}
-        <Col xs={2} lg={1}>
-          <div className={styles.actionButtons}>
-            <FavoriteButton
-              ticketId={item.type === 'ticket' ? item.id : null}
-              tripId={item.type === 'trip' ? item.id : null}
-              width={18}
-              height={16}
-              style={{
-                padding: '0.25rem',
-                color: 'var(--warning-500)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+        </div>
+      ) : (
+        // 桌面版佈局
+        <Row className="align-items-center">
+          {/* 選取框 */}
+          <Col xs={1}>
+            <Form.Check
+              type="checkbox"
+              checked={isSelected}
+              onChange={(e) =>
+                onToggleSelect && onToggleSelect(itemKey, e.target.checked)
+              }
             />
-            <Button
-              variant="link"
-              className={`${styles.actionButton} ${styles.deleteButton}`}
-              onClick={() => onRemove(itemKey)}
-              title="移除商品"
-            >
-              <FontAwesomeIcon icon={faTrash} />
-            </Button>
-          </div>
-        </Col>
-      </Row>
+          </Col>
+
+          {/* 商品圖片 */}
+          <Col xs={3} lg={2}>
+            <Image
+              src={getItemImage(item)}
+              alt={item.name}
+              width={180}
+              height={120}
+              className={`img-fluid ${styles.productImage}`}
+            />
+          </Col>
+
+          {/* 商品資訊 */}
+          <Col xs={8} lg={4}>
+            <div className={styles.productInfo}>
+              <h6 className={styles.title}>{item.name}</h6>
+              {item.location && (
+                <div className={styles.location}>
+                  <FontAwesomeIcon icon={faMapMarkerAlt} className="me-1" />
+                  {item.location}
+                </div>
+              )}
+              {item.type === 'trip' && item.selectedDate && (
+                <div className={styles.date}>
+                  <FontAwesomeIcon icon={faCalendarAlt} className="me-1" />
+                  {formatDate(item.selectedDate)}
+                </div>
+              )}
+              {item.type === 'ticket' && item.specText && (
+                <div className={styles.date}>
+                  <FontAwesomeIcon icon={faTicket} className="me-1" />
+                  {item.specText}
+                </div>
+              )}
+              {item.type && (
+                <Badge bg="warning" className="mt-1">
+                  {item.type === 'trip' ? '旅遊行程' : '門票票券'}
+                </Badge>
+              )}
+            </div>
+          </Col>
+
+          {/* 數量調整 */}
+          <Col xs={6} lg={2}>
+            <div className={styles.quantityControls}>
+              <div className={`${styles.quantityLabel} px-3`}>
+                {getQuantityLabel(item, quantity)}
+              </div>
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                onClick={() => handleQuantityChange(quantity - 1)}
+                disabled={quantity <= 1}
+                className={styles.quantityButton}
+              >
+                <FontAwesomeIcon icon={faMinus} size="xs" />
+              </Button>
+              <span className={styles.quantity}>{quantity}</span>
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                onClick={() => handleQuantityChange(quantity + 1)}
+                disabled={quantity >= 99}
+                className={styles.quantityButton}
+              >
+                <FontAwesomeIcon icon={faPlus} size="xs" />
+              </Button>
+            </div>
+          </Col>
+
+          {/* 價格 */}
+          <Col xs={4} lg={2}>
+            <div className={styles.priceSection}>
+              <div className={styles.mainPrice}>
+                NT${(item.price * quantity).toLocaleString()}
+              </div>
+              {quantity > 1 && (
+                <div className={styles.unitPrice}>
+                  單價 NT${item.price.toLocaleString()}
+                </div>
+              )}
+            </div>
+          </Col>
+
+          {/* 操作按鈕 */}
+          <Col xs={2} lg={1}>
+            <div className={styles.actionButtons}>
+              <FavoriteButton
+                ticketId={item.type === 'ticket' ? item.id : null}
+                tripId={item.type === 'trip' ? item.id : null}
+                width={18}
+                height={16}
+                style={{
+                  padding: '0.25rem',
+                  color: 'var(--warning-500)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              />
+              <Button
+                variant="link"
+                className={`${styles.actionButton} ${styles.deleteButton}`}
+                onClick={() => onRemove(itemKey)}
+                title="移除商品"
+              >
+                <FontAwesomeIcon icon={faTrash} />
+              </Button>
+            </div>
+          </Col>
+        </Row>
+      )}
     </div>
   )
 }
