@@ -63,6 +63,7 @@ export default function TripDetailPage() {
   // 一開始先不選日期(用來判斷選了才可以送出購物車)
   const [date, setDate] = useState(null)
   const [amount, setAmount] = useState(1)
+  const [isMobile, setIsMobile] = useState(false)
 
   const router = useRouter()
 
@@ -71,6 +72,18 @@ export default function TripDetailPage() {
     getOneTrip(pid)
     getAllTrips()
   }, [pid])
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 576)
+    }
+
+    // 初始化判斷
+    handleResize()
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const onIncrease = () => {
     setAmount(amount + 1)
@@ -142,19 +155,25 @@ export default function TripDetailPage() {
             &nbsp;/&nbsp;
             <div>{trip?.sub_cate}</div>
           </div>
-          <ImgCarousel images={img} product={trip} imgPath="/trip_img/cover_images" />
+          <ImgCarousel
+            images={img}
+            product={trip}
+            imgPath="/trip_img/cover_images"
+          />
         </Container>
         <div className={styles.sec2}>
           <Container>
-            <div className="d-flex flex-column g-5 pe-4">
+            <div className="d-flex flex-column g-5">
               <div className={styles.title}>
                 <h4 className={styles.titleName}>{trip?.name}</h4>
                 <div className={styles.addInfo}>
-                  <FavoriteButton
-                    ticketId={trip?.id}
-                    width={24}
-                    height="100%"
-                  />
+                  {!isMobile && (
+                    <FavoriteButton
+                      ticketId={trip?.id}
+                      width={24}
+                      height="100%"
+                    />
+                  )}
                   <div>
                     <FontAwesomeIcon icon={faLocationDot} className="me-2" />
                     {trip?.region} - {trip?.city} - {trip?.sub_cate}
@@ -164,8 +183,6 @@ export default function TripDetailPage() {
                     行程天數: {trip?.duration}天
                   </div>
                 </div>
-
-                {/* 加愛心圖案 我的最愛 */}
               </div>
               <div className={styles.order}>
                 <Calender
@@ -181,7 +198,7 @@ export default function TripDetailPage() {
                 <div
                   className={`d-flex flex-column justify-content-between ${styles.orderContent}`}
                 >
-                  <div className="d-flex gap-2 align-items-center fw-medium">
+                  <div className="d-flex gap-2 align-items-center fw-medium mt-3">
                     <FontAwesomeIcon icon={faClock} />
                     選擇出發日期：{' '}
                     <span>{date?.toLocaleDateString('zh-TW')}</span>
@@ -198,7 +215,7 @@ export default function TripDetailPage() {
                         {Number(trip?.price || 0) * Number(amount || 0)}
                       </span>
                     </div>
-                    <div className="d-flex flex-column gap-2 mt-5">
+                    <div className="d-flex flex-column gap-2 mt-lg-5">
                       <span style={{ color: '#828282' }}>數量</span>
                       <InputGroup className={styles.quantitySelector}>
                         <Button
@@ -236,25 +253,29 @@ export default function TripDetailPage() {
                           ＋
                         </Button>
                       </InputGroup>
-                      <button
-                        className={styles.specsCart}
-                        onClick={() => addToCart()}
-                      >
-                        加入購物車
-                      </button>
-                      <button
-                        className={styles.specsAccount}
-                        onClick={() => {
-                          if (date) {
-                            addToCart()
-                            router.push('/cart')
-                          } else {
-                            alert('尚未選擇出發日期')
-                          }
-                        }}
-                      >
-                        立即結帳
-                      </button>
+                      {!isMobile && (
+                        <div className={styles.cartBtn}>
+                          <button
+                            className={styles.specsCart}
+                            onClick={() => addToCart()}
+                          >
+                            加入購物車
+                          </button>
+                          <button
+                            className={styles.specsAccount}
+                            onClick={() => {
+                              if (date) {
+                                addToCart()
+                                router.push('/cart')
+                              } else {
+                                alert('尚未選擇出發日期')
+                              }
+                            }}
+                          >
+                            立即結帳
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -344,6 +365,34 @@ export default function TripDetailPage() {
             />
           </Container>
         </div>
+
+        {/* 手機版下方的按鈕 */}
+        {isMobile && (
+          <div className={styles.mobileCart}>
+            <FavoriteButton ticketId={trip?.id} width={24} height="100%" />
+            <div className={styles.mobileCartBtn}>
+              <button
+                className={styles.specsCart}
+                onClick={() => addToCart()}
+              >
+                加入購物車
+              </button>
+              <button
+                className={styles.specsAccount}
+                onClick={() => {
+                  if (date) {
+                    addToCart()
+                    router.push('/cart')
+                  } else {
+                    alert('尚未選擇出發日期')
+                  }
+                }}
+              >
+                立即結帳
+              </button>
+            </div>
+          </div>
+        )}
       </>
     )
 }

@@ -103,7 +103,11 @@ export default function Calender({
             const disabled = d && !isInRange(d)
 
             return (
-              <div key={i} className={style.calCell} role="gridcell">
+              <div
+                key={i}
+                className={`${style.calCell} ${active ? style.isActive : ''}`}
+                role="gridcell"
+              >
                 {d ? (
                   <button
                     type="button"
