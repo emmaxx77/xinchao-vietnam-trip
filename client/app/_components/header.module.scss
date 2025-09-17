@@ -69,6 +69,10 @@
   justify-content: center;
   min-width: 280px;
   max-width: 330px;
+
+  @media (max-width: 576px) {
+    display: none;
+  }
 }
 
 .item {
