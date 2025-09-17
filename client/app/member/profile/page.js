@@ -85,7 +85,7 @@ export default function MemberProfilePage() {
         }}
       >
         <Header variant="light" />
-        <Container className="py-4" style={{ height: '100vh' }}>
+        <Container className="py-4">
           <Row>
             {/* 左側邊欄 */}
             <Col lg={3} md={4} className="mb-4">

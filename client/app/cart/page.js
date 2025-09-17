@@ -352,7 +352,7 @@ export default function CartPage() {
         ) : (
           /* 使用 CartContainer 組件 - 完整 Card 佈局 */
           <Row className="justify-content-center">
-            <Col xs={4} sm={6} md={8} lg={10} xl={12}>
+            <Col xs={12} sm={12} md={8} lg={10} xl={12}>
               <CartContainer
                 cartItems={cartItems}
                 selectedItems={selectedItems}
