@@ -101,9 +101,86 @@ body {
   height: 4px;
   display: block;
   margin: 0;
-  
+
   // 確保 SVG 在所有裝置上都能正確顯示
   @media (max-width: 576px) {
     height: 3px;
+  }
+}
+
+// 手機版 Footer 樣式 (≤430px)
+.mobileFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobileActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.mobileCheckbox {
+  font-size: 14px;
+
+  label {
+    cursor: pointer;
+    padding-left: 8px;
+    font-size: 14px;
+  }
+}
+
+.mobileDeleteButton {
+  font-size: 13px;
+  padding: 4px 8px;
+  text-decoration: none;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.mobileTotalSection {
+  text-align: center;
+}
+
+.mobileTotalText {
+  font-size: 14px;
+  color: var(--primary-900);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 8px;
+
+  .mobileTotalAmount {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--warning-500);
+  }
+}
+
+.mobileCheckoutButton {
+  width: 100%;
+  padding: 12px;
+  font-weight: bold;
+  background-color: var(--warning-500);
+  border-color: var(--warning-500);
+  color: white;
+  font-size: 16px;
+  border-radius: 8px;
+
+  &:hover {
+    background-color: #b85520;
+    border-color: #b85520;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    background-color: var(--warning-500);
+    border-color: var(--warning-500);
   }
 }

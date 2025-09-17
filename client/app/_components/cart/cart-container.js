@@ -1,6 +1,7 @@
 'use client'
 
 import { Card, Row, Col, Form, Button } from 'react-bootstrap'
+import { useState, useEffect } from 'react'
 import CartItem from './cart-item'
 import styles from './cart-container.module.scss'
 
@@ -16,6 +17,21 @@ export default function CartContainer({
   onCheckout,
   calculateSelectedTotal,
 }) {
+  const [isMobile, setIsMobile] = useState(false)
+
+  // 檢測螢幕尺寸
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth <= 430)
+    }
+
+    checkIsMobile()
+    window.addEventListener('resize', checkIsMobile)
+
+    return () => {
+      window.removeEventListener('resize', checkIsMobile)
+    }
+  }, [])
   return (
     <Card className={`${styles.cartContainer}`}>
       {/* Card Header 包含購物車標題 */}
@@ -84,50 +100,96 @@ export default function CartContainer({
 
       {/* Card Footer 底部操作區 */}
       <Card.Footer className={styles.cartFooter}>
-        <Row className="align-items-center">
-          {/* 左側：全選和刪除 */}
-          <Col md={6}>
-            <div className="d-flex align-items-center">
+        {isMobile ? (
+          // 手機版佈局 - 垂直排列
+          <div className={styles.mobileFooter}>
+            {/* 上半部：全選和刪除 */}
+            <div className={styles.mobileActions}>
               <Form.Check
                 type="checkbox"
                 id="select-all"
                 label={`全選 (${selectedItems.size})`}
                 checked={selectAll && cartItems.length > 0}
                 onChange={(e) => onToggleSelectAll(e.target.checked)}
-                className={`me-2 mt-2 ${styles.checkboxLabel}`}
+                className={styles.mobileCheckbox}
               />
-              <span className={`${styles.spanLine}`}>|</span>
               <Button
                 variant="link"
-                className={`text-danger ms-2 mt-1 ${styles.deleteButton}`}
+                className={`text-danger ${styles.mobileDeleteButton}`}
                 onClick={onRemoveSelected}
                 disabled={selectedItems.size === 0}
               >
                 刪除已選項目
               </Button>
             </div>
-          </Col>
 
-          {/* 右側：總計和結帳按鈕 */}
-          <Col md={6}>
-            <div className="d-flex align-items-center justify-content-end">
-              <span className={`me-4 ${styles.totalText}`}>
+            {/* 下半部：總計 */}
+            <div className={styles.mobileTotalSection}>
+              <span className={styles.mobileTotalText}>
                 {selectedItems.size} 件商品合計：
-                <span className={styles.totalAmount}>
+                <span className={styles.mobileTotalAmount}>
                   NT${calculateSelectedTotal().toLocaleString()}
                 </span>
               </span>
-              <Button
-                size="lg"
-                className={styles.checkoutButton}
-                onClick={onCheckout}
-                disabled={selectedItems.size === 0}
-              >
-                前往結帳
-              </Button>
             </div>
-          </Col>
-        </Row>
+
+            {/* 結帳按鈕 */}
+            <Button
+              size="lg"
+              className={styles.mobileCheckoutButton}
+              onClick={onCheckout}
+              disabled={selectedItems.size === 0}
+            >
+              前往結帳
+            </Button>
+          </div>
+        ) : (
+          // 桌面版佈局
+          <Row className="align-items-center">
+            {/* 左側：全選和刪除 */}
+            <Col md={6}>
+              <div className="d-flex align-items-center">
+                <Form.Check
+                  type="checkbox"
+                  id="select-all"
+                  label={`全選 (${selectedItems.size})`}
+                  checked={selectAll && cartItems.length > 0}
+                  onChange={(e) => onToggleSelectAll(e.target.checked)}
+                  className={`me-2 mt-2 ${styles.checkboxLabel}`}
+                />
+                <span className={`${styles.spanLine}`}>|</span>
+                <Button
+                  variant="link"
+                  className={`text-danger ms-2 mt-1 ${styles.deleteButton}`}
+                  onClick={onRemoveSelected}
+                  disabled={selectedItems.size === 0}
+                >
+                  刪除已選項目
+                </Button>
+              </div>
+            </Col>
+
+            {/* 右側：總計和結帳按鈕 */}
+            <Col md={6}>
+              <div className="d-flex align-items-center justify-content-end">
+                <span className={`me-4 ${styles.totalText}`}>
+                  {selectedItems.size} 件商品合計：
+                  <span className={styles.totalAmount}>
+                    NT${calculateSelectedTotal().toLocaleString()}
+                  </span>
+                </span>
+                <Button
+                  size="lg"
+                  className={styles.checkoutButton}
+                  onClick={onCheckout}
+                  disabled={selectedItems.size === 0}
+                >
+                  前往結帳
+                </Button>
+              </div>
+            </Col>
+          </Row>
+        )}
       </Card.Footer>
     </Card>
   )
