@@ -345,9 +345,9 @@ export default function MemberProfileForm({ user }) {
                       disabled={isSubmitting}
                     >
                       <option value="">請選擇</option>
-                      <option value="male">男性</option>
-                      <option value="female">女性</option>
-                      <option value="other">其他</option>
+                      <option value="男性">男性</option>
+                      <option value="女性">女性</option>
+                      <option value="其他">其他</option>
                     </Form.Select>
                   </Form.Group>
                 </Col>
