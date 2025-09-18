@@ -225,7 +225,7 @@ export default function Header({ variant = 'dynamic' }) {
               {/* 點擊開啟認證模態框 */}
 
               {/* ========== 用戶認證區域組件 ========== */}
-              <div>
+              <div className="">
                 <UserAuthSection
                   styles={styles}
                   theme={activeTheme}

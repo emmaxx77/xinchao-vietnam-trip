@@ -538,18 +538,18 @@
   font-weight: 700;
 }
 
-.loginText {
+.loginPc {
   display: inline;
 }
-.loginIcon {
+.loginMobile {
   display: none;
 }
 
 @media (max-width: 576px) {
-  .loginText {
+  .loginPc {
     display: none;
   }
-  .loginIcon {
+  .loginMobile {
     display: inline;
   }
 }

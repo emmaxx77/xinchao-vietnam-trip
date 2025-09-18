@@ -141,10 +141,10 @@ export default function UserAuthSection({
                 className={`chevron-icon ${theme === 'navDark' ? 'nav-dark' : 'nav-light'}`}
               />
             </div>
-            <div>
+            <div style={{paddingBottom: '1px'}}>
               {mode === 'auto' && (
-                <span>
-                  <FontAwesomeIcon icon={faUser} />
+                <span className={styles.loginMobile}>
+                  <FontAwesomeIcon icon={faUser} className="me-2" />
                 </span>
               )}
             </div>
@@ -242,8 +242,8 @@ export default function UserAuthSection({
         {mode === 'text' && <span>登入/註冊</span>}
         {mode === 'auto' && (
           <>
-            <span className={styles.loginText}>登入/註冊</span>
-            <span className={styles.loginIcon}>
+            <span className={styles.loginPc}>登入/註冊</span>
+            <span className={styles.loginMobile}>
               <FontAwesomeIcon icon={faUser} />
             </span>
           </>
