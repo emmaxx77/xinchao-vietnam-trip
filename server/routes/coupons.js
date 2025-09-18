@@ -26,7 +26,7 @@ router.get("/", async (req, res) => {
   try {
     const { scope = "all", page = 1 } = req.query;
     const pageNum = Math.max(parseInt(page) || 1, 1);
-    const limit = 12;
+    const limit = 6;
     const offset = (pageNum - 1) * limit;
 
     // 商品類型(分類優惠券適用範圍)
@@ -82,6 +82,21 @@ router.get("/", async (req, res) => {
 
     const total = countResult[0].total;
     const totalPages = Math.ceil(total / limit);
+
+    // 計算未領取總數
+    let unclaimedTotal = total;
+    if (userId) {
+      const [unclaimedResult] = await connection.execute(
+        `SELECT COUNT(*) as unclaimed
+     FROM coupons c
+     LEFT JOIN coupon_types ct ON c.type_id = ct.id
+     LEFT JOIN user_coupons uc ON uc.coupon_id = c.id AND uc.user_id = ?
+     ${whereClause}
+     AND uc.id IS NULL`, // ★ 沒有領取過的
+        [userId, ...params]
+      );
+      unclaimedTotal = unclaimedResult[0].unclaimed;
+    }
 
     // 取得優惠券列表：從資料庫中取得優惠券資料
     let couponsQuery = `
@@ -140,6 +155,7 @@ router.get("/", async (req, res) => {
       data: formattedCoupons,
       pagination: {
         total,
+        unclaimedTotal,
         page: pageNum,
         limit,
         totalPages: Math.max(totalPages, 1),
