@@ -2,17 +2,26 @@
 
 import React, { useState, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { useTicket } from '@/hooks/use-ticket'
+// import { useTicket } from '@/hooks/use-ticket'
 import { Row, Col, Dropdown } from 'react-bootstrap'
 import Image from 'next/image'
 import styles from './navbar.module.scss'
-import Link from 'next/link'
 
 export default function Navbar() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [selectedSort, setSelectedSort] = useState('排序')
-  const { pagination } = useTicket()
+  const [isMobile, setIsMobile] = useState(false)
+  // const { pagination } = useTicket()
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 576)
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const handleSelect = (eventKey, event) => {
     setSelectedSort(event.target.textContent)
@@ -40,11 +49,15 @@ export default function Navbar() {
   }, [sort])
 
   return (
-    <Row className="mb-4" id="ticket-list-navbar">
+    <Row id="ticket-list-navbar">
       <Col className={styles.col}>
         <Dropdown onSelect={handleSelect} className={styles.filterWrapper}>
           <Image
-            src="/ticket_img/filter-arrow.png"
+            src={
+              isMobile
+                ? '/ticket_img/filter-arrow-dark.png'
+                : '/ticket_img/filter-arrow.png'
+            }
             alt="排序圖示"
             width={18}
             height={18}

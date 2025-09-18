@@ -7,6 +7,7 @@ import styles from './sidebar.module.scss'
 import Slider from '@mui/material/Slider' //預算拉選元件
 import { type } from 'os'
 import Navbar from './navbar'
+import { Offcanvas } from 'react-bootstrap'
 
 export default function Sidebar() {
   const [openSections, setOpenSections] = useState({})
@@ -23,6 +24,7 @@ export default function Sidebar() {
   const [tempPrice, setTempPrice] = useState([0, 10000]) //單純控制預算拉桿UI，避免拉動滑桿時就觸發 API 避免一直讀取滑動時的每個金額
   const timeoutRef = useRef(null) //控制預算拉桿延遲讀取
   const userInteractedRef = useRef(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false) //控制手機板Sidebar選單開關
 
   // 控制各區塊 + - 展開收合
   const toggleSection = (sectionId) => {
@@ -182,180 +184,387 @@ export default function Sidebar() {
     }
   }, [])
 
+  // RWD 手機板menu開關
+  const handleClose = () => setSidebarOpen(false)
+  const handleShow = () => setSidebarOpen(true)
+
   return (
     <>
-      <Navbar />
-      {/* (1)Region篩選區 */}
-      <div className={styles.secstyle1} id="sidebar">
-        {regions.map((region) => (
-          <div key={region.id}>
-            {/* 區塊標題 */}
-            <div className={styles.title}>
-              <span className={styles.titlename}>{region.name}</span>
-              <div className={styles.line}></div>
-              <button
-                className={styles.btnPlus}
-                onClick={() => toggleSection(`region-${region.id}`)}
-              >
-                {openSections[`region-${region.id}`] ? '－' : '+'}
-              </button>
-            </div>
+      <div className={styles.buttonGroup}>
+        <div className={styles.navBar}>
+          <Navbar />
+        </div>
+        {/* 篩選區 offcanvas按鈕 只在手機板顯示 */}
+        <button className={styles.sidebarButton} onClick={handleShow}>
+          篩選
+        </button>
+      </div>
+      <div className={styles.sidebarPc}>
+        {/* (1)Region篩選區 */}
+        <div className={styles.secstyle1} id="sidebar">
+          {regions.map((region) => (
+            <div key={region.id}>
+              {/* 區塊標題 */}
+              <div className={styles.title}>
+                <span className={styles.titlename}>{region.name}</span>
+                <div className={styles.line}></div>
+                <button
+                  className={styles.btnPlus}
+                  onClick={() => toggleSection(`region-${region.id}`)}
+                >
+                  {openSections[`region-${region.id}`] ? '－' : '+'}
+                </button>
+              </div>
 
-            {openSections[`region-${region.id}`] && (
-              <div className={styles.checkboxes}>
-                <div className="fw-bold">
-                  <input
-                    type="checkbox"
-                    id={`region-all-${region.id}`}
-                    checked={region.cities.every((c) =>
-                      selectedItem.city.includes(c.id)
-                    )}
-                    onChange={(e) =>
-                      handleAllchecked('city', region.cities, e.target.checked)
-                    }
-                  />
-                  <label htmlFor={`region-all-${region.id}`}>全選</label>
-                </div>
-
-                {/* 單選 - 城市 */}
-                {region.cities.map((city) => (
-                  <div key={city.id}>
+              {openSections[`region-${region.id}`] && (
+                <div className={styles.checkboxes}>
+                  <div className="fw-bold">
                     <input
                       type="checkbox"
-                      id={`city-${city.id}`}
-                      checked={selectedItem.city.includes(city.id)}
+                      id={`region-all-${region.id}`}
+                      checked={region.cities.every((c) =>
+                        selectedItem.city.includes(c.id)
+                      )}
                       onChange={(e) =>
-                        handleItemchecked('city', city.id, e.target.checked)
+                        handleAllchecked(
+                          'city',
+                          region.cities,
+                          e.target.checked
+                        )
                       }
                     />
-                    <label htmlFor={`city-${city.id}`}>{city.name}</label>
+                    <label htmlFor={`region-all-${region.id}`}>全選</label>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
 
-      {/* (2)type篩選區 */}
-      <div className={styles.secstyle2}>
-        {types.map((type) => (
-          <div key={type.id}>
-            {/* 區塊標題 */}
-            <div className={styles.title}>
-              <span className={styles.titlename}>{type.name}</span>
-              <div className={styles.line}></div>
-              <button
-                className={styles.btnPlus}
-                onClick={() => toggleSection(`type-${type.id}`)}
-              >
-                {openSections[`type-${type.id}`] ? '－' : '+'}
-              </button>
-            </div>
-
-            {openSections[`type-${type.id}`] && (
-              <div className={styles.checkboxes}>
-                <div className="fw-bold">
-                  <input
-                    type="checkbox"
-                    id={`type-all-${type.id}`}
-                    checked={type.acts.every((c) =>
-                      selectedItem.act.includes(c.id)
-                    )}
-                    onChange={(e) =>
-                      handleAllchecked('act', type.acts, e.target.checked)
-                    }
-                  />
-                  <label htmlFor={`type-all-${type.id}`}>全選</label>
+                  {/* 單選 - 城市 */}
+                  {region.cities.map((city) => (
+                    <div key={city.id}>
+                      <input
+                        type="checkbox"
+                        id={`city-${city.id}`}
+                        checked={selectedItem.city.includes(city.id)}
+                        onChange={(e) =>
+                          handleItemchecked('city', city.id, e.target.checked)
+                        }
+                      />
+                      <label htmlFor={`city-${city.id}`}>{city.name}</label>
+                    </div>
+                  ))}
                 </div>
+              )}
+            </div>
+          ))}
+        </div>
 
-                {/* 單選 - 城市 */}
-                {type.acts.map((act) => (
-                  <div key={act.id}>
+        {/* (2)type篩選區 */}
+        <div className={styles.secstyle2}>
+          {types.map((type) => (
+            <div key={type.id}>
+              {/* 區塊標題 */}
+              <div className={styles.title}>
+                <span className={styles.titlename}>{type.name}</span>
+                <div className={styles.line}></div>
+                <button
+                  className={styles.btnPlus}
+                  onClick={() => toggleSection(`type-${type.id}`)}
+                >
+                  {openSections[`type-${type.id}`] ? '－' : '+'}
+                </button>
+              </div>
+
+              {openSections[`type-${type.id}`] && (
+                <div className={styles.checkboxes}>
+                  <div className="fw-bold">
                     <input
                       type="checkbox"
-                      id={`act-${act.id}`}
-                      checked={selectedItem.act.includes(act.id)}
+                      id={`type-all-${type.id}`}
+                      checked={type.acts.every((c) =>
+                        selectedItem.act.includes(c.id)
+                      )}
                       onChange={(e) =>
-                        handleItemchecked('act', act.id, e.target.checked)
+                        handleAllchecked('act', type.acts, e.target.checked)
                       }
                     />
-                    <label htmlFor={`act-${act.id}`}>{act.name}</label>
+                    <label htmlFor={`type-all-${type.id}`}>全選</label>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-      {/* (3)預算篩選區 */}
-      <div className={styles.secstyle2}>
-        <div className={styles.title}>
-          <span className={styles.titlename}>預算</span>
-          <button className={styles.btnClear} onClick={clearPrice}>
-            Clear
-          </button>
+
+                  {/* 單選 - 城市 */}
+                  {type.acts.map((act) => (
+                    <div key={act.id}>
+                      <input
+                        type="checkbox"
+                        id={`act-${act.id}`}
+                        checked={selectedItem.act.includes(act.id)}
+                        onChange={(e) =>
+                          handleItemchecked('act', act.id, e.target.checked)
+                        }
+                      />
+                      <label htmlFor={`act-${act.id}`}>{act.name}</label>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-        <div className={styles.priceContainer}>
-          <div className={styles.inputWrapper}>
-            <input
-              type="number"
-              className={styles.priceInput}
-              value={tempPrice[0]}
-              onChange={(e) =>
-                handlePriceChange(e, [Number(e.target.value), tempPrice[1]])
-              }
-            />
+        {/* (3)預算篩選區 */}
+        <div className={styles.secstyle2}>
+          <div className={styles.title}>
+            <span className={styles.titlename}>預算</span>
+            <button className={styles.btnClear} onClick={clearPrice}>
+              Clear
+            </button>
           </div>
-          一
-          <div className={styles.inputWrapper}>
-            <input
-              type="number"
-              className={styles.priceInput}
-              value={tempPrice[1]}
-              onChange={(e) =>
-                handlePriceChange(e, [tempPrice[0], Number(e.target.value)])
-              }
-            />
+          <div className={styles.priceContainer}>
+            <div className={styles.inputWrapper}>
+              <input
+                type="number"
+                className={styles.priceInput}
+                value={tempPrice[0]}
+                onChange={(e) =>
+                  handlePriceChange(e, [Number(e.target.value), tempPrice[1]])
+                }
+              />
+            </div>
+            <span style={{ color: 'var(--primary-800)' }}>一</span>
+            <div className={styles.inputWrapper}>
+              <input
+                type="number"
+                className={styles.priceInput}
+                value={tempPrice[1]}
+                onChange={(e) =>
+                  handlePriceChange(e, [tempPrice[0], Number(e.target.value)])
+                }
+              />
+            </div>
           </div>
-        </div>
-        <div className={styles.sliderWrapper}>
-          <div className={styles.diamond}></div>
-          <Slider
-            getAriaLabel={() => 'Price range'}
-            valueLabelDisplay="off"
-            min={0}
-            max={10000}
-            value={tempPrice}
-            onChange={handlePriceChange}
-            className={styles.slider}
-            sx={{
-              color: 'var(--primary-800)',
-              '& .MuiSlider-thumb': {
-                width: 18,
-                height: 10,
-                backgroundColor: 'var(--primary-800)',
-                border: '13px solid var(--primary-800)',
-                '&:hover, &.Mui-focusVisible, &:active': {
-                  boxShadow: '0px 0px 0px 8px rgba(174, 67, 30, 0.16)',
+          <div className={styles.sliderWrapper}>
+            <div className={styles.diamond}></div>
+            <Slider
+              getAriaLabel={() => 'Price range'}
+              valueLabelDisplay="off"
+              min={0}
+              max={10000}
+              value={tempPrice}
+              onChange={handlePriceChange}
+              className={styles.slider}
+              sx={{
+                color: 'var(--primary-800)',
+                '& .MuiSlider-thumb': {
+                  width: 18,
+                  height: 10,
+                  backgroundColor: 'var(--primary-800)',
+                  border: '13px solid var(--primary-800)',
+                  '&:hover, &.Mui-focusVisible, &:active': {
+                    boxShadow: '0px 0px 0px 8px rgba(174, 67, 30, 0.16)',
+                  },
                 },
-              },
-              '& .MuiSlider-track': {
-                backgroundColor: 'var(--primary-800)',
-              },
-              '& .MuiSlider-rail': {
-                backgroundColor: 'var(--primary-800)',
-                opacity: 1,
-              },
-              '& .MuiSlider-valueLabel': {
-                backgroundColor: 'var(--primary-800)',
-                color: '#fff',
-              },
-            }}
-          />
-          <div className={styles.diamond}></div>
+                '& .MuiSlider-track': {
+                  backgroundColor: 'var(--primary-800)',
+                },
+                '& .MuiSlider-rail': {
+                  backgroundColor: 'var(--primary-800)',
+                  opacity: 1,
+                },
+                '& .MuiSlider-valueLabel': {
+                  backgroundColor: 'var(--primary-800)',
+                  color: '#fff',
+                },
+              }}
+            />
+            <div className={styles.diamond}></div>
+          </div>
         </div>
       </div>
+
+      {/* 手機板 sidebar 菜單 */}
+      <Offcanvas
+        show={sidebarOpen}
+        onHide={handleClose}
+        placement="end"
+        className={styles.mobileMenu}
+      >
+        <Offcanvas.Body>
+          {/* (1)Region篩選區 */}
+          <div className={styles.secstyle1} id="sidebar">
+            {regions.map((region) => (
+              <div key={region.id}>
+                {/* 區塊標題 */}
+                <div className={styles.title}>
+                  <span className={styles.titlename}>{region.name}</span>
+                  <div className={styles.line}></div>
+                  <button
+                    className={styles.btnPlus}
+                    onClick={() => toggleSection(`region-${region.id}`)}
+                  >
+                    {openSections[`region-${region.id}`] ? '－' : '+'}
+                  </button>
+                </div>
+
+                {openSections[`region-${region.id}`] && (
+                  <div className={styles.checkboxes}>
+                    <div className="fw-bold">
+                      <input
+                        type="checkbox"
+                        id={`region-all-${region.id}`}
+                        checked={region.cities.every((c) =>
+                          selectedItem.city.includes(c.id)
+                        )}
+                        onChange={(e) =>
+                          handleAllchecked(
+                            'city',
+                            region.cities,
+                            e.target.checked
+                          )
+                        }
+                      />
+                      <label htmlFor={`region-all-${region.id}`}>全選</label>
+                    </div>
+
+                    {/* 單選 - 城市 */}
+                    {region.cities.map((city) => (
+                      <div key={city.id}>
+                        <input
+                          type="checkbox"
+                          id={`city-${city.id}`}
+                          checked={selectedItem.city.includes(city.id)}
+                          onChange={(e) =>
+                            handleItemchecked('city', city.id, e.target.checked)
+                          }
+                        />
+                        <label htmlFor={`city-${city.id}`}>{city.name}</label>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* (2)type篩選區 */}
+          <div className={styles.secstyle2}>
+            {types.map((type) => (
+              <div key={type.id}>
+                {/* 區塊標題 */}
+                <div className={styles.title}>
+                  <span className={styles.titlename}>{type.name}</span>
+                  <div className={styles.line}></div>
+                  <button
+                    className={styles.btnPlus}
+                    onClick={() => toggleSection(`type-${type.id}`)}
+                  >
+                    {openSections[`type-${type.id}`] ? '－' : '+'}
+                  </button>
+                </div>
+
+                {openSections[`type-${type.id}`] && (
+                  <div className={styles.checkboxes}>
+                    <div className="fw-bold">
+                      <input
+                        type="checkbox"
+                        id={`type-all-${type.id}`}
+                        checked={type.acts.every((c) =>
+                          selectedItem.act.includes(c.id)
+                        )}
+                        onChange={(e) =>
+                          handleAllchecked('act', type.acts, e.target.checked)
+                        }
+                      />
+                      <label htmlFor={`type-all-${type.id}`}>全選</label>
+                    </div>
+
+                    {/* 單選 - 城市 */}
+                    {type.acts.map((act) => (
+                      <div key={act.id}>
+                        <input
+                          type="checkbox"
+                          id={`act-${act.id}`}
+                          checked={selectedItem.act.includes(act.id)}
+                          onChange={(e) =>
+                            handleItemchecked('act', act.id, e.target.checked)
+                          }
+                        />
+                        <label htmlFor={`act-${act.id}`}>{act.name}</label>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {/* (3)預算篩選區 */}
+          <div className={styles.secstyle2}>
+            <div className={styles.title}>
+              <span className={styles.titlename}>預算</span>
+              <button className={styles.btnClear} onClick={clearPrice}>
+                Clear
+              </button>
+            </div>
+            <div className={styles.priceContainer}>
+              <div className={styles.inputWrapper}>
+                <input
+                  type="number"
+                  className={styles.priceInput}
+                  value={tempPrice[0]}
+                  onChange={(e) =>
+                    handlePriceChange(e, [Number(e.target.value), tempPrice[1]])
+                  }
+                />
+              </div>
+              <span style={{ color: '#FFF' }}>一</span>
+              <div className={styles.inputWrapper}>
+                <input
+                  type="number"
+                  className={styles.priceInput}
+                  value={tempPrice[1]}
+                  onChange={(e) =>
+                    handlePriceChange(e, [tempPrice[0], Number(e.target.value)])
+                  }
+                />
+              </div>
+            </div>
+            <div className={styles.sliderWrapper}>
+              <div className={styles.diamond}></div>
+              <Slider
+                getAriaLabel={() => 'Price range'}
+                valueLabelDisplay="off"
+                min={0}
+                max={10000}
+                value={tempPrice}
+                onChange={handlePriceChange}
+                className={styles.slider}
+                sx={{
+                  color: '#FFF',
+                  '& .MuiSlider-thumb': {
+                    width: 18,
+                    height: 10,
+                    backgroundColor: '#FFF',
+                    border: '13px solid #FFF',
+                    '&:hover, &.Mui-focusVisible, &:active': {
+                      boxShadow: '0px 0px 0px 8px #FFF',
+                    },
+                  },
+                  '& .MuiSlider-track': {
+                    backgroundColor: '#FFF',
+                  },
+                  '& .MuiSlider-rail': {
+                    backgroundColor: '#FFF',
+                    opacity: 1,
+                  },
+                  '& .MuiSlider-valueLabel': {
+                    backgroundColor: '#FFF',
+                    color: '#fff',
+                  },
+                }}
+              />
+              <div className={styles.diamond}></div>
+            </div>
+          </div>
+          <button className={styles.filterBTN} onClick={handleClose}>
+            確認篩選
+          </button>
+        </Offcanvas.Body>
+      </Offcanvas>
     </>
   )
 }
