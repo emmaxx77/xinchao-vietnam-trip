@@ -258,7 +258,7 @@ export default function TicketPidPage() {
                   </li>
                 ))}
               </div>
-            </div>
+            </Col>
 
             <div className={styles.order}>
               <div className={styles.orderWrapper}></div>
@@ -335,7 +335,7 @@ export default function TicketPidPage() {
                 </div>
               )}
             </div>
-          </div>
+          </Row>
         </Container>
       </div>
 
