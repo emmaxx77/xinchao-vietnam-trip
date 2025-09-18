@@ -13,8 +13,18 @@ export default function Navbar() {
   const { getAllTrips, pagination } = useTrip()
 
   const [selectedSort, setSelectedSort] = useState('排序')
+  const [isMobile, setIsMobile] = useState(false)
 
   const router = useRouter()
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 576)
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     getAllTrips()
@@ -31,11 +41,11 @@ export default function Navbar() {
   }
 
   return (
-    <Row className="mb-4">
-      <Col md={3} className={styles.col}>
+    <Row id="ticket-list-navbar">
+      <Col className={styles.col}>
         <Dropdown onSelect={handleSelect} className={styles.filterWrapper}>
           <Image
-            src="/filter-arrow.png"
+            src={isMobile ? '/filter-arrow-dark.png' : '/filter-arrow.png'}
             alt="排序圖示"
             width={18}
             height={18}

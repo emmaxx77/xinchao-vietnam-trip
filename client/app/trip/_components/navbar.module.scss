@@ -36,6 +36,21 @@
     border-color: var(--primary-800);
     box-shadow: none;
   }
+
+  @media (max-width: 576px) {
+    background-color: transparent;
+    color: var(--primary-800);
+    border: none;
+
+    &.show,
+    &:active,
+    &:focus {
+      background-color: transparent !important;
+      color: var(--primary-800) !important;
+      border: none !important;
+      box-shadow: none;
+    }
+  }
 }
 
 .option {
@@ -62,4 +77,30 @@
   color: var(--primary-800);
   font-size: 18px;
   font-weight: 500;
+}
+
+.filterMobile {
+  display: flex;
+  background-color: transparent;
+  color: var(--primary-800);
+  border: none;
+  padding-left: 45px;
+  width: 100%;
+  border-radius: 50px;
+  justify-content: space-between;
+  align-items: center;
+
+  &:hover {
+    background-color: transparent;
+    color: var(--primary-800);
+  }
+
+  &.show,
+  &:active,
+  &:focus {
+    background-color: transparent !important;
+    color: var(--primary-800);
+    border: none !important;
+    box-shadow: none !important;
+  }
 }
