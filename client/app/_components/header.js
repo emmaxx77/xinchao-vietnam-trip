@@ -14,8 +14,10 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import UserAuthSection from './auth/user-auth-section'
 import { useCart } from '../../hooks/use-cart'
+import { useAuth } from '../../hooks/use-auth'
 import SearchBar from './searchBar'
 import { Offcanvas } from 'react-bootstrap'
+import { Alert } from './alert'
 
 export default function Header({ variant = 'dynamic' }) {
   // activeTheme 狀態用來控制當前要套用的 class (navLight 或 navDark)
@@ -23,9 +25,10 @@ export default function Header({ variant = 'dynamic' }) {
   // RWD: 來控制手機版菜單的開合
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // 使用 Cart Context
+  // 使用 Cart Context 和 Auth Context
   const { cartData, getCartStats } = useCart()
   const cartStats = getCartStats()
+  const { user, isLoading } = useAuth()
 
   // 區分前後台照片位置
   const imageConfig = {
@@ -83,6 +86,21 @@ export default function Header({ variant = 'dynamic' }) {
   // RWD 手機板menu開關
   const handleClose = () => setMenuOpen(false)
   const handleShow = () => setMenuOpen(true)
+
+  // 處理前往結帳按鈕點擊
+  const handleCheckoutClick = (e) => {
+    e.preventDefault()
+
+    if (isLoading) return // 等待認證狀態載入
+
+    if (!user) {
+      // 未登入：提醒需要登入才能結帳
+      Alert.info('請先登入會員才能進行結帳')
+    } else {
+      // 已登入：導向購物車頁面
+      window.location.href = '/cart'
+    }
+  }
 
   return (
     <>
@@ -214,7 +232,9 @@ export default function Header({ variant = 'dynamic' }) {
                               {(Number(cartStats.total) || 0).toLocaleString()}
                             </div>
                           </div>
-                          <Link href="/cart">前往結帳</Link>
+                          <a href="#" onClick={handleCheckoutClick}>
+                            前往結帳
+                          </a>
                         </div>
                       </div>
                     </>
