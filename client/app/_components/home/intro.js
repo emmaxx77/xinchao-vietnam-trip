@@ -81,7 +81,7 @@ export default function Intro({ onComplete }) {
   return (
     <div ref={introRef} className={style.intro}>
       <div className={style.plane}>
-        <Image src="/dogdog.png" alt="plane" width={62} height={50} />
+        <Image src="/dogbrown.png" alt="plane" width={62} height={50} />
       </div>
       <div className={style.content}>
         <div className={style.text}>

@@ -22,6 +22,9 @@ import {
   faFlagCheckered,
 } from '@fortawesome/free-solid-svg-icons'
 
+import { Alert } from '../../_components/alert.js'
+import { Toast } from '../../_components/toast.js'
+
 export default function TicketPidPage() {
   const router = useRouter()
   const [active, setActive] = useState('intro') //商品介紹虛擬元素區塊滑動
@@ -122,7 +125,7 @@ export default function TicketPidPage() {
       }))
 
     if (itemsToAdd.length === 0) {
-      alert('請選擇數量')
+      Alert.info('請選擇數量')
       if (isMobile) handleScroll()
       return
     }
@@ -132,9 +135,9 @@ export default function TicketPidPage() {
 
     // 顯示加入結果
     if (result.success) {
-      alert('已加入購物車')
+      Toast.success(`已加入購物車！`)
     } else {
-      alert('部分商品加入失敗')
+      Toast.error(`已加入購物車！`)
       console.log(result.results)
     }
   }
