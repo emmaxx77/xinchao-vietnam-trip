@@ -30,7 +30,6 @@ CREATE TABLE `orders` (
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '訂單建立時間（即付款成功時間）',
   `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最後更新時間',
   
-  -- 外鍵約束
   FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
 ) COMMENT = '服務型商品訂單表';
 
@@ -51,7 +50,6 @@ CREATE TABLE `order_items` (
   `unit_price` DECIMAL(10,2) NOT NULL COMMENT '購買時單價快照，防止漲價影響歷史訂單',
   `spec_text` VARCHAR(100) COMMENT '規格描述快照，如：成人票、兒童票，僅ticket商品有',
   
-  -- 外鍵約束
   FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`),
   FOREIGN KEY (`trip_id`) REFERENCES `trips` (`id`),
   FOREIGN KEY (`ticket_id`) REFERENCES `tickets` (`id`),

@@ -28,7 +28,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `types`(
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 --
 -- 傾印資料表的資料 `types`
 --
@@ -44,7 +44,7 @@ CREATE TABLE `acts`(
     name VARCHAR(100),
     type_id INT,
     FOREIGN KEY (type_id) REFERENCES types(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- 傾印資料表的資料 `acts`
@@ -84,7 +84,7 @@ CREATE TABLE `tickets`(
     FOREIGN KEY (city_id) REFERENCES cities(id),
     FOREIGN KEY (type_id) REFERENCES types(id),
     FOREIGN KEY (act_id) REFERENCES acts(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 --
@@ -95,7 +95,7 @@ CREATE TABLE `ticket_specs` (
   price DECIMAL(10,0) DEFAULT 0,
   ticket_id int(11) NOT NULL,
   FOREIGN KEY (ticket_id) REFERENCES tickets(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 --
@@ -105,7 +105,7 @@ CREATE TABLE `ticket_points` (
   text text DEFAULT NULL,
   ticket_id int(11) NOT NULL,
   FOREIGN KEY (ticket_id) REFERENCES tickets(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 --
@@ -115,7 +115,7 @@ CREATE TABLE `ticket_notices` (
   text text DEFAULT NULL,
   ticket_id int(11) NOT NULL,
   FOREIGN KEY (ticket_id) REFERENCES tickets(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 --
@@ -126,7 +126,7 @@ CREATE TABLE `ticket_images` (
     text text DEFAULT NULL,
     ticket_id int(11) NOT NULL,
     FOREIGN KEY (ticket_id) REFERENCES tickets(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 --
@@ -145,7 +145,7 @@ CREATE TABLE user_favorites (
         (trip_id IS NOT NULL AND ticket_id IS NULL) OR
         (trip_id IS NULL AND ticket_id IS NOT NULL)
     )
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
