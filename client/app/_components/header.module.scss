@@ -177,6 +177,14 @@
     visibility 0.3s;
   z-index: 2;
 
+  // 手機版響應式設計
+  @media (max-width: 430px) {
+    width: calc(100vw - 30px); // 螢幕寬度減去左右邊距
+    max-width: 360px; // 最大寬度限制
+    right: 15px; // 右側邊距
+    left: auto; // 重置 left 定位
+  }
+
   // 商品列表滾動區域
   .cartItemsContainer {
     flex: 1;
@@ -239,6 +247,18 @@
   display: flex;
   gap: 10px;
   width: 100%;
+
+  // 手機版調整
+  @media (max-width: 430px) {
+    padding: 15px 0;
+    gap: 8px;
+
+    img {
+      width: 80px !important;
+      height: 100px !important;
+      flex-shrink: 0; // 防止圖片被壓縮
+    }
+  }
 }
 
 .cardBody {
@@ -267,6 +287,12 @@
     word-wrap: break-word;
     overflow-wrap: break-word;
     width: 100%;
+
+    // 手機版字體調整
+    @media (max-width: 430px) {
+      font-size: 11px;
+      line-height: 1.3;
+    }
   }
   .pText {
     color: var(--success-500);
@@ -275,6 +301,11 @@
     word-wrap: break-word;
     overflow-wrap: break-word;
     width: 100%;
+
+    // 手機版字體調整
+    @media (max-width: 430px) {
+      font-size: 10px;
+    }
   }
   .specs {
     color: var(--primary-900);
@@ -283,6 +314,11 @@
     word-wrap: break-word;
     overflow-wrap: break-word;
     width: 100%;
+
+    // 手機版字體調整
+    @media (max-width: 430px) {
+      font-size: 10px;
+    }
   }
 }
 
@@ -358,7 +394,7 @@
   }
 }
 .userAuth {
- @media (max-width: 576px) {
+  @media (max-width: 576px) {
     display: none;
   }
 }
