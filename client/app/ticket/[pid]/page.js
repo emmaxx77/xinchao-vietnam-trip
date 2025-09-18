@@ -198,7 +198,22 @@ export default function TicketPidPage() {
 
       <div className={styles.sec2}>
         <Container>
-          <Row className="g-5 pe-4">
+          <div className={styles.breadcrumbMobile}>
+            <Link href="/" className={styles.breadcrumbItem}>
+              首頁
+            </Link>
+            &nbsp;/&nbsp;
+            <Link href="/ticket" className={styles.breadcrumbItem}>
+              精選票券
+            </Link>
+            &nbsp;/&nbsp;
+            <div>{ticket?.region_name || '無資料'}</div>
+            &nbsp;/&nbsp;
+            <div>{ticket?.city_name || '無資料'}</div>
+            &nbsp;/&nbsp;
+            <div>{ticket?.act_name || '無資料'}</div>
+          </div>
+          <Row className="g-5 ms-0 me-0">
             <Col md={7} className={styles.title}>
               <h4 className={styles.titleName}>{ticket?.name || '無資料'}</h4>
               <div className={styles.location}>
@@ -295,8 +310,8 @@ export default function TicketPidPage() {
         </Container>
       </div>
 
-      <Container className={`sec3 ${styles.sec1}`}>
-        <Row>
+      <Container className={styles.sec3}>
+        <Row className="ms-0 me-0">
           <Col md={7}>
             <div className="mb-4">
               <h5 className={styles.pdTitle} id="intro">

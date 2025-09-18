@@ -1,0 +1,32 @@
+/* 手機版樣式 (預設) */
+.pcView {
+  display: none;
+}
+
+.mobileView {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  gap: 20px;
+  padding: 10px 0;
+
+  // 隱藏滾動條
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.item {
+  flex: 0 0 80%;
+  max-width: 320px;
+}
+
+@media (min-width: 768px) {
+  .desktopView {
+    display: flex;
+  }
+  .mobileView {
+    display: none;
+  }
+}

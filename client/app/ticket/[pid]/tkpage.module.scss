@@ -8,25 +8,51 @@ body {
 .sec1 {
   margin-top: 6rem;
   margin-bottom: 2rem;
+
+  @media (max-width: 576px) {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0;
+  }
 }
 
 .breadcrumb {
   display: flex;
-  color: var(--primary-800);
+  color: var(--success-700);
   font-size: 18px;
   font-weight: 500;
   margin-bottom: 10px;
+
+  @media (max-width: 576px) {
+    display: none;
+  }
+}
+
+.breadcrumbMobile {
+  color: var(--success-700);
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 10px;
+  display: none;
+  white-space: nowrap; // 防止子元素內的文字換行
+
+  @media (max-width: 576px) {
+    display: flex;
+    &::-webkit-scrollbar {
+      display: none;
+    } /* Safari and Chrome */
+  }
 }
 
 .breadcrumbItem {
-  border-bottom: 1px solid var(--primary-800);
+  border-bottom: 1px solid var(--success-700);
 }
 
 // sec2
 .sec2 {
   margin-left: 0;
   margin-right: 0;
-  padding: 2rem 114px;
+  padding: 2rem 0;
   background-color: var(--info-50);
 }
 
@@ -39,10 +65,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-left: 0;
 }
 
 .titleName {
   color: var(--primary-800);
+  line-height: 1.5;
 }
 
 .location {
@@ -52,17 +80,15 @@ body {
 }
 
 .point {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   font-size: 14px;
+  padding-left: 20px;
 }
 
 .pointLi {
-  text-indent: -1.5em;
-  padding-left: 1.5em;
+  padding-left: 0.5em; // 圓點與文字距離
   line-height: 1.6;
   text-align: justify;
+  margin-bottom: 10px;
 }
 
 .order {
@@ -166,6 +192,15 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 // sec3
+.sec3 {
+  margin-top: 4rem;
+  margin-bottom: 2rem;
+
+  @media (max-width: 576px) {
+    margin-top: 2rem;
+  }
+}
+
 .pdTitle {
   color: var(--success-600);
   margin-bottom: 8px;
@@ -273,6 +308,10 @@ input[type='number']::-webkit-outer-spin-button {
   margin-right: 0;
   padding: 2rem 114px;
   background-color: #f8e3d8;
+
+  @media (max-width: 576px) {
+    padding: 2rem 0;
+  }
 }
 
 .recTitle {
