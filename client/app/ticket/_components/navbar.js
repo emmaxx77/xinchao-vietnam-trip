@@ -53,11 +53,7 @@ export default function Navbar() {
       <Col className={styles.col}>
         <Dropdown onSelect={handleSelect} className={styles.filterWrapper}>
           <Image
-            src={
-              isMobile
-                ? '/ticket_img/filter-arrow-dark.png'
-                : '/ticket_img/filter-arrow.png'
-            }
+            src={isMobile ? '/filter-arrow-dark.png' : '/filter-arrow.png'}
             alt="排序圖示"
             width={18}
             height={18}
