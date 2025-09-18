@@ -135,7 +135,7 @@ export default function ReviewSection({
                       : '最新'}
               </Dropdown.Toggle>
 
-              <Dropdown.Menu className="w-100">
+              <Dropdown.Menu className={style.selectMenu}>
                 <Dropdown.Item eventKey="rating_desc">
                   評價由高到低
                 </Dropdown.Item>

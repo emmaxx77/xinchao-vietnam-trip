@@ -38,3 +38,25 @@
     }
   }
 }
+
+@media (max-width: 576px) {
+  .total {
+    .score {
+      padding: 12px;
+      border-radius: 14px;
+
+      span {
+        font-size: 20px;
+      }
+    }
+    .right {
+      .star .starIcon {
+        width: 18px;
+        height: 18px;
+      }
+      h6 {
+        font-size: 14px;
+      }
+    }
+  }
+}
