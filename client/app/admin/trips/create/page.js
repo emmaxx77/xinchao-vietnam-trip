@@ -8,6 +8,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 
+import { Alert } from '../../../_components/alert.js'
+
+
 import {
   faCircle,
   faHeart,
@@ -268,11 +271,11 @@ export default function AddTripPage() {
       console.log('後端回應:', result)
 
       if (result.data.status === 'success') {
-        alert('成功新增一筆行程!')
+        Alert.success('成功新增一筆行程!')
         router.push('/admin/trips')
         return
       } else {
-        alert('新增失敗：' + result.message)
+        Alert.error('新增失敗：' + result.message)
         return
       }
     } catch (err) {

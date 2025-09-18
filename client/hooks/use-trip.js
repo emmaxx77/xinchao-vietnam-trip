@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useContext, createContext, useState, use } from 'react'
 import { useCart } from './use-cart'
+import { Toast } from '../app/_components/toast.js'
 
 const TripContext = createContext(null)
 TripContext.displayName = 'TripContext'
@@ -240,7 +241,7 @@ export function TripProvider({ children }) {
     addToCart(newItem)
 
     // 統一的成功提示
-    alert('已加入購物車!')
+    Toast.success(`已加入購物車！`)
     console.log('選到的日期：', date, '格式化後：', formatDate(date))
   }
 

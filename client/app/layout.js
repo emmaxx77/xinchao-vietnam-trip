@@ -11,6 +11,7 @@ import { TicketProvider } from '@/hooks/use-ticket'
 import { CartProvider } from '@/hooks/use-cart'
 import { ReviewProvider } from '@/hooks/use-review.js'
 import { FavoriteProvider } from '@/hooks/use-favorites.js'
+import { Toaster } from 'react-hot-toast'
 
 // 設定字體
 const notoSansJP = Noto_Sans_JP({
@@ -50,7 +51,10 @@ export default function RootLayout({ children }) {
                 <TicketProvider>
                   <ReviewProvider>
                     {/* <Header /> 因有兩種樣式，故不放在layout裡*/}
-                    <main className="flex-grow-1">{children}</main>
+                    <main className="flex-grow-1">
+                      {children}
+                      <Toaster position="top-right" reverseOrder={false} />
+                    </main>
                     <Footer />
                     <ChatWidget />
                   </ReviewProvider>

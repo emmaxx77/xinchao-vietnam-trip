@@ -61,13 +61,23 @@ export default function TicketList() {
   }
 
   // 查無資料畫面
-  if (!tickets.length) {
+  if (!tickets.length)
     return (
-      <div className="d-flex gap-3 justify-content-start align-items-center">
-        <span className="text-danger">查無符合條件的票券</span>
-      </div>
+      <>
+        <div className="d-flex gap-3 justify-content-center align-items-center p-3">
+          <div className="text-secondary" style={{ fontSize: '24px' }}>
+            我們找不到相關的票券，請減少篩選條件或輸入其他關鍵字
+            <Image
+              src={'/querydog.png'}
+              width={164}
+              height={48}
+              alt="無篩選條件"
+              style={{ marginLeft: '8px' }}
+            />
+          </div>
+        </div>
+      </>
     )
-  }
   // 取得資料後畫面
   return (
     <>

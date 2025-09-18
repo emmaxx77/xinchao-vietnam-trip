@@ -38,6 +38,8 @@ import Header from '../../_components/header.js'
 import Recommed from '../../_components/recommend.js'
 import Notice from '../../_components/notice.js'
 import FavoriteButton from '@/app/_components/favoritebutton'
+import { Alert } from '../../_components/alert.js'
+
 
 // 行程組件
 import Calender from '../_components/calender.js'
@@ -106,7 +108,7 @@ export default function TripDetailPage() {
     if (date) {
       addTripToCart(trip, amount, date)
     } else {
-      alert('尚未選擇出發日期')
+      Alert.info('尚未選擇出發日期')
       if (isMobile) handleScroll()
     }
   }
@@ -207,7 +209,7 @@ export default function TripDetailPage() {
                 >
                   <div className={styles.selectDate}>
                     <div>
-                      <FontAwesomeIcon icon={faClock} className='me-1'/>
+                      <FontAwesomeIcon icon={faClock} className="me-1" />
                       選擇出發日期：{' '}
                       <span>{date?.toLocaleDateString('zh-TW')}</span>
                     </div>
@@ -277,7 +279,7 @@ export default function TripDetailPage() {
                                 addToCart()
                                 router.push('/cart')
                               } else {
-                                alert('尚未選擇出發日期')
+                                Alert.info('尚未選擇出發日期')
                               }
                             }}
                           >
@@ -390,7 +392,7 @@ export default function TripDetailPage() {
                     addToCart()
                     router.push('/cart')
                   } else {
-                    alert('尚未選擇出發日期')
+                    Alert.info('尚未選擇出發日期')
                   }
                 }}
               >

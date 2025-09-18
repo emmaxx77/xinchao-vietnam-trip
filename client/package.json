@@ -29,9 +29,12 @@
     "react": "^19.0.0",
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.0.0",
+    "react-hot-toast": "^2.6.0",
     "react-select": "^5.10.2",
     "react-transition-group": "^4.4.5",
-    "socket.io-client": "^4.8.1"
+    "socket.io-client": "^4.8.1",
+    "sweetalert2": "^11.23.0",
+    "sweetalert2-react-content": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/compat": "^1.2.6",

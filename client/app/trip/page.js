@@ -7,7 +7,6 @@ import Sidebar from './_components/sidebar'
 import Navbar from './_components/navbar'
 import TripList from './_components/list'
 import { Row, Col } from 'react-bootstrap'
-import { useEffect } from 'react'
 
 export default function TripPage() {
   return (
