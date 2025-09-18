@@ -21,7 +21,7 @@ export default function Recommed({
   const productCard = (product) => (
     <Link href={`/${type}/${product.id}`} style={{ textDecoration: 'none' }}>
       <Card
-        className="bg-transparent border-0 rounded-0"
+        className="bg-transparent border-0 rounded-0" 
         style={{ height: 410 }}
       >
         <div

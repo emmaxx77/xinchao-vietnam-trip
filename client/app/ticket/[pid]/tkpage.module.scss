@@ -54,8 +54,8 @@ body {
   margin-right: 0;
   padding: 2rem 0;
   background-color: var(--info-50);
-  @media (max-width: 768px) {
-    padding: 2rem 0.5rem;
+  @media (max-width: 576px) {
+    padding: 2rem 0;
   }
 }
 
@@ -64,7 +64,7 @@ body {
   justify-content: space-between;
   align-items: start;
   gap: 20px;
-  @media (max-width: 992px) {
+  @media (max-width: 576px) {
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -77,11 +77,14 @@ body {
 }
 
 .title {
-  flex: 7;
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding-left: 0;
+
+  @media (max-width: 576px) {
+    padding-right: 0;
+  }
 }
 
 .titleName {
@@ -108,17 +111,13 @@ body {
 }
 
 .order {
-  flex: 5;
   border: 1px solid #828282;
   padding: 25px 45px;
   border-radius: 5px;
-  @media (max-width: 992px) {
-    flex: 0 0 100%;
-    width: 100%;
-  }
-  @media (max-width: 768px) {
+
+  @media (max-width: 576px) {
     padding: 1rem;
-    margin: 0 1rem;
+    margin: 20px 0 0 0;
   }
 }
 
@@ -223,14 +222,26 @@ input[type='number']::-webkit-outer-spin-button {
   margin-bottom: 2rem;
 
   @media (max-width: 576px) {
-    margin-top: 2rem;
+    margin-top: 0;
+  }
+}
+
+.pdProduce {
+  padding: 0;
+
+  @media (max-width: 576px) {
+    padding-top: 10px;
   }
 }
 
 .pdTitle {
   color: var(--success-600);
   margin-bottom: 8px;
-  scroll-margin-top: 7rem;
+  scroll-margin-top: 7.5rem; // 段落按鈕跳回的位子預留空間
+
+  @media (max-width: 576px) {
+    scroll-margin-top: 8rem; 
+  }
 }
 
 .pdIntro {
@@ -261,8 +272,27 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .partBtnArea {
-  max-width: 450px;
+  padding: 0 45px;
   justify-content: center;
+
+  @media (max-width: 576px) {
+    display: none;
+  }
+}
+
+.partBtngroupMobile {
+  display: none;
+  @media (max-width: 576px) {
+    display: flex;
+    margin: 0 0 20px 0;
+    padding: 5px 12px;
+    position: sticky;
+    top: 4.5rem;
+    align-self: flex-start;
+    width: 100%;
+    background-color: var(--success-100);
+    z-index: 1;
+  }
 }
 
 .partBtngroup {
@@ -300,11 +330,11 @@ input[type='number']::-webkit-outer-spin-button {
   transition: top 0.1s;
 
   &:hover {
-    color: var(--success-600);
+    color: var(--success-700);
   }
 
   &:focus {
-    color: var(--success-600);
+    color: var(--success-700);
   }
 }
 
@@ -319,6 +349,9 @@ input[type='number']::-webkit-outer-spin-button {
   background-color: var(--success-600);
   transition: top 0.3s; /* 滑動動畫 */
   opacity: 0;
+
+  @media (max-width: 576px) {
+  }
 }
 
 // .partBtn.active為虛擬元素 預設顯示在第一個Link
