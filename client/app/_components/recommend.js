@@ -5,7 +5,7 @@ import { faStar } from '@fortawesome/free-solid-svg-icons'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Row, Col, Card } from 'react-bootstrap' // Row, Col for desktop view
-import style from './recommend.module.scss'
+import styles from './recommend.module.scss'
 
 export default function Recommed({
   products = [],
@@ -70,7 +70,7 @@ export default function Recommed({
   return (
     <>
       {/* pc版不用滾動 */}
-      <Row className={style.pcView}>
+      <Row className={styles.pcView}>
         {topThree.map((product, index) => {
           return (
             <Col key={product.id || index} md={4}>
@@ -81,9 +81,9 @@ export default function Recommed({
       </Row>
 
       {/* 手機版可滾動 */}
-      <div className={style.mobileView}>
+      <div className={styles.mobileView}>
         {topThree.map((product, index) => (
-          <div key={product.id || index} className={style.item}>
+          <div key={product.id || index} className={styles.item}>
             {productCard(product)}
           </div>
         ))}
