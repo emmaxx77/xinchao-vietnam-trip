@@ -32,7 +32,7 @@ CREATE TABLE `trip_images` (
   `trip_id` int(11) NOT NULL,
   `file_name` varchar(150) NOT NULL,
   `sort_order` int(11) DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- 傾印資料表的資料 `trip_images`

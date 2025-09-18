@@ -32,7 +32,7 @@ CREATE TABLE `notices` (
   `trip_id` int(11) NOT NULL,
   `text` text DEFAULT NULL,
   `sort_order` int(11) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- 傾印資料表的資料 `notices`

@@ -5,7 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { useTicket } from '@/hooks/use-ticket'
 import styles from './sidebar.module.scss'
 import Slider from '@mui/material/Slider' //預算拉選元件
-import { type } from 'os'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faFilter } from '@fortawesome/free-solid-svg-icons'
 import Navbar from './navbar'
 import { Offcanvas } from 'react-bootstrap'
 

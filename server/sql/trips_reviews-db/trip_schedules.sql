@@ -37,7 +37,7 @@ CREATE TABLE `trip_schedules` (
   `icon_type` int(11) NOT NULL,
   `description` text NOT NULL,
   `file_name` varchar(150) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- 傾印資料表的資料 `trip_schedules`
