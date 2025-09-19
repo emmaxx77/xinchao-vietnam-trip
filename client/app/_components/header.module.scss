@@ -127,11 +127,9 @@
   background-color: transparent;
   cursor: pointer;
   position: relative;
-  i {
-    font-size: 18px;
-    &:hover {
-      color: var(--primary-500);
-    }
+
+  &:hover {
+    color: #f54905;
   }
 }
 
