@@ -31,9 +31,9 @@ export const sendPasswordResetEmail = async (
   userName = "會員"
 ) => {
   const mailOptions = {
-  from: `"xin chào 新橋旅遊" <${process.env.GMAIL_USER}>`,
+  from: `"xin chào 心橋旅遊" <${process.env.GMAIL_USER}>`,
   to: email,
-  subject: "🔐 密碼重設連結 - xin chào 新橋旅遊",
+  subject: "🔐 密碼重設連結 - xin chào 心橋旅遊",
   html: `
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f8f9fa;">
     <tr>
@@ -46,11 +46,11 @@ export const sendPasswordResetEmail = async (
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td style="padding-right:10px;">
-                    <img src="cid:logo" width="125" height="50" alt="新橋旅遊" style="display:block;" />
+                    <img src="cid:logo" width="125" height="50" alt="心橋旅遊" style="display:block;" />
                   </td>
                   <td>
                     <span style="color:#ffffff; font-size:28px; font-weight:500; font-family:Arial,Helvetica,sans-serif;">
-                      新橋旅遊
+                      心橋旅遊
                     </span>
                   </td>
                 </tr>
