@@ -319,23 +319,21 @@ export default function CouponsPage() {
             </div>
           </div>
           <div className={styles['button-section']}>
-            <div className={styles['frame-2']}>
-              <div className={styles.view}>
-                <FontAwesomeIcon icon={faTicket} className="pt-1" />
-                <div className={styles['text-wrapper-3']}>
-                  可領取張數: {unclaimedCount}
-                  {/* ★ 修改：顯示該分類總張數 */}
-                </div>
+            <div className={styles.view}>
+              <FontAwesomeIcon icon={faTicket} className="pt-1" />
+              <div className={styles['text-wrapper-3']}>
+                可領取張數: {unclaimedCount}
+                {/* ★ 修改：顯示該分類總張數 */}
               </div>
-              <button
-                className={styles['view-2']}
-                type="button"
-                onClick={handleClaimAll}
-                disabled={claimingAll || isLoading}
-              >
-                {claimingAll ? '處理中...' : '一鍵領取'}
-              </button>
             </div>
+            <button
+              className={styles['view-2']}
+              type="button"
+              onClick={handleClaimAll}
+              disabled={claimingAll || isLoading}
+            >
+              {claimingAll ? '處理中...' : '一鍵領取'}
+            </button>
           </div>
           {/* 渲染卡片清單 */}
           <div className={styles.coupons}>

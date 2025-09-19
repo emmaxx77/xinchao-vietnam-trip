@@ -1,6 +1,5 @@
 // consolidated tokens
 $panel: #f8f1e1;
-$thead-bg: #ae431e;
 $cell-border: #e9d8c5;
 
 .container {
@@ -55,8 +54,8 @@ $cell-border: #e9d8c5;
   width: 100%;
 
   thead th {
-    background: $thead-bg;
-    color: #fff;
+    background: var(--primary-500);
+    color: #FFF;
     border: 0;
     padding: 8px 12px;
     font-weight: 600;
@@ -64,18 +63,21 @@ $cell-border: #e9d8c5;
     vertical-align: middle;
 
     &:first-child {
-      border-top-left-radius: 8px;
-      width: 40%; /* 名稱欄位 */
+      // border-top-left-radius: 8px;
+      width: 28%; /* 名稱欄位 */
     }
     &:nth-child(2) {
-      width: 20%; /* 折扣欄位 */
+      width: 18%; /* 折扣欄位 */
     }
     &:nth-child(3) {
-      width: 25%; /* 使用期限欄位 */
+      width: 18%; /* 使用範圍 */
+    }
+    &:nth-child(4) {
+      width: 20%; /* 使用期限欄位 */
     }
     &:last-child {
-      border-top-right-radius: 8px;
-      width: 15%; /* 狀態欄位 */
+      // border-top-right-radius: 8px;
+      width: 16%; /* 狀態欄位 */
     }
 
     .sort-caret {

@@ -6,6 +6,9 @@ import HeartSolid from '@/public/heart-solid.png'
 import HeartOutline from '@/public/heart-outline.png'
 import { useFavorites } from '@/hooks/use-favorites'
 
+import { Alert } from '../_components/alert.js'
+import { Toast } from '../_components/toast.js'
+
 export default function FavoriteButton({
   ticketId,
   tripId,
@@ -44,18 +47,18 @@ export default function FavoriteButton({
           trip_id: fav.trip_id,
         })
         if (result.success) {
-          alert('♡ 已取消收藏')
+          Toast.success('♡ 已取消收藏')
         } else {
-          alert(`取消收藏失敗: ${result.message}`)
+          Toast.error(`取消收藏失敗: ${result.message}`)
         }
       }
     } else {
       // 加入收藏
       result = await addFavorite({ ticket_id: ticketId, trip_id: tripId })
       if (result.success) {
-        alert('♥ 收藏成功')
+        Toast.success('♥ 收藏成功')
       } else {
-        alert(`收藏失敗: ${result.message}`)
+        Toast.error(`收藏失敗: ${result.message}`)
       }
     }
   }

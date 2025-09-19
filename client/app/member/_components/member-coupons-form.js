@@ -158,6 +158,7 @@ export default function MemberCouponsForm({ page }) {
               <tr>
                 <th>名稱</th>
                 <th>折扣</th>
+                <th>使用範圍</th>
                 <th>使用期限</th>
                 <th>狀態</th>
               </tr>
@@ -192,31 +193,47 @@ export default function MemberCouponsForm({ page }) {
                 !error &&
                 filteredCoupons.length > 0 &&
                 filteredCoupons.map((c) => (
-                  <tr key={c.user_coupon_id} className={styles.rowBg}>
-                    <td>{c.name}</td>
-                    <td className={styles.off}>{c.title}</td>
-                    <td>
-                      {c.valid_until
-                        ? new Date(c.valid_until)
-                            .toLocaleDateString('zh-TW', {
-                              timeZone: 'Asia/Taipei',
-                              year: 'numeric',
-                              month: '2-digit',
-                              day: '2-digit',
-                            })
-                            .replace(/\//g, '/')
-                        : '-'}
-                    </td>
-                    <td>
-                      {c.is_used ? (
-                        <Badge bg="secondary">已使用</Badge>
-                      ) : c.is_expired ? (
-                        <Badge bg="danger">已過期</Badge>
-                      ) : (
-                        <Badge bg="success">可使用</Badge>
-                      )}
-                    </td>
-                  </tr>
+                  (() => {
+                    const isInvalid = c.is_used || c.is_expired
+                    return (
+                      <tr key={c.user_coupon_id} className={styles.rowBg}>
+                        <td className={isInvalid ? 'text-muted' : ''}>
+                          {c.name}
+                        </td>
+                        <td
+                          className={`${styles.off} ${isInvalid ? 'text-muted' : ''}`}
+                        >
+                          {c.title}
+                        </td>
+                        <td
+                          className={`${styles.off} ${isInvalid ? 'text-muted' : ''}`}
+                        >
+                          {c.applicable_to === 1 ? '行程' : '票券'}
+                        </td>
+                        <td className={isInvalid ? 'text-muted' : ''}>
+                          {c.valid_until
+                            ? new Date(c.valid_until)
+                                .toLocaleDateString('zh-TW', {
+                                  timeZone: 'Asia/Taipei',
+                                  year: 'numeric',
+                                  month: '2-digit',
+                                  day: '2-digit',
+                                })
+                                .replace(/\//g, '/')
+                            : '-'}
+                        </td>
+                        <td>
+                          {c.is_used ? (
+                            <Badge bg="primary">已使用</Badge>
+                          ) : c.is_expired ? (
+                            <Badge bg="secondary">已失效</Badge>
+                          ) : (
+                            <Badge bg="success">可使用</Badge>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })()
                 ))}
             </tbody>
           </Table>

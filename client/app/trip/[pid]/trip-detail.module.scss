@@ -227,7 +227,7 @@ input[type='number']::-webkit-outer-spin-button {
   margin-bottom: 2rem;
 
   @media (max-width: 576px) {
-    margin-top: 2rem;
+    margin-top: 0;
   }
 }
 
@@ -247,6 +247,10 @@ input[type='number']::-webkit-outer-spin-button {
 
 .section {
   scroll-margin-top: 100px; // fixed header 高度
+
+  @media (max-width: 576px) {
+    scroll-margin-top: 8.5rem;
+  }
 }
 
 .pdText {
@@ -273,6 +277,21 @@ input[type='number']::-webkit-outer-spin-button {
 .partBtnArea {
   max-width: 450px;
   justify-content: center;
+}
+
+.partBtngroupMobile {
+  display: none;
+  @media (max-width: 576px) {
+    display: flex;
+    margin: 0 0 20px 0;
+    padding: 5px 12px;
+    position: sticky;
+    top: 4.5rem;
+    align-self: flex-start;
+    width: 100%;
+    background-color: var(--success-100);
+    z-index: 1;
+  }
 }
 
 .partBtngroup {
