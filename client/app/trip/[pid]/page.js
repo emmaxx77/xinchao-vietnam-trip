@@ -118,9 +118,11 @@ export default function TripDetailPage() {
   useEffect(() => {
     const handleScroll = () => {
       let current = 'intro'
+
+      const offset = window.innerWidth <= 576 ? 120 : 112
       sections.forEach((id) => {
         const section = document.getElementById(id)
-        if (section && window.scrollY >= section.offsetTop - 112) {
+        if (section && window.scrollY >= section.offsetTop - offset) {
           current = id
         }
       })
@@ -310,75 +312,100 @@ export default function TripDetailPage() {
             </div>
           </Container>
         </div>
-        <Container className={styles.sec3}>
-          <Row className="d-flex ms-0 me-0">
-            <Col md={7} className={styles.main}>
-              <div className="mb-md-4">
-                <h5
-                  className={`${styles.pdTitle} ${styles.section}`}
-                  id="intro"
-                >
-                  <FontAwesomeIcon icon={faEarthAsia} />
-                  &nbsp;商品介紹
-                </h5>
-                <p className={styles.pdText}>{trip?.info}</p>
-              </div>
+        <div className={styles.sec3}>
+          {/* 手機版 段落連結按鈕 */}
+          <div className={styles.partBtngroupMobile}>
+            <nav id="navbar-example3" className="w-100">
+              <nav className="nav nav-pills d-flex justify-content-between align-items-center">
+                {sections.map((id) => (
+                  <Link
+                    key={id}
+                    href={`#${id}`}
+                    className={`${styles.partBtn} ${active === id ? styles.active : ''}`}
+                  >
+                    {id === 'intro'
+                      ? '商品介紹'
+                      : id === 'schedule'
+                        ? '行程安排'
+                        : id === 'notice'
+                          ? '注意事項'
+                          : '評論'}
+                  </Link>
+                ))}
+              </nav>
+            </nav>
+          </div>
+          <Container>
+            <Row className="d-flex ms-0 me-0">
+              <Col md={7} className={styles.main}>
+                <div className="mb-md-4">
+                  <h5
+                    className={`${styles.pdTitle} ${styles.section}`}
+                    id="intro"
+                  >
+                    <FontAwesomeIcon icon={faEarthAsia} />
+                    &nbsp;商品介紹
+                  </h5>
+                  <p className={styles.pdText}>{trip?.info}</p>
+                </div>
 
-              <div className="mb-4">
-                <h5
-                  className={`${styles.pdTitle} ${styles.section}`}
-                  id="schedule"
-                >
-                  <FontAwesomeIcon icon={faEarthAsia} />
-                  &nbsp;行程安排
-                </h5>
-                <Schedule />
-              </div>
-              <div className={styles.section} id="notice">
-                <Notice notices={notices} />
-              </div>
+                <div className="mb-4">
+                  <h5
+                    className={`${styles.pdTitle} ${styles.section}`}
+                    id="schedule"
+                  >
+                    <FontAwesomeIcon icon={faEarthAsia} />
+                    &nbsp;行程安排
+                  </h5>
+                  <Schedule />
+                </div>
+                <div className={styles.section} id="notice">
+                  <Notice notices={notices} />
+                </div>
 
-              <div className={`mb-4 ${styles.section}`} id="review">
-                <h5 className={`${styles.pdTitle}`} id="review">
-                  <FontAwesomeIcon icon={faComment} />
-                  &nbsp;評論
-                </h5>
-                <ReviewSection
-                  mode="trip"
-                  itemId={trip?.id}
-                  reviews={reviews || []}
-                  getOneTrip={() => getOneTrip(pid)}
-                />
-              </div>
-            </Col>
-            <Col md={5} className={styles.partBtnArea}>
-              <div className={styles.partBtngroup}>
-                <nav
-                  id="navbar-example3"
-                  className="h-100 flex-column align-items-stretch pe-4"
-                >
-                  <nav className="nav nav-pills flex-column">
-                    {sections.map((id) => (
-                      <Link
-                        key={id}
-                        href={`#${id}`}
-                        className={`${styles.partBtn} ${active === id ? styles.active : ''}`}
-                      >
-                        {id === 'intro'
-                          ? '商品介紹'
-                          : id === 'schedule'
-                            ? '行程安排'
-                            : id === 'notice'
-                              ? '注意事項'
-                              : '評論'}
-                      </Link>
-                    ))}
+                <div className={`mb-4 ${styles.section}`} id="review">
+                  <h5 className={`${styles.pdTitle}`} id="review">
+                    <FontAwesomeIcon icon={faComment} />
+                    &nbsp;評論
+                  </h5>
+                  <ReviewSection
+                    mode="trip"
+                    itemId={trip?.id}
+                    reviews={reviews || []}
+                    getOneTrip={() => getOneTrip(pid)}
+                  />
+                </div>
+              </Col>
+              <Col md={5} className={styles.partBtnArea}>
+                <div className={styles.partBtngroup}>
+                  <nav
+                    id="navbar-example3"
+                    className="h-100 flex-column align-items-stretch pe-4"
+                  >
+                    <nav className="nav nav-pills flex-column">
+                      {sections.map((id) => (
+                        <Link
+                          key={id}
+                          href={`#${id}`}
+                          className={`${styles.partBtn} ${active === id ? styles.active : ''}`}
+                        >
+                          {id === 'intro'
+                            ? '商品介紹'
+                            : id === 'schedule'
+                              ? '行程安排'
+                              : id === 'notice'
+                                ? '注意事項'
+                                : '評論'}
+                        </Link>
+                      ))}
+                    </nav>
                   </nav>
-                </nav>
-              </div>
-            </Col>
-          </Row>
-        </Container>
+                </div>
+              </Col>
+            </Row>
+          </Container>
+        </div>
+
         <div className={styles.sec4}>
           <Container>
             <h5 className={styles.recTitle}>
