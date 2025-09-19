@@ -75,6 +75,18 @@
   }
 }
 
+.searchbarMobile {
+  background-color: transparent;
+  color: #FFF;
+  border: none;
+  display: none;
+
+  @media (max-width: 576px) {
+    display: block;
+    margin-right: 16px;
+  }
+}
+
 .item {
   display: flex;
   gap: 1rem;
@@ -588,4 +600,19 @@
   .loginMobile {
     display: inline;
   }
+}
+
+//searchbar彈出頁面
+.mobileSearchPage {
+  min-width: 431px;
+  padding: 20px 30px;
+  background-color: var(--info-50);
+}
+
+.btnCloseSearch {
+  color: var(--primary-300) !important;
+  background-color: transparent;
+  border: none;
+  text-align: end;
+  margin-bottom: 100px;
 }

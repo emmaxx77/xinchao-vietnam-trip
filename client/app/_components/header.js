@@ -11,19 +11,23 @@ import {
   faCartShopping,
   faBars,
   faXmark,
+  faMagnifyingGlass,
 } from '@fortawesome/free-solid-svg-icons'
 import UserAuthSection from './auth/user-auth-section'
 import { useCart } from '../../hooks/use-cart'
 import { useAuth } from '../../hooks/use-auth'
-import SearchBar from './searchBar'
 import { Offcanvas } from 'react-bootstrap'
 import { Alert } from './alert'
+import SearchBar from './searchBar'
+import DogPlane from './dogplane'
 
 export default function Header({ variant = 'dynamic' }) {
   // activeTheme 狀態用來控制當前要套用的 class (navLight 或 navDark)
   const [activeTheme, setActiveTheme] = useState('navLight')
-  // RWD: 來控制手機版菜單的開合
+  // RWD: 來控制手機版 漢堡menu 的開合
   const [menuOpen, setMenuOpen] = useState(false)
+  // RWD: 來控制手機版 searchbar 的開合
+  const [searchOpen, setSearchOpen] = useState(false)
 
   // 使用 Cart Context 和 Auth Context
   const { cartData, getCartStats } = useCart()
@@ -83,9 +87,13 @@ export default function Header({ variant = 'dynamic' }) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [variant]) // 當 variant 屬性改變時，重新執行此 effect
 
-  // RWD 手機板menu開關
+  // RWD 手機版 漢堡menu 開關
   const handleClose = () => setMenuOpen(false)
   const handleShow = () => setMenuOpen(true)
+
+  // RWD 手機版 searchbar頁面 開關
+  const handleSearchClose = () => setSearchOpen(false)
+  const handleSearchShow = () => setSearchOpen(true)
 
   // 處理前往結帳按鈕點擊
   const handleCheckoutClick = (e) => {
@@ -120,10 +128,17 @@ export default function Header({ variant = 'dynamic' }) {
             />
           </Link>
           <div className={styles.headerRight}>
-            {/* searchbar */}
+            {/* searchbar PC版*/}
             <div className={styles.searchbarWrapper}>
               <SearchBar className="me-2 ms-2" />
             </div>
+            {/* searchbar手機版 */}
+            <button
+              className={styles.searchbarMobile}
+              onClick={handleSearchShow}
+            >
+              <FontAwesomeIcon icon={faMagnifyingGlass} />
+            </button>
             <div className={styles.item}>
               <div>
                 <Link href="/trip">越南探索</Link>
@@ -304,6 +319,27 @@ export default function Header({ variant = 'dynamic' }) {
                 mode="text"
               />
             </div>
+          </Offcanvas>
+          {/* RWD: 手機版 searchbar彈出頁面 */}
+          <Offcanvas
+            show={searchOpen}
+            onHide={handleSearchClose}
+            placement="end"
+            className={styles.mobileSearchPage}
+          >
+            <button
+              className={styles.btnCloseSearch}
+              onClick={handleSearchClose}
+            >
+              <FontAwesomeIcon icon={faXmark} />
+            </button>
+            <div className="mb-5">
+              <SearchBar height="60px" />
+            </div>
+            <span className="text-center text-muted mb-3">
+              快來搜尋喜愛的關鍵字吧 !
+            </span>
+            <DogPlane />
           </Offcanvas>
         </nav>
       </header>
