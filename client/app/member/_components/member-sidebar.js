@@ -10,6 +10,7 @@
  * 使用方式：
  * <MemberSidebar user={userInfo} activeKey="profile" />
  */
+import { useState, useEffect } from 'react'
 import { Card, Nav, Image } from 'react-bootstrap'
 import styles from './member-sidebar.module.scss'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -33,6 +34,8 @@ import MemberAvatarUpload from './member-avatar-upload'
  * @param {string} activeKey - 當前活躍的導航項目
  */
 export default function MemberSidebar({ user, activeKey = 'profile' }) {
+  const [isMobile, setIsMobile] = useState(false)
+
   // 從 AuthContext 取得功能
   const { setUser } = useAuth()
 
@@ -41,6 +44,20 @@ export default function MemberSidebar({ user, activeKey = 'profile' }) {
     console.log('頭像更新成功，更新本地用戶資料:', updatedUser)
     setUser(updatedUser) // 更新 AuthContext 中的用戶資料
   }
+
+  // 檢測螢幕尺寸
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    checkIsMobile()
+    window.addEventListener('resize', checkIsMobile)
+
+    return () => {
+      window.removeEventListener('resize', checkIsMobile)
+    }
+  }, [])
 
   return (
     <div className="d-flex flex-column gap-3">
@@ -79,64 +96,68 @@ export default function MemberSidebar({ user, activeKey = 'profile' }) {
       </Card>
 
       {/* ========== 功能選單卡片 ========== */}
-      <Card>
-        <Card.Body className={styles.itemGroup}>
-          {' '}
-          <Nav variant="pills" className="flex-column" activeKey={activeKey}>
-            {/* 帳號設定 */}
-            <Nav.Item className={`${styles.item} ${styles.btline}`}>
-              <Nav.Link
-                as={Link} // 使用 Next.js Link 組件進行路由
-                href="/member/profile"
-                eventKey="profile"
-                className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
-              >
-                <FontAwesomeIcon icon={faCog} className="me-2" />
-                帳號設定
-              </Nav.Link>
-            </Nav.Item>
+      {isMobile ? (
+        ''
+      ) : (
+        <Card>
+          <Card.Body className={styles.itemGroup}>
+            {' '}
+            <Nav variant="pills" className="flex-column" activeKey={activeKey}>
+              {/* 帳號設定 */}
+              <Nav.Item className={`${styles.item} ${styles.btline}`}>
+                <Nav.Link
+                  as={Link} // 使用 Next.js Link 組件進行路由
+                  href="/member/profile"
+                  eventKey="profile"
+                  className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
+                >
+                  <FontAwesomeIcon icon={faCog} className="me-2" />
+                  帳號設定
+                </Nav.Link>
+              </Nav.Item>
 
-            {/* 訂單管理 */}
-            <Nav.Item className={styles.item}>
-              <Nav.Link
-                as={Link}
-                href="/member/orders"
-                eventKey="orders"
-                className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
-              >
-                <FontAwesomeIcon icon={faFileText} className="me-2" />
-                訂單管理
-              </Nav.Link>
-            </Nav.Item>
+              {/* 訂單管理 */}
+              <Nav.Item className={styles.item}>
+                <Nav.Link
+                  as={Link}
+                  href="/member/orders"
+                  eventKey="orders"
+                  className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
+                >
+                  <FontAwesomeIcon icon={faFileText} className="me-2" />
+                  訂單管理
+                </Nav.Link>
+              </Nav.Item>
 
-            {/* 我的收藏 */}
-            <Nav.Item className={`${styles.item} ${styles.btline}`}>
-              <Nav.Link
-                as={Link}
-                href="/member/wishlist"
-                eventKey="wishlist"
-                className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
-              >
-                <FontAwesomeIcon icon={faHeart} className="me-2" />
-                我的收藏
-              </Nav.Link>
-            </Nav.Item>
+              {/* 我的收藏 */}
+              <Nav.Item className={`${styles.item} ${styles.btline}`}>
+                <Nav.Link
+                  as={Link}
+                  href="/member/wishlist"
+                  eventKey="wishlist"
+                  className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
+                >
+                  <FontAwesomeIcon icon={faHeart} className="me-2" />
+                  我的收藏
+                </Nav.Link>
+              </Nav.Item>
 
-            {/* 我的優惠券 */}
-            <Nav.Item className={styles.item}>
-              <Nav.Link
-                as={Link}
-                href="/member/coupons"
-                eventKey="coupons"
-                className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
-              >
-                <FontAwesomeIcon icon={faTicket} className="me-2" />
-                我的優惠券
-              </Nav.Link>
-            </Nav.Item>
-          </Nav>
-        </Card.Body>
-      </Card>
+              {/* 我的優惠券 */}
+              <Nav.Item className={styles.item}>
+                <Nav.Link
+                  as={Link}
+                  href="/member/coupons"
+                  eventKey="coupons"
+                  className="d-flex align-items-center px-3 py-2 border-0 rounded-0"
+                >
+                  <FontAwesomeIcon icon={faTicket} className="me-2" />
+                  我的優惠券
+                </Nav.Link>
+              </Nav.Item>
+            </Nav>
+          </Card.Body>
+        </Card>
+      )}
     </div>
   )
 }
