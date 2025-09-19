@@ -27,7 +27,7 @@ import { Toast } from '../../_components/toast.js'
 
 export default function TicketPidPage() {
   const router = useRouter()
-  const [active, setActive] = useState('intro') //商品介紹虛擬元素區塊滑動
+  const [active, setActive] = useState('intro') //商品介紹虛擬元素段落滑動
   const sections = ['intro', 'notice', 'review']
   const [isMobile, setIsMobile] = useState(false)
 
@@ -141,13 +141,15 @@ export default function TicketPidPage() {
       console.log(result.results)
     }
   }
-  //商品介紹右側 ScrollSpy
+  //商品介紹右側段落按鈕 ScrollSpy
   useEffect(() => {
     const handleScroll = () => {
       let current = 'intro'
+
+      const offset = window.innerWidth <= 576 ? 120 : 112
       sections.forEach((id) => {
         const section = document.getElementById(id)
-        if (section && window.scrollY >= section.offsetTop - 112) {
+        if (section && window.scrollY >= section.offsetTop - offset) {
           current = id
         }
       })
@@ -260,8 +262,7 @@ export default function TicketPidPage() {
               </div>
             </Col>
 
-            <div className={styles.order}>
-              <div className={styles.orderWrapper}></div>
+            <Col md={5} className={styles.order}>
               <div className="d-flex flex-column gap-3">
                 <h6>
                   <FontAwesomeIcon icon={faGlobe} />
@@ -334,83 +335,104 @@ export default function TicketPidPage() {
                   </div>
                 </div>
               )}
-            </div>
+            </Col>
           </Row>
         </Container>
       </div>
-
-      <Container className={styles.sec3}>
-        <Row className="ms-0 me-0">
-          <Col md={7}>
-            <div className="mb-4">
-              <h5 className={styles.pdTitle} id="intro">
-                <FontAwesomeIcon icon={faEarthAsia} />
-                &nbsp;商品介紹
-              </h5>
-              <p className={styles.pdIntro}>{ticket?.intro || '無資料'}</p>
-            </div>
-
-            <div className="mb-5">
-              {images.map((img, idx) => (
-                <div key={img.id || idx}>
-                  <div className={styles.imgWrapper}>
-                    <Image
-                      src={getImageUrl(img.path)}
-                      className="d-block w-100"
-                      alt={img.text || ticket?.name || ''}
-                      fill
-                      style={{ objectFit: 'cover' }}
-                    />
-                  </div>
-                  <div className="mt-1 mb-4">{img.text}</div>
-                </div>
+      <div className={styles.sec3}>
+        {/* 手機版 段落連結按鈕 */}
+        <div className={styles.partBtngroupMobile}>
+          <nav id="navbar-example3" className="w-100">
+            <nav className="nav nav-pills d-flex justify-content-between align-items-center">
+              {sections.map((id) => (
+                <Link
+                  key={id}
+                  href={`#${id}`}
+                  className={`${styles.partBtn} ${active === id ? styles.active : ''}`}
+                >
+                  {id === 'intro'
+                    ? '商品介紹'
+                    : id === 'notice'
+                      ? '注意事項'
+                      : '評論'}
+                </Link>
               ))}
-            </div>
+            </nav>
+          </nav>
+        </div>
+        <Container>
+          <Row className="g-5 ms-0 me-0">
+            <Col md={7} className={styles.pdProduce}>
+              <div className="mb-4">
+                <h5 className={styles.pdTitle} id="intro">
+                  <FontAwesomeIcon icon={faEarthAsia} />
+                  &nbsp;商品介紹
+                </h5>
+                <p className={styles.pdIntro}>{ticket?.intro || '無資料'}</p>
+              </div>
 
-            <div className={styles.pdTitle} id="notice">
-              <Notice notices={notices} />
-            </div>
+              <div className="mb-5">
+                {images.map((img, idx) => (
+                  <div key={img.id || idx}>
+                    <div className={styles.imgWrapper}>
+                      <Image
+                        src={getImageUrl(img.path)}
+                        className="d-block w-100"
+                        alt={img.text || ticket?.name || ''}
+                        fill
+                        style={{ objectFit: 'cover' }}
+                      />
+                    </div>
+                    <div className="mt-1 mb-4">{img.text}</div>
+                  </div>
+                ))}
+              </div>
 
-            <div className="mb-4 mt-4">
-              <h5 className={styles.pdTitle} id="review">
-                <FontAwesomeIcon icon={faComment} />
-                &nbsp;評論
-              </h5>
-              <ReviewSection
-                mode="ticket"
-                itemId={ticket?.id}
-                reviews={reviews || []}
-                getOneTrip={() => getOneTicket(pid)}
-              />
-            </div>
-          </Col>
+              <div className={styles.pdTitle} id="notice">
+                <Notice notices={notices} />
+              </div>
 
-          <Col md={5} className={styles.partBtnArea}>
-            <div className={styles.partBtngroup}>
-              <nav
-                id="navbar-example3"
-                className="h-100 flex-column align-items-stretch pe-4"
-              >
-                <nav className="nav nav-pills flex-column">
-                  {sections.map((id) => (
-                    <Link
-                      key={id}
-                      href={`#${id}`}
-                      className={`${styles.partBtn} ${active === id ? styles.active : ''}`}
-                    >
-                      {id === 'intro'
-                        ? '商品介紹'
-                        : id === 'notice'
-                          ? '注意事項'
-                          : '評論'}
-                    </Link>
-                  ))}
+              <div className="mb-4 mt-4">
+                <h5 className={styles.pdTitle} id="review">
+                  <FontAwesomeIcon icon={faComment} />
+                  &nbsp;評論
+                </h5>
+                <ReviewSection
+                  mode="ticket"
+                  itemId={ticket?.id}
+                  reviews={reviews || []}
+                  getOneTrip={() => getOneTicket(pid)}
+                />
+              </div>
+            </Col>
+
+            <Col md={5} className={styles.partBtnArea}>
+              <div className={styles.partBtngroup}>
+                <nav
+                  id="navbar-example3"
+                  className="h-100 flex-column align-items-stretch pe-4"
+                >
+                  <nav className="nav nav-pills flex-column">
+                    {sections.map((id) => (
+                      <Link
+                        key={id}
+                        href={`#${id}`}
+                        className={`${styles.partBtn} ${active === id ? styles.active : ''}`}
+                      >
+                        {id === 'intro'
+                          ? '商品介紹'
+                          : id === 'notice'
+                            ? '注意事項'
+                            : '評論'}
+                      </Link>
+                    ))}
+                  </nav>
                 </nav>
-              </nav>
-            </div>
-          </Col>
-        </Row>
-      </Container>
+              </div>
+            </Col>
+          </Row>
+        </Container>
+      </div>
 
       <div className={styles.sec4}>
         <Container>
