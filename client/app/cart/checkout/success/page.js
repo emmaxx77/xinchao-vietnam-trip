@@ -265,15 +265,15 @@ export default function CheckoutSuccessPage() {
                 {/* 查看訂單按鈕：橘色實心按鈕 */}
                 <Button
                   variant="warning"
-                  size="lg"
+                  size="md"
                   href="/member/orders"
                   style={{
                     backgroundColor: 'var(--warning-500)',
                     borderColor: 'var(--warning-500)',
                     color: 'white',
-                    fontWeight: 'bold',
-                    borderRadius: '25px',
-                    padding: '0.75rem 2rem',
+                    fontWeight: '500',
+                    borderRadius: '5px',
+                    padding: '0.5rem 1.5rem',
                   }}
                 >
                   查看訂單
@@ -282,14 +282,14 @@ export default function CheckoutSuccessPage() {
                 {/* 返回首頁按鈕：綠色實心按鈕 */}
                 <Button
                   variant="success"
-                  size="lg"
+                  size="md"
                   href="/"
                   style={{
                     borderColor: 'var(--success-500)',
                     color: 'white',
-                    fontWeight: 'bold',
-                    borderRadius: '25px',
-                    padding: '0.75rem 2rem',
+                    fontWeight: '500',
+                    borderRadius: '5px',
+                    padding: '0.5rem 1.5rem',
                   }}
                 >
                   返回首頁

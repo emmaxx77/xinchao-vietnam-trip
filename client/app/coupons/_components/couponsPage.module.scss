@@ -109,20 +109,23 @@
   width: 100%;
   align-items: center;
   justify-content: space-between;
+  padding: 0 40px;
+
   @media (max-width: 576px) {
     padding: 0 10px;
   }
 }
 
-.frame-2 {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  @media (max-width: 576px) {
-    justify-content: space-between;
-  }
-}
+// .frame-2 {
+//   width: 100%;
+//   display: flex;
+//   justify-content: space-between;
+//   align-items: center;
+  
+//   @media (max-width: 576px) {
+    
+//   }
+// }
 
 // 可領取張數
 .view {
@@ -131,10 +134,8 @@
   gap: 8px;
   color: var(--primary-800);
   font-weight: 500;
-  margin-left: 40px;
   @media (max-width: 576px) {
     font-size: 14px;
-    margin-left: 0;
   }
 }
 
