@@ -239,7 +239,7 @@ export default function TicketPidPage() {
             &nbsp;/&nbsp;
             <div>{ticket?.act_name || '無資料'}</div>
           </div>
-          <Row className="g-5 ms-0 me-0">
+          <Row className="g-5 ms-0 me-0" ref={cartRef}>
             <Col md={7} className={styles.title}>
               <h4 className={styles.titleName}>{ticket?.name || '無資料'}</h4>
               <div className={styles.location}>

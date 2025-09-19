@@ -18,6 +18,7 @@ export default function CouponsPage() {
   const [totalPages, setTotalPages] = useState(1) // 總頁數
   const [totalCount, setTotalCount] = useState(0) // ★ 新增：該分類總張數
   const [claimingAll, setClaimingAll] = useState(false)
+  const [unclaimedCount, setUnclaimedCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true) // 新增：載入狀態
   const searchParams = useSearchParams() // 取得網址上的查詢參數
   const router = useRouter()
@@ -64,23 +65,14 @@ export default function CouponsPage() {
 
         if (result.status === 'success') {
           const raw = result.data || []
-          // 根據 scope 篩選
-          const filtered =
-            scope === 'all'
-              ? raw.filter(
-                (x) => x.applicable_to === 1 || x.applicable_to === 2
-              )
-              : scope === 'trip'
-                ? raw.filter((x) => x.applicable_to === 1)
-                : raw.filter((x) => x.applicable_to === 2)
-          // 進入頁面，判斷已領取的樣式 就直接顯示 show=true
-          const formatted = filtered.map(c => ({
+          const formatted = raw.map((c) => ({
             ...c,
             show: c.is_received,
           }))
 
           setItems(formatted)
-          setTotalCount(result.pagination?.total ?? filtered.length)
+          setTotalCount(result.pagination?.total ?? raw.length)
+          setUnclaimedCount(result.pagination?.unclaimedTotal ?? 0)
           setTotalPages(result.pagination?.totalPages || 1)
         } else {
           console.error('載入優惠券失敗:', result.message)
@@ -131,19 +123,22 @@ export default function CouponsPage() {
           )
           setItems((prevItems) =>
             prevItems.map((item) =>
-              successIds.has(item.id) ? { ...item, is_received: true, show: false } : item
+              successIds.has(item.id)
+                ? { ...item, is_received: true, show: false }
+                : item
             )
           )
           // 已領取樣式動畫
           setTimeout(() => {
-            setItems(prevItems =>
-              prevItems.map(item =>
+            setItems((prevItems) =>
+              prevItems.map((item) =>
                 successIds.has(item.id) ? { ...item, show: true } : item
               )
-            );
-          }, 50);
+            )
+          }, 50)
           // 同步更新 totalCount
-          setTotalCount(prevCount => Math.max(prevCount - success, 0))
+          setTotalCount((prevCount) => Math.max(prevCount - success, 0))
+          setUnclaimedCount((prevCount) => Math.max(prevCount - success, 0))
           setOpen(true) // 顯示成功彈窗
         }
 
@@ -181,7 +176,9 @@ export default function CouponsPage() {
         // 把對應優惠券標記為已領取
         setItems((prevItems) =>
           prevItems.map((item) =>
-            item.id === couponId ? { ...item, is_received: true, show: false } : item
+            item.id === couponId
+              ? { ...item, is_received: true, show: false }
+              : item
           )
         )
         // 已領取樣式 浮現動畫
@@ -192,7 +189,9 @@ export default function CouponsPage() {
         }, 50)
 
         // 同步更新 totalCount
-        setTotalCount(prevCount => Math.max(prevCount - 1, 0))
+        setTotalCount((prevCount) => Math.max(prevCount - 1, 0))
+        setUnclaimedCount((prev) => Math.max(prev - 1, 0))
+
         // alert(result.message || '優惠券領取成功！')
       } else {
         alert(result.message || '領取失敗')
@@ -261,11 +260,12 @@ export default function CouponsPage() {
   // 應該是跟票卷資料相關的function(一對一對票卷吧) 但我目前看得不是很懂
   // ㄏㄏ 問AI 過真是這樣我真棒
   // AI：它的用途就是 把一個陣列切成一組一組「2個」的小陣列。
-  const chunk2 = (arr) => {
-    const out = []
-    for (let i = 0; i < arr.length; i += 2) out.push(arr.slice(i, i + 2))
-    return out
-  }
+  // 我要把他刪了，真的別亂= =
+  // const chunk2 = (arr) => {
+  //   const out = []
+  //   for (let i = 0; i < arr.length; i += 2) out.push(arr.slice(i, i + 2))
+  //   return out
+  // }
 
   // 下面偏Rendering(渲染)的樣式，就麻煩Emma看他的屎山代碼了QQ
   return (
@@ -273,14 +273,15 @@ export default function CouponsPage() {
       <Header variant="dark" />
       <main>
         <div className={styles.sec}>
-          <div className={styles['text-wrapper']}>
-            <Image
-              src="/couponbk.png"
-              alt=""
-              width={505}
-              height={68}
-              className={styles.couponPic}
-            ></Image>
+          <div className={styles.textWrapper}>
+            <div className={styles.imgWrapper}>
+              <Image
+                src="/couponbk.png"
+                alt=""
+                fill
+                className={styles.couponPic}
+              />
+            </div>
             <div className={styles.couponTitle}>優惠券領取專區</div>
           </div>
           <div className={styles.navbar}>
@@ -322,7 +323,7 @@ export default function CouponsPage() {
               <div className={styles.view}>
                 <FontAwesomeIcon icon={faTicket} className="pt-1" />
                 <div className={styles['text-wrapper-3']}>
-                  可領取張數: {items.filter((c) => !c.is_received).length}{' '}
+                  可領取張數: {unclaimedCount}
                   {/* ★ 修改：顯示該分類總張數 */}
                 </div>
               </div>
@@ -340,73 +341,70 @@ export default function CouponsPage() {
           <div className={styles.coupons}>
             {isLoading && <p>載入中...</p>}
             {!isLoading && items.length === 0 && <p>沒有資料</p>}
-            {!isLoading &&
-              chunk2(items).map((pair, idx) => (
-                <div className={styles.row} key={idx}>
-                  {pair.map((c) => {
-                    const skin = skinOf(c.applicable_to)
-                    const isDark = skin.headDark
-                    const isReceived = c.is_received //// 加上已領取樣式判斷
-                    return (
-                      <article
-                        //加上已領取樣式判斷
-                        className={`${styles.coupon} 
-                                    ${c.is_received ? `${styles['coupon-received']}` : ''}
-                                    ${c.show ? styles.show : ''}
-                                    ${c.applicable_to === 1 ? styles['skin-trip'] : styles['skin-ticket']}`}
-                        key={c.id}
-                      >
-                        <aside className={`${styles.stub} ${skin.stub}`}>
-                          {/* 條碼 */}
-                          <div className={styles.iconWrapper}>
-                            <Image
-                              src={skin.icon}
-                              alt={labelOf(c.applicable_to)}
-                              width={80}
-                              height={98}
-                              style={{ objectFit: 'contain' }}
-                            />
-                          </div>
-                          <span className={`${styles.code} ${skin.code}`}>
-                            {c.code}
-                          </span>
-                        </aside>
+            {!isLoading && (
+              <div className={styles.grid}>
+                {items.map((c) => {
+                  const skin = skinOf(c.applicable_to)
+                  const isDark = skin.headDark
+                  const isReceived = c.is_received
 
-                        <section className={`${styles.body} ${skin.body}`}>
-                          <header
-                            className={`${styles.head} ${isDark ? styles['head--dark'] : ''}`}
+                  return (
+                    <article
+                      className={`${styles.coupon} 
+                      ${isReceived ? styles['coupon-received'] : ''}
+                      ${c.show ? styles.show : ''}
+                      ${c.applicable_to === 1 ? styles['skin-trip'] : styles['skin-ticket']}`}
+                      key={c.id}
+                    >
+                      <aside className={`${styles.stub} ${skin.stub}`}>
+                        {/* 條碼 */}
+                        <div className={styles.iconWrapper}>
+                          <Image
+                            src={skin.icon}
+                            alt={labelOf(c.applicable_to)}
+                            fill
+                            style={{ objectFit: 'cover' }}
+                          />
+                        </div>
+                        <span className={`${styles.code} ${skin.code}`}>
+                          {c.code}
+                        </span>
+                      </aside>
+
+                      <section className={`${styles.body} ${skin.body}`}>
+                        <header
+                          className={`${styles.head} ${isDark ? styles['head--dark'] : ''}`}
+                        >
+                          <h3
+                            className={`${styles.off} ${isDark ? styles['off--dark'] : ''}`}
                           >
-                            <h3
-                              className={`${styles.off} ${isDark ? styles['off--dark'] : ''}`}
-                            >
-                              {c.title}
-                            </h3>
-                            <div
-                              className={`${styles.type} ${isDark ? styles['type--dark'] : ''}`}
-                            >
-                              {labelOf(c.applicable_to)}
-                            </div>
-                          </header>
+                            {c.title}
+                          </h3>
                           <div
-                            className={`${styles.due} ${isDark ? styles['due--dark'] : ''}`}
+                            className={`${styles.type} ${isDark ? styles['type--dark'] : ''}`}
                           >
-                            <div>{c.name}</div>
-                            <div>使用期限 : {showDate(c.valid_until)}</div>
+                            {labelOf(c.applicable_to)}
                           </div>
+                        </header>
+                        <div
+                          className={`${styles.due} ${isDark ? styles['due--dark'] : ''}`}
+                        >
+                          <div>{c.name}</div>
+                          <div>使用期限 : {showDate(c.valid_until)}</div>
+                        </div>
 
-                          <button
-                            className={`${styles['btn-ghost']} ${isDark ? styles['btn-ghost--dark'] : ''}`}
-                            onClick={() => !c.is_received && handleClaim(c.id)}
-                          // disabled={c.is_received} // 已領取不可再點
-                          >
-                            {c.is_received ? '已領取' : '點擊領取'}
-                          </button>
-                        </section>
-                      </article>
-                    )
-                  })}
-                </div>
-              ))}
+                        <button
+                          className={`${styles['btn-ghost']} ${isDark ? styles['btn-ghost--dark'] : ''}`}
+                          onClick={() => !isReceived && handleClaim(c.id)}
+                        >
+                          {isReceived ? '已領取' : '點擊領取'}
+                        </button>
+                      </section>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
           <div className={styles.paginationWrap}>

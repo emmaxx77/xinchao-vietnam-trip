@@ -21,7 +21,7 @@ $cell-border: #e9d8c5;
 .navbar {
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: center;
   margin-top: 10px;
 }
 
@@ -36,6 +36,13 @@ $cell-border: #e9d8c5;
 .cardCouponsHeader {
   background-color: $panel;
   border-bottom: none;
+}
+
+.dropdown {
+  @media (max-width: 576px) {
+    font-size: 14px;
+    padding: 4px;
+  }
 }
 
 /* 表格 */
@@ -78,6 +85,23 @@ $cell-border: #e9d8c5;
       position: relative;
       top: -1px;
     }
+    @media (max-width: 576px) {
+      font-size: 12px;
+      &:first-child {
+        border-top-left-radius: 8px;
+        width: 35%; /* 名稱欄位 */
+      }
+      &:nth-child(2) {
+        width: 20%; /* 折扣欄位 */
+      }
+      &:nth-child(3) {
+        width: 25%; /* 使用期限欄位 */
+      }
+      &:last-child {
+        border-top-right-radius: 8px;
+        width: 15%; /* 狀態欄位 */
+      }
+    }
   }
 
   tbody td {
@@ -87,6 +111,11 @@ $cell-border: #e9d8c5;
     vertical-align: middle;
     word-wrap: break-word; /* 文字過長時自動換行 */
     overflow-wrap: break-word;
+    @media (max-width: 576px) {
+      height: 40px;
+      font-size: 14px;
+      padding: 4px 8px;
+    }
   }
 }
 

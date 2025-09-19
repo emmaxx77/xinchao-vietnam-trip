@@ -21,7 +21,6 @@ export default function TripPage() {
         />
       </div>
       <div className={styles.container}>
-        <Navbar />
         <Row>
           <Col md={3}>
             <Sidebar />

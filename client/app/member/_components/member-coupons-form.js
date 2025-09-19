@@ -118,12 +118,12 @@ export default function MemberCouponsForm({ page }) {
               <Dropdown.Toggle
                 id="coupon-filter"
                 variant="light"
-                className="border rounded-pill px-3"
+                className={`${styles.dropdown} border rounded-pill px-3`}
                 style={{ backgroundColor: '#f8f1e1' }}
               >
                 {filterLabel}
               </Dropdown.Toggle>
-              <Dropdown.Menu>
+              <Dropdown.Menu className={styles.dropdown}>
                 <Dropdown.Item
                   active={filter === 'all'}
                   onClick={() => setFilter('all')}

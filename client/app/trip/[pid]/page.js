@@ -40,7 +40,6 @@ import Notice from '../../_components/notice.js'
 import FavoriteButton from '@/app/_components/favoritebutton'
 import { Alert } from '../../_components/alert.js'
 
-
 // 行程組件
 import Calender from '../_components/calender.js'
 import Schedule from '../_components/schedule.js'
@@ -160,6 +159,8 @@ export default function TripDetailPage() {
               越南探索
             </Link>
             &nbsp;/&nbsp;
+            <div>{trip?.region || '無資料'}</div>
+            &nbsp;/&nbsp;
             <div>{trip?.city}</div>
             &nbsp;/&nbsp;
             <div>{trip?.sub_cate}</div>
@@ -172,6 +173,21 @@ export default function TripDetailPage() {
         </Container>
         <div className={styles.sec2}>
           <Container>
+            <div className={styles.breadcrumbMobile}>
+              <Link href="/" className={styles.breadcrumbItem}>
+                首頁
+              </Link>
+              &nbsp;/&nbsp;
+              <Link href="/ticket" className={styles.breadcrumbItem}>
+                越南探索
+              </Link>
+              &nbsp;/&nbsp;
+              <div>{trip?.region || '無資料'}</div>
+              &nbsp;/&nbsp;
+              <div>{trip?.city || '無資料'}</div>
+              &nbsp;/&nbsp;
+              <div>{trip?.main_cate || '無資料'}</div>
+            </div>
             <div className="d-flex flex-column g-5" ref={cartRef}>
               <div className={styles.title}>
                 <h4 className={styles.titleName}>{trip?.name}</h4>
@@ -294,10 +310,10 @@ export default function TripDetailPage() {
             </div>
           </Container>
         </div>
-        <Container className={`sec3 ${styles.sec1}`}>
-          <Row className="d-flex">
+        <Container className={styles.sec3}>
+          <Row className="d-flex ms-0 me-0">
             <Col md={7} className={styles.main}>
-              <div className="mb-4">
+              <div className="mb-md-4">
                 <h5
                   className={`${styles.pdTitle} ${styles.section}`}
                   id="intro"

@@ -11,12 +11,60 @@
   flex-direction: column;
 }
 
+.buttonGroup {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  @media (max-width: 576px) {
+    gap: 10px;
+  }
+}
+
+.navBar {
+  flex: 1;
+
+  @media (max-width: 576px) {
+    display: block;
+    border-bottom: 1px solid var(--primary-800);
+  }
+}
+
+.sidebarButton {
+  display: none;
+
+  @media (max-width: 576px) {
+    background-color: transparent;
+    border: none;
+    color: var(--primary-800);
+    font-size: 16px;
+    flex: 1;
+    border-bottom: 1px solid var(--primary-800);
+    padding-bottom: 10px;
+    display: flex;
+    justify-content: center; // 水平置中
+  }
+}
+
+.sidebarPc {
+  display: block;
+
+  @media (max-width: 576px) {
+    display: none;
+  }
+}
+
 .secstyle1 {
   padding: 0 30px 25px 30px;
   border-bottom: 2px solid var(--primary-800);
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-top: 20px;
+
+  @media (max-width: 576px) {
+    border-bottom: 2px solid #fff;
+  }
 }
 
 .secstyle2 {
@@ -25,6 +73,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  @media (max-width: 576px) {
+    border-bottom: 2px solid #fff;
+  }
 }
 
 .title {
@@ -36,11 +87,14 @@
 }
 
 .titlename {
+  color: var(--primary-800);
   display: inline-block;
   position: relative;
   font-size: 16px;
   font-weight: 700;
-  // font-family: 'Noto Sans';
+  @media (max-width: 576px) {
+    color: #fff;
+  }
 }
 
 .btnPlus {
@@ -49,12 +103,18 @@
   color: var(--primary-800);
   padding: 0;
   font-weight: 800;
+  @media (max-width: 576px) {
+    color: #fff;
+  }
 }
 
 .line {
   flex-grow: 1;
   border-bottom: 1px solid var(--primary-800);
   transform: translateY(5px);
+  @media (max-width: 576px) {
+    border-bottom: 1px solid #fff;
+  }
 }
 
 .checkboxes {
@@ -68,6 +128,11 @@
   label {
     position: relative;
     cursor: pointer;
+    color: var(--primary-800);
+
+    @media (max-width: 576px) {
+      color: #fff;
+    }
   }
 
   // 1. 隱藏原始的 checkbox
@@ -90,6 +155,10 @@
     background-color: transparent;
     border: 1px solid var(--primary-800);
     transition: all 0.2s;
+    @media (max-width: 576px) {
+      background-color: #fff;
+      border: 1px solid #fff;
+    }
   }
 
   // 打勾後樣式
@@ -98,6 +167,13 @@
     border-color: var(--primary-800);
     // 使用 SVG 繪製打勾圖案
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+
+    @media (max-width: 576px) {
+      background-color: #fff;
+      border-color: #fff;
+      //打勾圖換顏色
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%235A2310' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    }
   }
 }
 
@@ -106,6 +182,11 @@
   color: #fff;
   border: none;
   font-size: 14px;
+  @media (max-width: 576px) {
+    background-color: #fff;
+    color: var(--primary-800);
+    border: 1px solid #fff;
+  }
 }
 
 .dateContainer {
@@ -145,6 +226,9 @@
   align-items: center;
   margin-top: 1rem;
   margin-bottom: 1rem;
+  @media (max-width: 576px) {
+    color: #fff;
+  }
 }
 
 .priceInput {
@@ -161,6 +245,9 @@
     background-color: var(--background-main, #fff);
     outline: 0;
     box-shadow: 0 0 0 0.25rem #ae431e40;
+  }
+  @media (max-width: 576px) {
+    background-color: #fff;
   }
 }
 
@@ -195,5 +282,34 @@
     height: 8px;
     background: var(--primary-800);
     transform: rotate(45deg); // 正方形轉45°變菱形
+    @media (max-width: 576px) {
+      background: #fff;
+    }
+  }
+}
+
+.mobileMenu {
+  min-width: 431px;
+  background-color: var(--primary-800);
+  padding: 10px 30px;
+  display: none;
+
+  @media (max-width: 576px) {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+.filterBTN {
+  width: 100%;
+  margin: 40px 0;
+  padding: 10px 0;
+  background-color: transparent;
+  color: #fff;
+  border: 1px solid #fff;
+
+  &:focus {
+    background-color: #fff;
+    color: var(--primary-800);
   }
 }
