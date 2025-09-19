@@ -9,11 +9,10 @@ import Image from 'next/image'
 import { Row, Col, Card, Spinner } from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faStar } from '@fortawesome/free-solid-svg-icons'
-import HeartSolid from '@/public/heart-solid.png'
-import HeartOutline from '@/public/heart-outline.png'
 import Pagination from '../../_components/pagination.js'
 import FavoriteButton from '@/app/_components/favoritebutton'
 import styles from './navbar.module.scss'
+import DogPlane from '../../_components/dogplane'
 
 export default function TripList() {
   const { trips, setTrips, getAllTrips, isLoading, pagination } = useTrip()
@@ -86,15 +85,9 @@ export default function TripList() {
     return (
       <>
         <div className="d-flex gap-3 justify-content-center align-items-center p-3">
-          <div className="text-secondary" style={{ fontSize: '24px' }}>
-            我們找不到相關的行程，請減少篩選條件或輸入其他關鍵字
-            <Image
-              src={'/querydog.png'}
-              width={164}
-              height={48}
-              alt="無篩選條件"
-              style={{ marginLeft: '8px' }}
-            />
+          <div style={{ fontSize: '24px', color: 'var(--primary-600)' }}>
+            找不到相關的行程，請輸入其他關鍵字
+            <DogPlane />
           </div>
         </div>
       </>

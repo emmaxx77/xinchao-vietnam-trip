@@ -11,6 +11,7 @@ import { useTicket } from '@/hooks/use-ticket'
 import FavoriteButton from '@/app/_components/favoritebutton'
 import Pagination from '@/app/_components/pagination.js'
 import styles from './navbar.module.scss'
+import DogPlane from '../../_components/dogplane'
 
 export default function TicketList() {
   const {
@@ -65,15 +66,9 @@ export default function TicketList() {
     return (
       <>
         <div className="d-flex gap-3 justify-content-center align-items-center p-3">
-          <div className="text-secondary" style={{ fontSize: '24px' }}>
-            我們找不到相關的票券，請減少篩選條件或輸入其他關鍵字
-            <Image
-              src={'/querydog.png'}
-              width={164}
-              height={48}
-              alt="無篩選條件"
-              style={{ marginLeft: '8px' }}
-            />
+          <div style={{ fontSize: '24px', color: 'var(--primary-600)' }}>
+            找不到相關的票券，請輸入其他關鍵字
+            <DogPlane />
           </div>
         </div>
       </>
