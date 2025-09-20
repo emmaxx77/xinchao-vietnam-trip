@@ -112,7 +112,7 @@ export default function TripList() {
           {trips.map((v) => {
             return (
               <Col key={v.id} md={4} className="mb-4">
-                <div style={{ position: 'relative' }}>
+                <div style={{ position: 'relative' }} className="h-100">
                   {/* 收藏愛心按鈕 */}
                   <div
                     style={{
@@ -127,6 +127,7 @@ export default function TripList() {
                   <Link
                     href={`/trip/${v.id}`}
                     style={{ textDecoration: 'none' }}
+                    className="d-block h-100"
                   >
                     <Card className="bg-transparent border-0 rounded-0 h-100">
                       <div

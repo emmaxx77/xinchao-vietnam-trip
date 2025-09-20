@@ -156,7 +156,7 @@ export default function Header({ variant = 'dynamic' }) {
                 <div className={styles.shopCart}>
                   <FontAwesomeIcon icon={faCartShopping} />
                   {/* 購物車數量徽章（badge） */}
-                  {cartStats.itemCount > 0 && (
+                  {cartStats?.itemCount > 0 && (
                     <span className={styles.cartBadge}>
                       {cartStats.itemCount > 99 ? '99+' : cartStats.itemCount}
                     </span>
