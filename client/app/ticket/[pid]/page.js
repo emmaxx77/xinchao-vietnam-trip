@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
 import { useTicket } from '@/hooks/use-ticket'
+import { useAuth } from '@/hooks/use-auth'
 
 import styles from './tkpage.module.scss'
 import Header from '@/app/_components/header'
@@ -42,6 +43,7 @@ export default function TicketPidPage() {
     addToCart,
   } = useTicket()
   const { pid } = useParams()
+  const { user, isLoading } = useAuth()
 
   const cartRef = useRef()
   const handleScroll = () => {
@@ -112,6 +114,24 @@ export default function TicketPidPage() {
     }, 0)
   }, [ticket?.specs, quantity])
 
+  // 處理立即結帳按鈕點擊
+  const handleCheckoutClick = () => {
+    if (isLoading) return // 等待認證狀態載入
+
+    if (!user) {
+      // 未登入：提醒需要登入才能結帳
+      Alert.info('請先登入會員才能進行結帳')
+      return
+    }
+
+    // 已登入：先加入購物車再導向結帳頁面
+    handleAddToCart().then((result) => {
+      if (result?.success) {
+        router.push('/cart')
+      }
+    })
+  }
+
   // ===加入購物車，可多個規格一起加入===
   const handleAddToCart = async () => {
     // 取出有選擇數量的規格
@@ -140,6 +160,8 @@ export default function TicketPidPage() {
       Toast.error(`已加入購物車！`)
       console.log(result.results)
     }
+
+    return result
   }
   //商品介紹右側段落按鈕 ScrollSpy
   useEffect(() => {
@@ -326,9 +348,7 @@ export default function TicketPidPage() {
                     </button>
                     <button
                       className={styles.specsAccount}
-                      onClick={() => {
-                        router.push('/cart')
-                      }}
+                      onClick={handleCheckoutClick}
                     >
                       立即結帳
                     </button>
@@ -454,9 +474,7 @@ export default function TicketPidPage() {
             </button>
             <button
               className={styles.specsAccount}
-              onClick={() => {
-                router.push('/cart')
-              }}
+              onClick={handleCheckoutClick}
             >
               立即結帳
             </button>
