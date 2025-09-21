@@ -638,7 +638,7 @@ function PasswordChangeForm() {
         )
 
         if (result.success) {
-          showAlert('success', result.message, 3000)
+          showAlert('success', result.message, 1500)
 
           // 清空表單
           setPasswordData({
@@ -651,7 +651,7 @@ function PasswordChangeForm() {
           if (result.requireRelogin) {
             setTimeout(() => {
               router.push('/')
-            }, 3000)
+            }, 1500)
           }
         } else {
           showAlert('danger', result.message)

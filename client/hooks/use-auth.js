@@ -314,6 +314,12 @@ export function AuthProvider({ children }) {
       console.log('設定密碼回應:', result)
 
       if (result.status === 'success') {
+        // 讓用戶重新登入
+        setTimeout(() => {
+          setUser(null)
+          localStorage.removeItem(appKey)
+        }, 1500)
+
         return {
           success: true,
           message: result.message || '密碼設定成功！請重新登入',
@@ -380,7 +386,7 @@ export function AuthProvider({ children }) {
         setTimeout(() => {
           setUser(null)
           localStorage.removeItem(appKey)
-        }, 3000)
+        }, 1500)
 
         return {
           success: true,
