@@ -21,7 +21,7 @@ export default function Recommed({
   const productCard = (product) => (
     <Link href={`/${type}/${product.id}`} style={{ textDecoration: 'none' }}>
       <Card
-        className="bg-transparent border-0 rounded-0" 
+        className="bg-transparent border-0 rounded-0"
         style={{ height: 410 }}
       >
         <div
@@ -44,13 +44,18 @@ export default function Recommed({
         <Card.Body className="d-flex flex-column gap-2 ps-0 pe-0">
           <Card.Title>{product.name}</Card.Title>
           <Card.Text className="text-muted">
-            {product.region_name} - {product.city_name}
+            {product.region_name || product.region} -{' '}
+            {product.city_name || product.city}
           </Card.Text>
           <div className="mt-auto d-flex justify-content-between align-items-end">
             <div>
               <FontAwesomeIcon icon={faStar} className="text-warning" />
-              4.7
-              <span className="ms-1">{product.rating}</span>
+
+              <span className="ms-1">
+                {product.review_count > 0
+                  ? `${Number(product.avg_rating || 0).toFixed(1)} (${product.review_count})`
+                  : '尚無評分'}
+              </span>
             </div>
             <div className="text-end">
               <span>NTD </span>
@@ -66,6 +71,9 @@ export default function Recommed({
       </Card>
     </Link>
   )
+
+  console.log('products:', products)
+  console.log('topThree:', topThree)
 
   return (
     <>
