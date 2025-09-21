@@ -55,7 +55,7 @@ $cell-border: #e9d8c5;
 
   thead th {
     background: var(--primary-500);
-    color: #FFF;
+    color: #fff;
     border: 0;
     padding: 8px 12px;
     font-weight: 600;
@@ -90,18 +90,19 @@ $cell-border: #e9d8c5;
     @media (max-width: 576px) {
       font-size: 12px;
       &:first-child {
-        border-top-left-radius: 8px;
-        width: 35%; /* 名稱欄位 */
+        width: 30%; /* 名稱欄位 */
       }
       &:nth-child(2) {
-        width: 20%; /* 折扣欄位 */
+        width: 15%; /* 折扣欄位 */
       }
       &:nth-child(3) {
-        width: 25%; /* 使用期限欄位 */
+        width: 15%; /* 使用範圍 */
+      }
+      &:nth-child(4) {
+        width: 22%; /* 使用期限欄位 */
       }
       &:last-child {
-        border-top-right-radius: 8px;
-        width: 15%; /* 狀態欄位 */
+        width: 14%; /* 狀態欄位 */
       }
     }
   }
@@ -115,8 +116,8 @@ $cell-border: #e9d8c5;
     overflow-wrap: break-word;
     @media (max-width: 576px) {
       height: 40px;
-      font-size: 14px;
-      padding: 4px 8px;
+      font-size: 12px;
+      padding: 2px 6px;
     }
   }
 }

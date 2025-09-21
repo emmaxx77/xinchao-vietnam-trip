@@ -153,7 +153,7 @@ export default function Header({ variant = 'dynamic' }) {
             <div className={styles.login}>
               <div className={styles.shopCartContainer}>
                 {/* 先不放herf(/cart) */}
-                <Link href="" className={styles.shopCart}>
+                <div className={styles.shopCart}>
                   <FontAwesomeIcon icon={faCartShopping} />
                   {/* 購物車數量徽章（badge） */}
                   {cartStats.itemCount > 0 && (
@@ -161,7 +161,7 @@ export default function Header({ variant = 'dynamic' }) {
                       {cartStats.itemCount > 99 ? '99+' : cartStats.itemCount}
                     </span>
                   )}
-                </Link>
+                </div>
                 {/* 隱藏的購物車hover小頁面 */}
                 <div className={styles.cartPanel}>
                   {cartStats.isEmpty ? (

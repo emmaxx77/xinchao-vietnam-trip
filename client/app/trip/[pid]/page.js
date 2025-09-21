@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useTrip } from '@/hooks/use-trip.js'
+import { useAuth } from '@/hooks/use-auth'
 import { useParams } from 'next/navigation'
 import { useRouter } from 'next/navigation'
 
@@ -60,6 +61,7 @@ export default function TripDetailPage() {
     getAllTrips,
     addTripToCart,
   } = useTrip()
+  const { user, isLoading: authLoading } = useAuth()
 
   // 一開始先不選日期(用來判斷選了才可以送出購物車)
   const [date, setDate] = useState(null)
@@ -106,6 +108,26 @@ export default function TripDetailPage() {
   const addToCart = () => {
     if (date) {
       addTripToCart(trip, amount, date)
+    } else {
+      Alert.info('尚未選擇出發日期')
+      if (isMobile) handleScroll()
+    }
+  }
+
+  // 處理立即結帳按鈕點擊
+  const handleCheckoutClick = () => {
+    if (authLoading) return // 等待認證狀態載入
+
+    if (!user) {
+      // 未登入：提醒需要登入才能結帳
+      Alert.info('請先登入會員才能進行結帳')
+      return
+    }
+
+    // 已登入：檢查是否選擇日期，然後加入購物車並導向結帳頁面
+    if (date) {
+      addTripToCart(trip, amount, date)
+      router.push('/cart')
     } else {
       Alert.info('尚未選擇出發日期')
       if (isMobile) handleScroll()
@@ -292,14 +314,7 @@ export default function TripDetailPage() {
                           </button>
                           <button
                             className={styles.specsAccount}
-                            onClick={() => {
-                              if (date) {
-                                addToCart()
-                                router.push('/cart')
-                              } else {
-                                Alert.info('尚未選擇出發日期')
-                              }
-                            }}
+                            onClick={handleCheckoutClick}
                           >
                             立即結帳
                           </button>
@@ -433,14 +448,7 @@ export default function TripDetailPage() {
               </button>
               <button
                 className={styles.specsAccount}
-                onClick={() => {
-                  if (date) {
-                    addToCart()
-                    router.push('/cart')
-                  } else {
-                    Alert.info('尚未選擇出發日期')
-                  }
-                }}
+                onClick={handleCheckoutClick}
               >
                 立即結帳
               </button>

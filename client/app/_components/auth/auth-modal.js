@@ -371,13 +371,13 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                     <FontAwesomeIcon icon={faEnvelope} /> &nbsp;Email：
                   </span>
                   <Form.Control
-                    type="email"
+                    // type="email"
                     placeholder=""
                     value={loginData.email}
                     onChange={(e) =>
                       setLoginData({ ...loginData, email: e.target.value })
                     }
-                    required
+                    // required
                     disabled={isSubmitting}
                     className={styles.formControl}
                   />
@@ -397,7 +397,7 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                     onChange={(e) =>
                       setLoginData({ ...loginData, password: e.target.value })
                     }
-                    required
+                    // required
                     disabled={isSubmitting}
                     className={styles.formControl}
                   />
@@ -515,7 +515,7 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                     onChange={(e) =>
                       setRegisterData({ ...registerData, name: e.target.value })
                     }
-                    required
+                    // required
                     disabled={isSubmitting}
                     className={styles.formControl}
                   />
@@ -553,7 +553,7 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                     &nbsp;Email*：
                   </span>
                   <Form.Control
-                    type="email"
+                    // type="email"
                     placeholder=""
                     value={registerData.email}
                     onChange={(e) =>
@@ -562,7 +562,7 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                         email: e.target.value,
                       })
                     }
-                    required
+                    // required
                     disabled={isSubmitting}
                     className={styles.formControl}
                   />
@@ -586,8 +586,8 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                         password: e.target.value,
                       })
                     }
-                    required
-                    minLength={6}
+                    // required
+                    // minLength={6}
                     disabled={isSubmitting}
                     className={styles.formControl}
                   />
@@ -622,7 +622,7 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                         confirmPassword: e.target.value,
                       })
                     }
-                    required
+                    // required
                     disabled={isSubmitting}
                     className={styles.formControl}
                   />
@@ -698,13 +698,13 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
                     &nbsp;Email*：
                   </span>
                   <Form.Control
-                    type="email"
+                    // type="email"
                     placeholder=""
                     value={forgotData.email}
                     onChange={(e) =>
                       setForgotData({ ...forgotData, email: e.target.value })
                     }
-                    required
+                    // required
                     disabled={isSubmitting}
                     className={styles.formControl}
                   />

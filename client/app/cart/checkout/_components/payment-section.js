@@ -131,23 +131,23 @@ export default function PaymentSection({
                   />
                   <div className={`mt-2 d-flex ${styles.cardLogos}`}>
                     <Image
-                      src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png"
+                      src="/Former_Visa_(company)_logo.svg.png"
                       alt="Visa"
-                      width="40"
+                      width="32"
                       height="25"
                       className="me-2"
                     />
                     <Image
                       src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/200px-Mastercard-logo.svg.png"
                       alt="Mastercard"
-                      width="40"
+                      width="32"
                       height="25"
                       className="me-2"
                     />
                     <Image
                       src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/JCB_logo.svg/200px-JCB_logo.svg.png"
                       alt="JCB"
-                      width="40"
+                      width="32"
                       height="25"
                     />
                   </div>
