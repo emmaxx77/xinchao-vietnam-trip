@@ -44,11 +44,11 @@ CREATE TABLE user_coupons (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 
--- 過期優惠券先insert到 dodo@example.com
+-- 過期優惠券先insert到 xinchao
 
  INSERT INTO `user_coupons` (user_id, coupon_id)VALUES
- (1, 1),
- (1, 2),
- (1, 3),
- (1, 4),
- (1, 5);
+ (12, 1),
+ (12, 2),
+ (12, 3),
+ (12, 4),
+ (12, 5);

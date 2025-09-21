@@ -394,6 +394,7 @@ export default function TripDetailPage() {
                   />
                 </div>
               </Col>
+              {/* pc版段落按鈕 */}
               <Col md={5} className={styles.partBtnArea}>
                 <div className={styles.partBtngroup}>
                   <nav
