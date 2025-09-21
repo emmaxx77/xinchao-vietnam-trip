@@ -29,3 +29,11 @@
   max-width: 320px;
 }
 
+@media (min-width: 768px) {
+  .pcView {
+    display: flex;
+  }
+  .mobileView {
+    display: none;
+  }
+}

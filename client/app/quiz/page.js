@@ -19,6 +19,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation.js'
 import Image from 'next/image.js'
 import useCoupons from '@/hooks/use-coupons.js'
+import { Alert } from '../_components/alert.js'
 
 export default function QuizPage() {
   const [started, setStarted] = useState(false)
@@ -76,7 +77,7 @@ export default function QuizPage() {
     const couponResult = await claimPsychCoupon(result)
 
     if (couponResult.success) {
-      alert('成功領取心理測驗專屬優惠券！')
+      Alert.success('成功領取心理測驗專屬優惠券！')
     } else {
       alert(couponResult.message)
     }
@@ -130,14 +131,19 @@ export default function QuizPage() {
           <Container className={styles.section}>
             <div className={styles.quiz}>
               <h1>你是哪一種旅行貓咪？</h1>
-              <div>會插入mp4(待製作)</div>
+              <div className={styles.slideshow}>
+                <img src="/quiz-img/cat1.png" alt="貓1" />
+                <img src="/quiz-img/cat2.png" alt="貓2" />
+                <img src="/quiz-img/cat3.png" alt="貓3" />
+                <img src="/quiz-img/cat4.png" alt="貓4" />
+              </div>
 
               <div>
                 <p>在熱鬧的越南街頭，你會是那隻獨立探險的貓貓？</p>
                 <p>還是愛撒嬌，讓旅途充滿歡樂的旅伴喵呢？</p>
                 <br />
                 <p>
-                  快來測驗，領取心橋<span> 專屬優惠券吧！</span>
+                  快來測驗，領取心橋<span> 專屬優惠券 </span>吧！
                 </p>
               </div>
 
@@ -283,7 +289,6 @@ export default function QuizPage() {
             <h2 style={{ margin: '1.5rem', textAlign: 'center' }}>
               {questions[current].text}
             </h2>
-            <p>會再換背景圖</p>
             <div
               style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
             >
