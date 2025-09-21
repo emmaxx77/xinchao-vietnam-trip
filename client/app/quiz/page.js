@@ -19,6 +19,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation.js'
 import Image from 'next/image.js'
 import useCoupons from '@/hooks/use-coupons.js'
+import { Alert } from '../_components/alert.js'
 
 export default function QuizPage() {
   const [started, setStarted] = useState(false)
@@ -76,7 +77,7 @@ export default function QuizPage() {
     const couponResult = await claimPsychCoupon(result)
 
     if (couponResult.success) {
-      alert('成功領取心理測驗專屬優惠券！')
+      Alert.success('成功領取心理測驗專屬優惠券！')
     } else {
       alert(couponResult.message)
     }
