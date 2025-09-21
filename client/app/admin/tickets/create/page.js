@@ -414,7 +414,7 @@ export default function AddTicketPage() {
             <Form.Label className="text-primary">商品介紹</Form.Label>
             <Form.Control
               as="textarea"
-              rows={4}
+              rows={10}
               name="intro"
               value={formData.intro}
               onChange={handleChange}

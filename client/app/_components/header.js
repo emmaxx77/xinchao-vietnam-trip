@@ -132,7 +132,7 @@ export default function Header({ variant = 'dynamic' }) {
             <div className={styles.searchbarWrapper}>
               <SearchBar className="me-2 ms-2" />
             </div>
-            {/* searchbar手機版 */}
+            {/* searchbar手機版 彈出頁面按鈕 */}
             <button
               className={styles.searchbarMobile}
               onClick={handleSearchShow}

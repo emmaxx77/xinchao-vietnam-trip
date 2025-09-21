@@ -500,7 +500,7 @@ export default function EditTicketPage() {
             <Form.Label className="text-primary">商品介紹</Form.Label>
             <Form.Control
               as="textarea"
-              rows={4}
+              rows={15}
               name="intro"
               value={formData.intro}
               onChange={handleChange}

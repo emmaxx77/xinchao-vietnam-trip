@@ -1,10 +1,13 @@
 /* 手機版樣式 (預設) */
 .pcView {
-  display: none;
+  display: flex;
+  @media (max-width: 576px) {
+    display: none;
+  }
 }
 
 .mobileView {
-  display: flex;
+  display: none;
   overflow-x: auto;
   scroll-behavior: smooth;
   gap: 20px;
@@ -15,6 +18,10 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
+  @media (max-width: 576px) {
+    display: flex;
+  }
 }
 
 .item {
@@ -22,11 +29,3 @@
   max-width: 320px;
 }
 
-@media (min-width: 768px) {
-  .desktopView {
-    display: flex;
-  }
-  .mobileView {
-    display: none;
-  }
-}

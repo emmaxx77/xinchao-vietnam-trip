@@ -170,7 +170,7 @@ export default function TicketList() {
             </div>
           </Col>
         ))}
-        <div className="d-flex justify-content-end mt-4">
+        <div className="d-flex justify-content-center justify-content-md-end mt-4">
           <Pagination
             totalPages={pagination.totalPages}
             page={pagination.page}

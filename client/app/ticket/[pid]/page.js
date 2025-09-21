@@ -146,7 +146,7 @@ export default function TicketPidPage() {
     const handleScroll = () => {
       let current = 'intro'
 
-      const offset = window.innerWidth <= 576 ? 140 : 112
+      const offset = window.innerWidth <= 576 ? 140 : 120
       sections.forEach((id) => {
         const section = document.getElementById(id)
         if (section && window.scrollY >= section.offsetTop - offset) {
