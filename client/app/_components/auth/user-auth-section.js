@@ -141,7 +141,7 @@ export default function UserAuthSection({
                 className={`chevron-icon ${theme === 'navDark' ? 'nav-dark' : 'nav-light'}`}
               />
             </div>
-            <div style={{paddingBottom: '1px'}}>
+            <div style={{ paddingBottom: '1px' }}>
               {mode === 'auto' && (
                 <span className={styles.loginMobile}>
                   <FontAwesomeIcon icon={faUser} className="me-2" />

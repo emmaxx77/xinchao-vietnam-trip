@@ -79,7 +79,7 @@ export default function Reviews({ products = [], getOneTrip }) {
                       ? v.avatar_url.startsWith('http') // 判斷是不是完整的 Google URL
                         ? v.avatar_url
                         : `http://localhost:3005/${v.avatar_url}` // 本地上傳的頭像
-                      : '/user-img/avatar1.jpg' // 預設大頭貼
+                      : '/user-img/avatar2.png' // 預設大頭貼
                   }
                   fill
                   alt="頭貼"

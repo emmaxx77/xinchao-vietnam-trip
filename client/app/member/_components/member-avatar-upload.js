@@ -154,7 +154,7 @@ export default function MemberAvatarUpload({ user, onAvatarUpdate }) {
           alt="用戶頭像"
           width={120}
           height={120}
-          className="rounded-circle border"
+          className="rounded-circle border d-inline-block"
           style={{
             objectFit: 'cover',
             opacity: isUploading ? 0.7 : 1,

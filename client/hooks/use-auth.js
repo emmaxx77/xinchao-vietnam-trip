@@ -522,7 +522,7 @@ export function AuthProvider({ children }) {
 
   // ========== 獲取用戶頭像URL ==========
   const getAvatarUrl = (user) => {
-    if (!user) return '/user-img/avatar1.jpg'
+    if (!user) return '/user-img/avatar2.png'
 
     // 如果有自定義頭像，指向後端伺服器
     if (user.avatar_url && user.avatar_url.startsWith('/uploads/')) {
@@ -530,7 +530,7 @@ export function AuthProvider({ children }) {
     }
 
     // 預設頭像或其他情況
-    return user.avatar_url || '/user-img/avatar1.jpg'
+    return user.avatar_url || '/user-img/avatar2.png'
   }
 
   // ========== 獲取顯示名稱 ==========

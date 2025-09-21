@@ -1100,7 +1100,7 @@ router.post(
       if (
         oldAvatarUrl &&
         !oldAvatarUrl.includes("default-avatar") &&
-        !oldAvatarUrl.includes("avatar1.jpg")
+        !oldAvatarUrl.includes("avatar2.png")
       ) {
         try {
           const oldFilePath = path.join("./public", oldAvatarUrl);
@@ -1396,7 +1396,7 @@ router.post("/google-login", async (req, res) => {
           name,
           name, // 預設 nickname 為 name
           firebaseUid,
-          photoURL || "/user-img/avatar1.jpg",
+          photoURL || "/user-img/avatar2.png",
           googleAuthPassword,
         ]
       );

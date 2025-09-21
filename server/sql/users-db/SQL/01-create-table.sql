@@ -22,7 +22,7 @@ CREATE TABLE `users` (
     `firebase_uid` VARCHAR(255) NULL UNIQUE COMMENT 'Firebase 用戶唯一識別碼，用於 Google 登入整合',
     `role` VARCHAR(20) NOT NULL DEFAULT 'user' COMMENT '用戶角色：user一般會員/admin管理員',
     `nickname` VARCHAR(50) COMMENT '顯示用暱稱，提升用戶體驗',
-    `avatar_url` VARCHAR(255) DEFAULT '/user-img/avatar1.jpg' COMMENT '頭像檔案路徑',
+    `avatar_url` VARCHAR(255) DEFAULT '/user-img/avatar2.png' COMMENT '頭像檔案路徑',
     `name` VARCHAR(100) COMMENT '真實姓名，購物時需補完',
     `phone` VARCHAR(20) COMMENT '聯絡電話，購物時需補完',
     `address` TEXT COMMENT '聯絡地址，僅會員中心用，購物時不收集',

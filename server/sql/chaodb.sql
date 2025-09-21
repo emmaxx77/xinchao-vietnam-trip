@@ -7484,7 +7484,7 @@ CREATE TABLE `users` (
   `firebase_uid` varchar(255) DEFAULT NULL COMMENT 'Firebase 用戶唯一識別碼，用於 Google 登入整合',
   `role` varchar(20) NOT NULL DEFAULT 'user' COMMENT '用戶角色：user一般會員/admin管理員',
   `nickname` varchar(50) DEFAULT NULL COMMENT '顯示用暱稱，提升用戶體驗',
-  `avatar_url` varchar(255) DEFAULT '/user-img/avatar1.jpg' COMMENT '頭像檔案路徑',
+  `avatar_url` varchar(255) DEFAULT '/user-img/avatar2.png' COMMENT '頭像檔案路徑',
   `name` varchar(100) DEFAULT NULL COMMENT '真實姓名，購物時需補完',
   `phone` varchar(20) DEFAULT NULL COMMENT '聯絡電話，購物時需補完',
   `address` text DEFAULT NULL COMMENT '聯絡地址，僅會員中心用，購物時不收集',
@@ -7499,17 +7499,17 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `email`, `password`, `firebase_uid`, `role`, `nickname`, `avatar_url`, `name`, `phone`, `address`, `birthday`, `gender`, `created_at`, `updated_at`) VALUES
-(1, 'dodo@example.com', '$2a$10$N7PPsL14Y87BqrtVstkdqurzzPISs9qnL67Vi9P.R6M2HVDQKItnm', NULL, 'user', '多多', '/user-img/avatar1.jpg', '盧建亨', '0912345678', '台北市大安區忠孝東路四段100號', '1999-01-22', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(2, 'dodoaaaa@dodosssss.com', '2a$10$N7PPsL14Y87BqrtVstkdqurzzPISs9qnL67Vi9P.R6M2HVDQKItnm', NULL, 'user', '超級管理員', '/user-img/avatar1.jpg', '多多貓123', '0923456789', '新北市板橋區中山路一段200號', '1999-01-22', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(3, 'lisa.liu@hotmail.com', 'lisa123456', NULL, 'user', 'Lisa愛旅遊', '/user-img/avatar1.jpg', '劉麗莎', '0934567890', '桃園市中壢區中正路50號', '1995-11-08', '女性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(4, 'kevin.lee@gmail.com', 'kevin789', NULL, 'user', 'Kevin冒險王', '/user-img/avatar1.jpg', '李志凱', '0945678901', '台中市西屯區台灣大道三段300號', '1990-04-12', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(5, 'jenny.huang@gmail.com', 'jenny2025', NULL, 'user', 'Jenny小確幸', '/user-img/avatar1.jpg', '黃珍妮', '0956789012', '台南市中西區民族路150號', '1993-09-30', '女性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(6, 'peter.chang@outlook.com', 'peter999', NULL, 'user', 'Peter背包客', '/user-img/avatar1.jpg', '張彼得', '0967890123', '高雄市前金區中正四路80號', '1987-12-05', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(7, 'sandy.wu@gmail.com', 'sandy555', NULL, 'user', '小沙', '/user-img/avatar1.jpg', '吳淑雅', '0978901234', '新竹市東區光復路二段120號', '1996-06-18', 'other', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(8, 'jason.lin@gmail.com', 'jason777', NULL, 'user', 'Jason旅遊達人', '/user-img/avatar1.jpg', '林傑森', '0989012345', '嘉義市西區中山路88號', '1991-02-14', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(9, 'vivian.chen@gmail.com', 'vivian888', NULL, 'user', 'Vivian遊世界', '/user-img/avatar1.jpg', '陳薇薇安', '0990123456', '宜蘭縣羅東鎮中正路66號', '1994-08-25', '女性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(10, 'alex.tsai@gmail.com', 'alex2024', NULL, 'user', 'Alex冒險家', '/user-img/avatar1.jpg', '蔡亞歷克斯', '0901234567', '花蓮縣花蓮市中華路200號', '1989-10-03', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
-(11, 'dodo@dodo.com', '$2a$10$N7PPsL14Y87BqrtVstkdqurzzPISs9qnL67Vi9P.R6M2HVDQKItnm', NULL, 'admin', '超級管理員', '/user-img/avatar1.jpg', '多多貓', '0923456789', '新北市板橋區中山路一段200號', '1999-01-22', '男性', '2025-09-19 00:39:21', '2025-09-19 00:39:21');
+(1, 'dodo@example.com', '$2a$10$N7PPsL14Y87BqrtVstkdqurzzPISs9qnL67Vi9P.R6M2HVDQKItnm', NULL, 'user', '多多', '/user-img/avatar2.png', '盧建亨', '0912345678', '台北市大安區忠孝東路四段100號', '1999-01-22', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(2, 'dodoaaaa@dodosssss.com', '2a$10$N7PPsL14Y87BqrtVstkdqurzzPISs9qnL67Vi9P.R6M2HVDQKItnm', NULL, 'user', '超級管理員', '/user-img/avatar2.png', '多多貓123', '0923456789', '新北市板橋區中山路一段200號', '1999-01-22', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(3, 'lisa.liu@hotmail.com', 'lisa123456', NULL, 'user', 'Lisa愛旅遊', '/user-img/avatar2.png', '劉麗莎', '0934567890', '桃園市中壢區中正路50號', '1995-11-08', '女性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(4, 'kevin.lee@gmail.com', 'kevin789', NULL, 'user', 'Kevin冒險王', '/user-img/avatar2.png', '李志凱', '0945678901', '台中市西屯區台灣大道三段300號', '1990-04-12', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(5, 'jenny.huang@gmail.com', 'jenny2025', NULL, 'user', 'Jenny小確幸', '/user-img/avatar2.png', '黃珍妮', '0956789012', '台南市中西區民族路150號', '1993-09-30', '女性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(6, 'peter.chang@outlook.com', 'peter999', NULL, 'user', 'Peter背包客', '/user-img/avatar2.png', '張彼得', '0967890123', '高雄市前金區中正四路80號', '1987-12-05', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(7, 'sandy.wu@gmail.com', 'sandy555', NULL, 'user', '小沙', '/user-img/avatar2.png', '吳淑雅', '0978901234', '新竹市東區光復路二段120號', '1996-06-18', 'other', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(8, 'jason.lin@gmail.com', 'jason777', NULL, 'user', 'Jason旅遊達人', '/user-img/avatar2.png', '林傑森', '0989012345', '嘉義市西區中山路88號', '1991-02-14', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(9, 'vivian.chen@gmail.com', 'vivian888', NULL, 'user', 'Vivian遊世界', '/user-img/avatar2.png', '陳薇薇安', '0990123456', '宜蘭縣羅東鎮中正路66號', '1994-08-25', '女性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(10, 'alex.tsai@gmail.com', 'alex2024', NULL, 'user', 'Alex冒險家', '/user-img/avatar2.png', '蔡亞歷克斯', '0901234567', '花蓮縣花蓮市中華路200號', '1989-10-03', '男性', '2025-09-19 00:39:18', '2025-09-19 00:39:18'),
+(11, 'dodo@dodo.com', '$2a$10$N7PPsL14Y87BqrtVstkdqurzzPISs9qnL67Vi9P.R6M2HVDQKItnm', NULL, 'admin', '超級管理員', '/user-img/avatar2.png', '多多貓', '0923456789', '新北市板橋區中山路一段200號', '1999-01-22', '男性', '2025-09-19 00:39:21', '2025-09-19 00:39:21');
 
 -- --------------------------------------------------------
 
