@@ -119,7 +119,7 @@ export default function TripDetailPage() {
     const handleScroll = () => {
       let current = 'intro'
 
-      const offset = window.innerWidth <= 576 ? 120 : 112
+      const offset = window.innerWidth <= 576 ? 136 : 120
       sections.forEach((id) => {
         const section = document.getElementById(id)
         if (section && window.scrollY >= section.offsetTop - offset) {
@@ -340,7 +340,7 @@ export default function TripDetailPage() {
               <Col md={7} className={styles.main}>
                 <div className="mb-md-4">
                   <h5
-                    className={`${styles.pdTitle} ${styles.section}`}
+                    className={styles.pdTitle}
                     id="intro"
                   >
                     <FontAwesomeIcon icon={faEarthAsia} />
@@ -351,7 +351,7 @@ export default function TripDetailPage() {
 
                 <div className="mb-4">
                   <h5
-                    className={`${styles.pdTitle} ${styles.section}`}
+                    className={styles.pdTitle}
                     id="schedule"
                   >
                     <FontAwesomeIcon icon={faEarthAsia} />
@@ -359,12 +359,15 @@ export default function TripDetailPage() {
                   </h5>
                   <Schedule />
                 </div>
-                <div className={styles.section} id="notice">
+                <div className={styles.pdTitle} id="notice">
                   <Notice notices={notices} />
                 </div>
 
-                <div className={`mb-4 ${styles.section}`} id="review">
-                  <h5 className={`${styles.pdTitle}`} id="review">
+                <div className="mb-4">
+                  <h5
+                    className={styles.pdTitle}
+                    id="review"
+                  >
                     <FontAwesomeIcon icon={faComment} />
                     &nbsp;評論
                   </h5>

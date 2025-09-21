@@ -240,16 +240,26 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
+// .pdTitle {
+//   color: var(--success-600);
+//   margin-bottom: 8px;
+// }
+
+// .section {
+//   scroll-margin-top: 100px; // fixed header 高度
+
+//   @media (max-width: 576px) {
+//     scroll-margin-top: 8.5rem;
+//   }
+// }
+
 .pdTitle {
   color: var(--success-600);
   margin-bottom: 8px;
-}
-
-.section {
-  scroll-margin-top: 100px; // fixed header 高度
+  scroll-margin-top: 7.5rem; // 段落按鈕跳回的位子預留空間
 
   @media (max-width: 576px) {
-    scroll-margin-top: 8.5rem;
+    scroll-margin-top: 8rem; 
   }
 }
 
