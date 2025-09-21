@@ -287,7 +287,6 @@ input[type='number']::-webkit-outer-spin-button {
 .partBtnArea {
   max-width: 450px;
   justify-content: center;
-  display: flex;
 
   @media (max-width: 576px) {
     display: none;

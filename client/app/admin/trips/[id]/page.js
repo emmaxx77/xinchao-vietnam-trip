@@ -893,7 +893,7 @@ export default function AddTripPage() {
               </Button>
             </Link>
             <Button variant="primary" type="submit">
-              確認新增
+              確認編輯
             </Button>
           </div>
         </Form>
