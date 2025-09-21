@@ -128,7 +128,6 @@ VALUES (
 -- ===============================================
 -- 插入管理員帳號
 -- ===============================================
-
 INSERT INTO
     `users` (
         `role`,
@@ -141,8 +140,7 @@ INSERT INTO
         `birthday`,
         `gender`
     )
-VALUES
-    (
+VALUES (
         'admin',
         'dodo@dodo.com',
         '$2a$10$N7PPsL14Y87BqrtVstkdqurzzPISs9qnL67Vi9P.R6M2HVDQKItnm',
@@ -152,6 +150,31 @@ VALUES
         '新北市板橋區中山路一段200號',
         '1999-01-22',
         '男性'
+    );
+
+-- ===============================================
+-- 插入DEMO測試帳號
+-- ===============================================
+INSERT INTO
+    `users` (
+        `email`,
+        `password`,
+        `nickname`,
+        `name`,
+        `phone`,
+        `address`,
+        `birthday`,
+        `gender`
+    )
+VALUES (
+        'xinchao250920@gmail.com',
+        '$2a$10$VQBPMfcvKEl4rZeGYaiQf.j3bcksbg.Om6T9VW4BKDslZ5N/vx/Qq',
+        '喬喬',
+        '王心喬',
+        '0911222444',
+        '台北市大安區忠孝東路四段100號',
+        '1999-11-11',
+        '女性'
     );
 
 -- ===============================================
@@ -165,10 +188,14 @@ SELECT * FROM `users`;
 SELECT * FROM `users` WHERE `role` = 'admin';
 
 -- 查看所有用戶類型
-SELECT 
-    id, email, nickname, role, 
-    CASE 
-        WHEN firebase_uid IS NOT NULL AND password IS NOT NULL THEN '雙重登入'
+SELECT
+    id,
+    email,
+    nickname,
+    role,
+    CASE
+        WHEN firebase_uid IS NOT NULL
+        AND password IS NOT NULL THEN '雙重登入'
         WHEN firebase_uid IS NOT NULL THEN 'Google專用'
         ELSE '傳統登入'
     END AS login_type,
