@@ -131,10 +131,31 @@ export default function MemberOrdersForm({ user, page }) {
     })
   }
 
+  // 區分前後台照片位置
+  const imageConfig = {
+    trip: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+    ticket: {
+      new: (path) => `http://localhost:3005/uploads/${path}`,
+      old: (path) => `${path}`,
+    },
+  }
+
   // 獲取商品圖片路徑
   const getItemImage = (item) => {
-    // 使用後端提供的圖片 URL
-    return item.image_url || '/trip_img/no-image.jpg'
+    const path = item.image_url
+
+    if (!path) return '/trip_img/no-image.jpg' // 預設圖片
+
+    // 目前設長度 50 大小需客製化調整
+    const isNew = path.length > 50
+
+    // 判斷類型：看 path 內容或 item_type
+    const type = item.item_type || (path.includes('trip') ? 'trip' : 'ticket')
+
+    return isNew ? imageConfig[type].new(path) : imageConfig[type].old(path)
   }
 
   if (loading) {

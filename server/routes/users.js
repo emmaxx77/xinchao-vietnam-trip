@@ -608,7 +608,7 @@ router.post("/login", upload.none(), async (req, res) => {
 
     // 檢查：如果資料庫中沒有這個帳號
     if (!user) {
-      const err = new Error("帳號或密碼錯誤1"); // 為了安全，不說明究竟是帳號還是密碼錯誤
+      const err = new Error("帳號或密碼錯誤"); // 為了安全，不說明究竟是帳號還是密碼錯誤
       err.code = 400;
       err.status = "error";
       throw err; // 丟出錯誤，停止登入程序
@@ -632,14 +632,14 @@ router.post("/login", upload.none(), async (req, res) => {
     }
     // 如果完全沒有密碼
     else {
-      const err = new Error("帳號或密碼錯誤2");
+      const err = new Error("帳號或密碼錯誤");
       err.code = 400;
       err.status = "error";
       throw err;
     }
 
     if (!isMatch) {
-      const err = new Error("帳號或密碼錯誤3"); // 密碼不對，但為了安全不明說
+      const err = new Error("帳號或密碼錯誤"); // 密碼不對，但為了安全不明說
       err.code = 400;
       err.status = "error";
       throw err; // 丟出錯誤，登入失敗
@@ -1100,7 +1100,7 @@ router.post(
       if (
         oldAvatarUrl &&
         !oldAvatarUrl.includes("default-avatar") &&
-        !oldAvatarUrl.includes("avatar1.jpg")
+        !oldAvatarUrl.includes("avatar2.png")
       ) {
         try {
           const oldFilePath = path.join("./public", oldAvatarUrl);
@@ -1396,7 +1396,7 @@ router.post("/google-login", async (req, res) => {
           name,
           name, // 預設 nickname 為 name
           firebaseUid,
-          photoURL || "/user-img/avatar1.jpg",
+          photoURL || "/user-img/avatar2.png",
           googleAuthPassword,
         ]
       );
@@ -1567,7 +1567,7 @@ router.post("/set-password", async (req, res) => {
 
     res.json({
       status: "success",
-      message: "傳統密碼設定成功！現在您可以使用 Email + 密碼 或 Google 登入",
+      message: "傳統密碼設定成功！為了安全起見，請重新登入",
     });
   } catch (error) {
     console.error("設定密碼錯誤:", error);

@@ -74,7 +74,7 @@ export default function MemberSidebar({ user, activeKey = 'profile' }) {
               />
             ) : (
               <Image
-                src={'/user-img/avatar1.jpg'} // 如果沒有自定義頭像，使用預設頭像
+                src={'/user-img/avatar2.png'} // 如果沒有自定義頭像，使用預設頭像
                 alt="會員頭像"
                 roundedCircle // Bootstrap 圓形樣式
                 width={120}
