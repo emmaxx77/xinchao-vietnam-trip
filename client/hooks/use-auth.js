@@ -316,7 +316,8 @@ export function AuthProvider({ children }) {
       if (result.status === 'success') {
         return {
           success: true,
-          message: result.message || '密碼設定成功！',
+          message: result.message || '密碼設定成功！請重新登入',
+          requireRelogin: true, // 標記需要重新登入
         }
       } else {
         return { success: false, message: result.message || '設定密碼失敗' }
