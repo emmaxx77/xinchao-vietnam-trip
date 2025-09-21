@@ -10,6 +10,7 @@ import Header from '../_components/header' // 頁首元件
 import { useCoupons } from '@/hooks/use-coupons'
 import { useAuth } from '@/hooks/use-auth'
 import { faTicket } from '@fortawesome/free-solid-svg-icons'
+import { Alert } from '../_components/alert.js'
 
 export default function CouponsPage() {
   const [open, setOpen] = useState(false) // 控制「成功領取」的小視窗
@@ -95,7 +96,7 @@ export default function CouponsPage() {
 
   // 一鍵領取功能
   const handleClaimAll = async () => {
-    if (!user) return alert('請先登入')
+    if (!user) return Alert.error('請先登入')
 
     if (claimingAll) return // 防止重複點擊
 
@@ -106,7 +107,7 @@ export default function CouponsPage() {
       const couponIds = items.map((item) => item.id)
 
       if (couponIds.length === 0) {
-        alert('這個分類沒有可領取的優惠券')
+        Alert.error('這個分類沒有可領取的優惠券')
         return
       }
 
@@ -152,14 +153,14 @@ export default function CouponsPage() {
         }
 
         if (success === 0) {
-          alert('沒有可以領取的優惠券')
+          Alert.error('沒有可以領取的優惠券')
         }
       } else {
-        alert(result.message || '一鍵領取失敗')
+        Alert.error(result.message || '一鍵領取失敗')
       }
     } catch (error) {
       console.error('一鍵領取錯誤:', error)
-      alert('連線失敗')
+      Alert.error('連線失敗')
     } finally {
       setClaimingAll(false)
     }
@@ -167,7 +168,7 @@ export default function CouponsPage() {
 
   // 處理單一領券
   const handleClaim = async (couponId) => {
-    if (!user) return alert('請先登入')
+    if (!user) return Alert.error('請先登入')
 
     try {
       const result = await claimCoupon(couponId)
@@ -194,11 +195,11 @@ export default function CouponsPage() {
 
         // alert(result.message || '優惠券領取成功！')
       } else {
-        alert(result.message || '領取失敗')
+        Alert.error(result.message || '領取失敗')
       }
     } catch (e) {
       console.error('領取優惠券錯誤:', e)
-      alert('連線失敗')
+      Alert.error('連線失敗')
     }
   }
 
