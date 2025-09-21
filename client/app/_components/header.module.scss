@@ -467,6 +467,8 @@
   transition: background-color 0.3s ease;
 
   .user-avatar {
+    // 沒有頭貼 不爆版
+    display: inline-block;
     border-radius: 50%;
     object-fit: fill;
     border: 2px solid #ddd;

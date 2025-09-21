@@ -583,7 +583,7 @@ function PasswordChangeForm() {
         )
 
         if (result.success) {
-          showAlert('success', result.message, 4000)
+          showAlert('success', result.message, 1500)
 
           // 清空表單
           setPasswordData({
@@ -592,10 +592,12 @@ function PasswordChangeForm() {
             confirmPassword: '',
           })
 
-          // 4 秒後重新載入頁面（更新用戶狀態）
-          setTimeout(() => {
-            window.location.reload()
-          }, 4000)
+          // 如果需要重新登入，3秒後導向首頁
+          if (result.requireRelogin) {
+            setTimeout(() => {
+              router.push('/')
+            }, 1500)
+          }
         } else {
           showAlert('danger', result.message)
         }

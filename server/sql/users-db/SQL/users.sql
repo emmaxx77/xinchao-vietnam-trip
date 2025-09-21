@@ -20,7 +20,7 @@ CREATE TABLE `users` (
     `address` text COMMENT '聯絡地址，僅會員中心用，購物時不收集',
     `birthday` date COMMENT '生日，會員中心可填寫，某些行程需要',
     `gender` varchar(10) COMMENT '性別：male男性/female女性/other其他，會員中心可填寫',
-    `avatar_url` varchar(255) DEFAULT '/user-img/avatar1.jpg' COMMENT '頭像檔案路徑',
+    `avatar_url` varchar(255) DEFAULT '/user-img/avatar2.png' COMMENT '頭像檔案路徑',
     `created_at` datetime DEFAULT(CURRENT_TIMESTAMP) COMMENT '帳號建立時間',
     `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最後更新時間'
 );

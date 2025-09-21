@@ -316,7 +316,8 @@ export function AuthProvider({ children }) {
       if (result.status === 'success') {
         return {
           success: true,
-          message: result.message || '密碼設定成功！',
+          message: result.message || '密碼設定成功！請重新登入',
+          requireRelogin: true, // 標記需要重新登入
         }
       } else {
         return { success: false, message: result.message || '設定密碼失敗' }
@@ -521,7 +522,7 @@ export function AuthProvider({ children }) {
 
   // ========== 獲取用戶頭像URL ==========
   const getAvatarUrl = (user) => {
-    if (!user) return '/user-img/avatar1.jpg'
+    if (!user) return '/user-img/avatar2.png'
 
     // 如果有自定義頭像，指向後端伺服器
     if (user.avatar_url && user.avatar_url.startsWith('/uploads/')) {
@@ -529,7 +530,7 @@ export function AuthProvider({ children }) {
     }
 
     // 預設頭像或其他情況
-    return user.avatar_url || '/user-img/avatar1.jpg'
+    return user.avatar_url || '/user-img/avatar2.png'
   }
 
   // ========== 獲取顯示名稱 ==========

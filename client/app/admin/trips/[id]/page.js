@@ -153,6 +153,14 @@ export default function AddTripPage() {
           schedules: grouped[dayNo],
         }))
 
+        // 轉換日期
+        const toLocalDate = (isoString) => {
+          if (!isoString) return ''
+          const d = new Date(isoString)
+          // 轉換成 yyyy-mm-dd，本地時區
+          return d.toLocaleDateString('sv-SE')
+        }
+
         // --- notices ---
         const noticesArr = res.notices.map((n) => ({ text: n.text }))
 
@@ -169,9 +177,9 @@ export default function AddTripPage() {
           price: t.price,
           stock: t.stock,
           duration: t.duration,
-          booking_start_at: t.booking_start_at?.split('T')[0] || '',
-          booking_end_at: t.booking_end_at?.split('T')[0] || '',
-          published_at: t.published_at?.split('T')[0] || '',
+          booking_start_at: toLocalDate(t.booking_start_at),
+          booking_end_at: toLocalDate(t.booking_end_at),
+          published_at: toLocalDate(t.published_at),
         })
         setRegionId(String(t.region_id))
         setCityId(String(t.city_id))
