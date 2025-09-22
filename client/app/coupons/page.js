@@ -11,9 +11,10 @@ import { useCoupons } from '@/hooks/use-coupons'
 import { useAuth } from '@/hooks/use-auth'
 import { faTicket } from '@fortawesome/free-solid-svg-icons'
 import { Alert } from '../_components/alert.js'
+import { Toast } from '../_components/toast.js'
 
 export default function CouponsPage() {
-  const [open, setOpen] = useState(false) // 控制「成功領取」的小視窗
+  // const [open, setOpen] = useState(false) // 控制「成功領取」的小視窗--->不要了，統一改Toast
   const [scope, setScope] = useState('all') // 篩選類別：all/trip/ticket
   const [items, setItems] = useState([]) // 從後端拿到的優惠券清單
   const [totalPages, setTotalPages] = useState(1) // 總頁數
@@ -114,6 +115,7 @@ export default function CouponsPage() {
       const result = await claimBulkCoupons(couponIds)
 
       if (result.success) {
+        Alert.success('已成功領取優惠券')
         // 統計結果
         const { success, failed, results } = result.data
 
@@ -140,7 +142,7 @@ export default function CouponsPage() {
           // 同步更新 totalCount
           setTotalCount((prevCount) => Math.max(prevCount - success, 0))
           setUnclaimedCount((prevCount) => Math.max(prevCount - success, 0))
-          setOpen(true) // 顯示成功彈窗
+          // setOpen(true) // 顯示成功彈窗
         }
 
         // 顯示結果訊息
@@ -174,6 +176,7 @@ export default function CouponsPage() {
       const result = await claimCoupon(couponId)
 
       if (result.success) {
+        Toast.success('成功領取 ♥')
         // 把對應優惠券標記為已領取
         setItems((prevItems) =>
           prevItems.map((item) =>
@@ -414,8 +417,8 @@ export default function CouponsPage() {
             />
           </div>
         </div>
-        {open && (
-          <div className={styles.modal} role="dialog" aria-modal="true">
+        {/* {open && ( */}
+        {/* <div className={styles.modal} role="dialog" aria-modal="true">
             <button
               type="button"
               className={styles.backdrop}
@@ -440,8 +443,8 @@ export default function CouponsPage() {
               </svg>
               <p className={styles.msg}>已成功領取優惠券</p>
             </div>
-          </div>
-        )}
+          </div> */}
+        {/* )} */}
       </main>
     </>
   )
