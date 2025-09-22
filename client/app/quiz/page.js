@@ -79,7 +79,7 @@ export default function QuizPage() {
     if (couponResult.success) {
       Alert.success('成功領取心理測驗專屬優惠券！')
     } else {
-      alert(couponResult.message)
+      Alert.info(couponResult.message)
     }
   }
 
@@ -254,7 +254,7 @@ export default function QuizPage() {
                     onClick={() => {
                       const quizUrl = 'http://localhost:3000/quiz' // 你的測驗首頁網址
                       navigator.clipboard.writeText(quizUrl)
-                      alert('測驗連結已複製！快分享給朋友吧～')
+                      Alert.success('測驗連結已複製！快分享給朋友吧～')
                     }}
                   >
                     分享測驗

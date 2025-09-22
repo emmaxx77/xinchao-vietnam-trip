@@ -30,7 +30,7 @@ config.autoAddCss = false
 
 // ========== 網站元數據 ==========
 export const metadata = {
-  title: '越南旅遊電商 - 發現越南之美', // 網站標題
+  title: '心橋越南旅遊 - 發現越南之美', // 網站標題
   description: '專業的越南旅遊服務平台，提供精選旅遊行程與門票服務', // 網站描述
 }
 

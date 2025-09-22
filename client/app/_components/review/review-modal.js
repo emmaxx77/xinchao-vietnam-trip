@@ -11,6 +11,7 @@ import Form from 'react-bootstrap/Form'
 import Modal from 'react-bootstrap/Modal'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faStar } from '@fortawesome/free-solid-svg-icons'
+import {Alert} from '../alert.js'
 
 export default function ReviewModal({
   mode = '', //選新增或編輯
@@ -50,7 +51,7 @@ export default function ReviewModal({
 
   const handleSubmit = () => {
     if (!rating || !content) {
-      alert('請填寫評分與內容')
+      Alert.info('請填寫評分與內容')
       return
     }
 

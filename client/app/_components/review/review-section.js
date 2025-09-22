@@ -13,6 +13,8 @@ import { faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
 
 import { useReview } from '@/hooks/use-review.js'
 import { useAuth } from '@/hooks/use-auth.js'
+import {Alert} from '../alert.js'
+
 
 export default function ReviewSection({
   mode = '',
@@ -72,11 +74,11 @@ export default function ReviewSection({
       console.log('後端回應:', result)
 
       if (result.status === 'success') {
-        alert('評論新增成功！')
+        Alert.success('評論新增成功！')
         await getOneTrip()
         setShow(false)
       } else {
-        alert(result.message || '新增評論失敗')
+        Alert.error(result.message || '新增評論失敗')
       }
     } catch (err) {
       console.error('新增失敗', err)
@@ -99,7 +101,7 @@ export default function ReviewSection({
   // 新增評論判斷有沒有登入
   const handleOpenModal = () => {
     if (!user) {
-      alert('請先登入才能新增評論！')
+      Alert.info('請先登入才能新增評論！')
       return
     }
     setShow(true)

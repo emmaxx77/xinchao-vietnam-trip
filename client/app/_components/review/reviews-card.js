@@ -8,6 +8,8 @@ import { faStar, faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 import { Modal, Carousel } from 'react-bootstrap'
 import { useReview } from '@/hooks/use-review'
 import ReviewModal from './review-modal.js'
+import {Alert} from '../alert.js'
+
 
 export default function Reviews({ products = [], getOneTrip }) {
   const [show, setShow] = useState(false)
@@ -58,11 +60,11 @@ export default function Reviews({ products = [], getOneTrip }) {
     const result = await updateReview(reviewId, formData)
 
     if (result.status === 'success') {
-      alert('評論已更新')
+      Alert.success('評論已更新')
       await getOneTrip()
       setShowEdit(false)
     } else {
-      alert(result.message || '更新失敗')
+      Alert.error(result.message || '更新失敗')
     }
   }
 
