@@ -855,6 +855,10 @@ router.delete("/:id", async (req, res) => {
     await connection.execute("DELETE FROM ticket_images WHERE ticket_id = ?", [
       ticketId,
     ]);
+    // 刪除評論
+    await connection.execute("DELETE FROM reviews WHERE ticket_id = ?", [
+      ticketId,
+    ]);
     // 刪除tickets
     await connection.execute("DELETE FROM tickets WHERE id = ?", [
       ticketId,

@@ -268,7 +268,7 @@ export default function TicketsPage() {
                   <td>{ticket.city_name}</td>
                   <td>{ticket.type_name}</td>
                   <td>{ticket.act_name}</td>
-                  <td>{ticket.price.toLocaleString()}</td>
+                  <td>{(ticket.price || 0).toLocaleString()}</td>
 
                   {/* 要自行替換導向路由 */}
                   <td>
