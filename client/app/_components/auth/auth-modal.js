@@ -247,6 +247,21 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
 
     console.log('註冊資料:', registerData)
 
+    // 必填欄位驗證
+    if (!registerData.name) {
+      showAlert('danger', '請填寫完整的註冊資訊')
+      setIsSubmitting(false)
+      return
+    }
+
+    // Email 格式基本驗證
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(registerData.email)) {
+      showAlert('danger', '請輸入正確的 Email 格式')
+      setIsSubmitting(false)
+      return
+    }
+
     // 密碼一致性驗證
     if (registerData.password !== registerData.confirmPassword) {
       showAlert('danger', '密碼與確認密碼不一致')
@@ -264,14 +279,6 @@ export default function AuthModal({ show, onHide, defaultMode = 'login' }) {
     // 必填欄位驗證
     if (!registerData.name || !registerData.email || !registerData.password) {
       showAlert('danger', '請填寫完整的註冊資訊')
-      setIsSubmitting(false)
-      return
-    }
-
-    // Email 格式基本驗證
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(registerData.email)) {
-      showAlert('danger', '請輸入正確的 Email 格式')
       setIsSubmitting(false)
       return
     }
