@@ -138,15 +138,21 @@ export default function ProductSection({ items, isExpanded, onToggle }) {
                     <div
                       className={`d-flex align-items-center ${styles.productDetails}`}
                     >
-                      <FontAwesomeIcon
-                        icon={faCalendarAlt}
-                        className={`me-2 ${styles.detailIcon}`}
-                      />
-                      <span>{getDateOrSpecInfo(item)}</span>
-                      <FontAwesomeIcon
-                        icon={faUsers}
-                        className={`mx-3 ${styles.detailIcon}`}
-                      />
+                      {item.type === 'trip' && item.selectedDate && (
+                        <div className={styles.date}>
+                          <FontAwesomeIcon
+                            icon={faCalendarAlt}
+                            className="me-1"
+                          />
+                          {formatDate(item.selectedDate)}
+                        </div>
+                      )}
+                      {item.type === 'ticket' && item.specText && (
+                        <div className={styles.date}>
+                          <FontAwesomeIcon icon={faTicket} className="me-1" />
+                          {item.specText}
+                        </div>
+                      )}
                       <span>× {item.quantity}</span>
                     </div>
                   </Col>
