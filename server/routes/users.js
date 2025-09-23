@@ -371,7 +371,7 @@ router.post("/", upload.none(), async (req, res) => {
 
     // 如果找到了，表示這個帳號已經被使用了
     if (user) {
-      const err = new Error("提供的註冊內容已被使用1"); // 就像說：「這個帳號已經有人用了！」
+      const err = new Error("提供的註冊內容已被使用"); // 就像說：「這個帳號已經有人用了！」
       err.code = 400;
       err.status = "fail";
       throw err; // 丟出錯誤，不讓註冊繼續
