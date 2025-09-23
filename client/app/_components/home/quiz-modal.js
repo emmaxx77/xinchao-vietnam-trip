@@ -16,7 +16,7 @@ export default function QuizModal({ setQuizModal }) {
         </button>
 
 
-        <Link href="/quiz" target="_blank" rel="noopener noreferrer">
+        <Link href="/quiz" rel="noopener noreferrer">
           <div className={styles.quizBtn}>
             <p>開始測驗</p>
             <p>領取專屬優惠券</p>
