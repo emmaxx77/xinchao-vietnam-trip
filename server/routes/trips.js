@@ -718,14 +718,18 @@ router.put("/:id", upload.any(), async (req, res) => {
       tripId,
     ]);
 
-    if (Array.isArray(schedules)) {
-      for (let i = 0; i < schedules.length; i++) {
-        const s = schedules[i];
-        const fieldName = `schedule_images_${s.day_no}_${i}`;
+    // 先把 schedules 按 day_no 分組
+    const groupedSchedules = schedules.reduce((acc, s) => {
+      if (!acc[s.day_no]) acc[s.day_no] = [];
+      acc[s.day_no].push(s);
+      return acc;
+    }, {});
+
+    for (const day_no in groupedSchedules) {
+      groupedSchedules[day_no].forEach(async (s, idx) => {
+        const fieldName = `schedule_images_${day_no}_${idx}`;
 
         const file = req.files.find((f) => f.fieldname === fieldName);
-
-        // 如果沒有新檔，就沿用前端送過來的 exist_file
         const filePath = file
           ? "/uploads/trip_img/schedules/" + file.filename
           : s.exist_file || null;
@@ -743,7 +747,7 @@ router.put("/:id", upload.any(), async (req, res) => {
             filePath,
           ]
         );
-      }
+      });
     }
 
     // 處理 notices
