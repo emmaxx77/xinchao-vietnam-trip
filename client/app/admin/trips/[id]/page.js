@@ -307,15 +307,18 @@ export default function AddTripPage() {
       // 攤平成後端需要的格式
       const flatSchedules = []
       payload.days.forEach((d) => {
-        d.schedules.forEach((s) => {
+        d.schedules.forEach((s, scheduleIndex) => {
           const { file, ...rest } = s
           flatSchedules.push({
             day_no: d.day_no,
             ...rest,
           })
-          // 如果有檔案就 append
+          // 如果有新檔案，就加上對應名稱
           if (file) {
-            formData.append('schedule_images', file)
+            formData.append(
+              `schedule_images_${d.day_no}_${scheduleIndex}`,
+              file
+            )
           }
         })
       })
@@ -349,7 +352,7 @@ export default function AddTripPage() {
       const result = await updateTrip(id, formData)
       console.log('後端回應:', result)
 
-      if (result.data.status === 'success') {
+      if (result.success && result.data.status === 'success') {
         Alert.success('成功編輯一筆行程!')
         router.push('/admin/trips')
         return
@@ -688,7 +691,7 @@ export default function AddTripPage() {
                           </Form.Label>
                           <Form.Control
                             type="file"
-                            name="schedule-file"
+                            name={`schedule_images_${dayIndex}_${scheduleIndex}`}
                             className="form-control"
                             accept="image/*"
                             onChange={(e) => {
@@ -839,7 +842,7 @@ export default function AddTripPage() {
                 </Form.Label>
                 <Form.Control
                   type="file"
-                  name="cover-file"
+                  name="cover_images"
                   className="form-control"
                   id="cover-formFile"
                   accept="image/*"

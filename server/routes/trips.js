@@ -12,7 +12,7 @@ const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     if (file.fieldname === "cover_images") {
       cb(null, "public/uploads/trip_img/cover_images");
-    } else if (file.fieldname === "schedule_images") {
+    } else if (file.fieldname.startsWith("schedule_images")) {
       cb(null, "public/uploads/trip_img/schedules");
     }
   },
@@ -525,271 +525,259 @@ router.get("/:id", async (req, res) => {
 
 /* 後台用API */
 // 新增行程
-router.post(
-  "/",
-  upload.fields([
-    { name: "cover_images", maxCount: 10 },
-    { name: "schedule_images", maxCount: 20 },
-  ]),
-  async (req, res) => {
-    try {
-      console.log("req.body:", req.body);
-      console.log("req.files:", req.files);
-      console.log("封面圖:", req.files["cover_images"]);
-      console.log("行程圖:", req.files["schedule_images"]);
+router.post("/", upload.any(), async (req, res) => {
+  try {
+    console.log("req.body:", req.body);
+    console.log("req.files:", req.files);
 
-      // schdules, notices 為物件陣列
-      const {
-        name,
-        main_cate_id,
-        sub_cate_id,
-        region_id,
-        city_id,
-        info,
-        price,
-        stock,
-        duration,
-        booking_start_at,
-        booking_end_at,
-        published_at,
-      } = req.body;
+    // schdules, notices 為物件陣列
+    const {
+      name,
+      main_cate_id,
+      sub_cate_id,
+      region_id,
+      city_id,
+      info,
+      price,
+      stock,
+      duration,
+      booking_start_at,
+      booking_end_at,
+      published_at,
+    } = req.body;
 
-      const files = req.files;
+    const files = req.files;
 
-      // 存行程內容
-      const sqlTrip =
-        "INSERT INTO `trips` (name, main_cate_id,sub_cate_id, region_id,city_id, info, price, stock, duration, booking_start_at, booking_end_at ,published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    // 存行程內容
+    const sqlTrip =
+      "INSERT INTO `trips` (name, main_cate_id,sub_cate_id, region_id,city_id, info, price, stock, duration, booking_start_at, booking_end_at ,published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-      const tripParams = [
-        name,
-        main_cate_id,
-        sub_cate_id,
-        region_id,
-        city_id,
-        info,
-        price,
-        stock,
-        duration,
-        booking_start_at,
-        booking_end_at,
-        published_at,
-      ];
+    const tripParams = [
+      name,
+      main_cate_id,
+      sub_cate_id,
+      region_id,
+      city_id,
+      info,
+      price,
+      stock,
+      duration,
+      booking_start_at,
+      booking_end_at,
+      published_at,
+    ];
 
-      const [tripResult] = await connection.execute(sqlTrip, tripParams);
+    const [tripResult] = await connection.execute(sqlTrip, tripParams);
 
-      // 取trip_id
-      const tripId = tripResult.insertId;
+    // 取trip_id
+    const tripId = tripResult.insertId;
 
-      // 存行程封面圖
-      const imageIds = [];
-
-      for (let i = 0; i < req.files["cover_images"].length; i++) {
-        const [imgResult] = await connection.execute(
-          "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
-          [tripId, req.files["cover_images"][i].filename, i + 1]
-        );
-        imageIds.push(imgResult.insertId);
-      }
-
-      // 存行程schedules
-      let schedules = [];
-      if (req.body.schedules) {
-        schedules = JSON.parse(req.body.schedules);
-      }
-
-      const scheduleFiles = req.files["schedule_images"] || [];
-
-      if (Array.isArray(schedules)) {
-        for (let i = 0; i < schedules.length; i++) {
-          const s = schedules[i];
-          const file = scheduleFiles[i] || null;
-
-          await connection.execute(
-            "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [
-              tripId,
-              s.day_no,
-              s.start_time,
-              s.end_time,
-              s.subtitle,
-              s.icon_type,
-              s.description,
-              file ? "/uploads/trip_img/schedules/" + file.filename : null,
-            ]
-          );
-        }
-      }
-
-      // 存行程notices
-
-      let notices = [];
-      if (req.body.notices) {
-        notices = JSON.parse(req.body.notices);
-      }
-      if (Array.isArray(notices)) {
-        for (let i = 0; i < notices.length; i++) {
-          const n = notices[i];
-          await connection.execute(
-            "INSERT INTO notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
-            [tripId, n.text, i + 1]
-          );
-        }
-      }
-
-      return res.status(200).json({
-        status: "success",
-        data: tripResult,
-        tripId,
-        imageIds,
-        schedules,
-        notices,
-        message: "已新增行程",
-      });
-    } catch (error) {
-      console.error(error);
-
-      return res.status(500).json({
-        status: "error",
-        message: error.code || "新增行程失敗，請洽管理人員",
-      });
+    // 存行程封面圖
+    const coverFiles = req.files.filter((f) => f.fieldname === "cover_images");
+    for (let i = 0; i < coverFiles.length; i++) {
+      await connection.execute(
+        "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
+        [tripId, coverFiles[i].filename, i + 1]
+      );
     }
+
+    // 存行程schedules
+    let schedules = [];
+    if (req.body.schedules) {
+      schedules = JSON.parse(req.body.schedules);
+    }
+
+    if (Array.isArray(schedules)) {
+      for (let i = 0; i < schedules.length; i++) {
+        const s = schedules[i];
+        const fieldName = `schedule_images_${s.day_no}_${i}`;
+
+        const file = req.files.find((f) => f.fieldname === fieldName);
+        const filePath = file
+          ? "/uploads/trip_img/schedules/" + file.filename
+          : null;
+
+        await connection.execute(
+          "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+          [
+            tripId,
+            s.day_no,
+            s.start_time,
+            s.end_time,
+            s.subtitle,
+            s.icon_type,
+            s.description,
+            filePath,
+          ]
+        );
+      }
+    }
+
+    // 存行程notices
+
+    let notices = [];
+    if (req.body.notices) {
+      notices = JSON.parse(req.body.notices);
+    }
+    if (Array.isArray(notices)) {
+      for (let i = 0; i < notices.length; i++) {
+        const n = notices[i];
+        await connection.execute(
+          "INSERT INTO notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
+          [tripId, n.text, i + 1]
+        );
+      }
+    }
+
+    return res.status(200).json({
+      status: "success",
+      tripId,
+      schedules,
+      notices,
+      message: "已新增行程",
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      status: "error",
+      message: error.code || "新增行程失敗，請洽管理人員",
+    });
   }
-);
+});
 
 // 更新行程
-router.put(
-  "/:id",
-  upload.fields([
-    { name: "cover_images", maxCount: 10 },
-    { name: "schedule_images", maxCount: 20 },
-  ]),
-  async (req, res) => {
-    const tripId = req.params.id;
+router.put("/:id", upload.any(), async (req, res) => {
+  const tripId = req.params.id;
 
-    try {
-      console.log("更新 req.body:", req.body);
-      console.log("更新 req.files:", req.files);
+  try {
+    console.log("更新 req.body:", req.body);
+    console.log("更新 req.files:", req.files);
 
-      const {
-        name,
-        main_cate_id,
-        sub_cate_id,
-        region_id,
-        city_id,
-        info,
-        price,
-        stock,
-        duration,
-        booking_start_at,
-        booking_end_at,
-        published_at,
-      } = req.body;
+    const {
+      name,
+      main_cate_id,
+      sub_cate_id,
+      region_id,
+      city_id,
+      info,
+      price,
+      stock,
+      duration,
+      booking_start_at,
+      booking_end_at,
+      published_at,
+    } = req.body;
 
-      // 更新 trips 主表
-      const sqlTrip = `
+    // 更新 trips 主表
+    const sqlTrip = `
         UPDATE trips 
         SET name=?, main_cate_id=?, sub_cate_id=?, region_id=?, city_id=?, info=?, price=?, stock=?, duration=?, booking_start_at=?, booking_end_at=?, published_at=? 
         WHERE id=?`;
 
-      await connection.execute(sqlTrip, [
-        name,
-        main_cate_id,
-        sub_cate_id,
-        region_id,
-        city_id,
-        info,
-        price,
-        stock,
-        duration,
-        booking_start_at,
-        booking_end_at,
-        published_at,
+    await connection.execute(sqlTrip, [
+      name,
+      main_cate_id,
+      sub_cate_id,
+      region_id,
+      city_id,
+      info,
+      price,
+      stock,
+      duration,
+      booking_start_at,
+      booking_end_at,
+      published_at,
+      tripId,
+    ]);
+
+    // 處理封面圖
+    if (req.files.some((f) => f.fieldname === "cover_images")) {
+      await connection.execute(`DELETE FROM trip_images WHERE trip_id=?`, [
         tripId,
       ]);
 
-      // 處理封面圖（全部刪掉再新增）
-      if (req.files["cover_images"]) {
-        await connection.execute(`DELETE FROM trip_images WHERE trip_id=?`, [
-          tripId,
-        ]);
-
-        for (let i = 0; i < req.files["cover_images"].length; i++) {
-          await connection.execute(
-            "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
-            [tripId, req.files["cover_images"][i].filename, i + 1]
-          );
-        }
+      // 過濾出封面圖
+      const coverFiles = req.files.filter(
+        (f) => f.fieldname === "cover_images"
+      );
+      for (let i = 0; i < coverFiles.length; i++) {
+        await connection.execute(
+          "INSERT INTO trip_images (trip_id, file_name, sort_order) VALUES (?, ?, ?)",
+          [tripId, coverFiles[i].filename, i + 1]
+        );
       }
-
-      // 處理 schedules
-      let schedules = [];
-      if (req.body.schedules) {
-        schedules = JSON.parse(req.body.schedules);
-      }
-      await connection.execute(`DELETE FROM trip_schedules WHERE trip_id=?`, [
-        tripId,
-      ]);
-
-      const scheduleFiles = req.files["schedule_images"] || [];
-      if (Array.isArray(schedules)) {
-        for (let i = 0; i < schedules.length; i++) {
-          const s = schedules[i];
-          const file = scheduleFiles[i] || null;
-
-          // 如果沒有新檔，就沿用前端送過來的 exist_file
-          const filePath = file
-            ? "/uploads/trip_img/schedules/" + file.filename
-            : s.exist_file || null;
-
-          await connection.execute(
-            "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [
-              tripId,
-              s.day_no,
-              s.start_time,
-              s.end_time,
-              s.subtitle,
-              s.icon_type,
-              s.description,
-              filePath,
-            ]
-          );
-        }
-      }
-
-      // 處理 notices
-      let notices = [];
-      if (req.body.notices) {
-        notices = JSON.parse(req.body.notices);
-      }
-      await connection.execute(`DELETE FROM notices WHERE trip_id=?`, [tripId]);
-
-      if (Array.isArray(notices)) {
-        for (let i = 0; i < notices.length; i++) {
-          const n = notices[i];
-          await connection.execute(
-            "INSERT INTO notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
-            [tripId, n.text, i + 1]
-          );
-        }
-      }
-
-      return res.status(200).json({
-        status: "success",
-        message: "已更新行程",
-        tripId,
-        schedules,
-        notices,
-      });
-    } catch (error) {
-      console.error(error);
-      return res.status(500).json({
-        status: "error",
-        message: error.code || "更新行程失敗，請洽管理人員",
-      });
     }
+
+    // 處理 schedules
+    let schedules = [];
+    if (req.body.schedules) {
+      schedules = JSON.parse(req.body.schedules);
+    }
+    await connection.execute(`DELETE FROM trip_schedules WHERE trip_id=?`, [
+      tripId,
+    ]);
+
+    if (Array.isArray(schedules)) {
+      for (let i = 0; i < schedules.length; i++) {
+        const s = schedules[i];
+        const fieldName = `schedule_images_${s.day_no}_${i}`;
+
+        const file = req.files.find((f) => f.fieldname === fieldName);
+
+        // 如果沒有新檔，就沿用前端送過來的 exist_file
+        const filePath = file
+          ? "/uploads/trip_img/schedules/" + file.filename
+          : s.exist_file || null;
+
+        await connection.execute(
+          "INSERT INTO trip_schedules (trip_id, day_no, start_time, end_time, subtitle, icon_type, description, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+          [
+            tripId,
+            s.day_no,
+            s.start_time,
+            s.end_time,
+            s.subtitle,
+            s.icon_type,
+            s.description,
+            filePath,
+          ]
+        );
+      }
+    }
+
+    // 處理 notices
+    let notices = [];
+    if (req.body.notices) {
+      notices = JSON.parse(req.body.notices);
+    }
+    await connection.execute(`DELETE FROM notices WHERE trip_id=?`, [tripId]);
+
+    if (Array.isArray(notices)) {
+      for (let i = 0; i < notices.length; i++) {
+        const n = notices[i];
+        await connection.execute(
+          "INSERT INTO notices (trip_id, text, sort_order) VALUES (?, ?, ?)",
+          [tripId, n.text, i + 1]
+        );
+      }
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "已更新行程",
+      tripId,
+      schedules,
+      notices,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: "error",
+      message: error.code || "更新行程失敗，請洽管理人員",
+    });
   }
-);
+});
 
 // 刪除(不含刪除本機資料夾的圖片)
 router.delete("/:id", async (req, res) => {

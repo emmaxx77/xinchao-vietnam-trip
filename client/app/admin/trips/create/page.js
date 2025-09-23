@@ -10,7 +10,6 @@ import Image from 'next/image'
 
 import { Alert } from '../../../_components/alert.js'
 
-
 import {
   faCircle,
   faHeart,
@@ -224,7 +223,7 @@ export default function AddTripPage() {
       // 攤平成後端需要的格式
       const flatSchedules = []
       payload.days.forEach((d) => {
-        d.schedules.forEach((s) => {
+        d.schedules.forEach((s, scheduleIndex) => {
           const { file, ...rest } = s
           flatSchedules.push({
             day_no: d.day_no,
@@ -232,7 +231,8 @@ export default function AddTripPage() {
           })
           // 如果有檔案就 append
           if (file) {
-            formData.append('schedule_images', file)
+            const fieldName = `schedule_images_${d.day_no}_${scheduleIndex}` // 👈 加上 day_no 和 index
+            formData.append(fieldName, file)
           }
         })
       })
@@ -270,7 +270,7 @@ export default function AddTripPage() {
       const result = await addTrip(formData)
       console.log('後端回應:', result)
 
-      if (result.data.status === 'success') {
+      if (result.success && result.data.status === 'success') {
         Alert.success('成功新增一筆行程!')
         router.push('/admin/trips')
         return
