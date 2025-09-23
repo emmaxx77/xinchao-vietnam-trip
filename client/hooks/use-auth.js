@@ -535,6 +535,14 @@ export function AuthProvider({ children }) {
       return `http://localhost:3005${user.avatar_url}`
     }
 
+    // Google 頭像 URL 處理 - 避免 429 錯誤 (429 Too Many Requests)
+    if (user.avatar_url && user.avatar_url.includes('googleusercontent.com')) {
+      // 添加緩存參數，並設定較小的圖片尺寸
+      const url = new URL(user.avatar_url)
+      url.searchParams.set('sz', '96') // 設定圖片大小為 96x96
+      return url.toString()
+    }
+
     // 預設頭像或其他情況
     return user.avatar_url || '/user-img/avatar2.png'
   }
